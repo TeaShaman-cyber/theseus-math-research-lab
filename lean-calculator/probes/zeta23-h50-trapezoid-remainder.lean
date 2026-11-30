@@ -626,7 +626,9 @@ theorem hasSum_digamma_second {z : ℂ} (ha : 0 ≤ z.re) (hy : z.im ≠ 0) :
     apply IsOpen.inter
     · exact isOpen_lt continuous_const Complex.continuous_re
     · exact isOpen_lt continuous_const (continuous_abs.comp Complex.continuous_im)
-  have hzU : z ∈ U := ⟨by linarith, by linarith⟩
+  have hzU : z ∈ U := by
+    change (-(1/2:ℝ) < z.re) ∧ (|z.im|/2 < |z.im|)
+    constructor <;> linarith
   have hmem (w : ℂ) (hw : w ∈ U) : w ∈ Complex.integerComplement := by
     apply integerComplement_of_offreal
     intro he
@@ -681,7 +683,7 @@ theorem hasSum_digamma_second {z : ℂ} (ha : 0 ≤ z.re) (hy : z.im ≠ 0) :
           dsimp [C]
           have hpos : 0 ≤ 4/z.im^2 := by positivity
           linarith
-  have hkey := hasSum_deriv_of_summable_norm hms hdiff hUopen hbound hzU
+  have hkey := Complex.hasSum_deriv_of_summable_norm hms hdiff hUopen hbound hzU
   have heq : (fun w : ℂ => ∑' n : ℕ, F n w) =ᶠ[nhds z]
       (deriv Complex.digamma) := by
     filter_upwards [hUopen.mem_nhds hzU] with w hw
@@ -709,8 +711,9 @@ theorem re_second_term (u y : ℝ) (hy : y ≠ 0) :
     ring
   change ((-2:ℂ)/(w^3)).re = curvature u (y^2)
   rw [div_eq_mul_inv, Complex.mul_re, Complex.inv_re, hpow, hrpow]
-  simp only [Complex.neg_re, Complex.neg_im, Complex.ofNat_re, Complex.ofNat_im,
-    neg_zero, zero_mul, sub_zero]
+  have h2re : (-2:ℂ).re = -2 := by norm_num
+  have h2im : (-2:ℂ).im = 0 := by norm_num
+  rw [h2re, h2im, zero_mul, sub_zero]
   unfold curvature
   ring
 
