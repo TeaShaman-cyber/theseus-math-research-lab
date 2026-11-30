@@ -95,6 +95,13 @@ Examples that must not be silently re-promoted:
 
 The migration ledger in #2 owns exact comment-by-comment provenance for these and other historical dispositions.
 
+## Review routes
+
+[Repository review policy](AGENTS.md) separates mathematical proof acceptance
+from engineering code review. Pure proof iterations require exact Lean evidence,
+not routine Codex review; tooling and mixed changes retain engineering QA.
+A merged candidate is not an accepted theorem.
+
 ## Working loop
 
 ```text
