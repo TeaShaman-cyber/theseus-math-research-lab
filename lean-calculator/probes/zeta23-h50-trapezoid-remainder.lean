@@ -206,6 +206,140 @@ theorem primitive_polynomial_bound (U : ℝ) (hU : 0 ≤ U) (hU' : U ≤ 1) :
   have h := mul_nonneg (sq_nonneg (1-U)) (show 0 ≤ U+2 by linarith)
   nlinarith only [h]
 
+/-- Bounded variable used to construct an elementary majorant primitive. -/
+def unitRatio (b t : ℝ) : ℝ := t / Real.sqrt (t^2+b)
+
+def majorantPrimitive (b t : ℝ) : ℝ :=
+  (unitRatio b t - (unitRatio b t)^3/3)/b^2
+
+theorem unitRatio_hasDerivAt (b t : ℝ) (hb : 0 < b) :
+    HasDerivAt (unitRatio b) (b / (Real.sqrt (t^2+b))^3) t := by
+  have hpos : 0 < t^2+b := by positivity
+  have hs : 0 < Real.sqrt (t^2+b) := Real.sqrt_pos.mpr hpos
+  have hsq := Real.sq_sqrt hpos.le
+  have h2 : HasDerivAt (fun x : ℝ => x^2) (2*t) t := by
+    convert (hasDerivAt_pow 2 t) using 1 <;> first | rfl | ring
+  have hbase : HasDerivAt (fun x : ℝ => x^2+b) (2*t) t := by
+    simpa only [Pi.add_apply] using h2.add_const b
+  have hroot := hbase.sqrt hpos.ne'
+  have hid : HasDerivAt (fun x : ℝ => x) 1 t := hasDerivAt_id t
+  have h := hid.fun_div hroot hs.ne'
+  change HasDerivAt (fun x : ℝ => x/Real.sqrt (x^2+b))
+    (b/(Real.sqrt (t^2+b))^3) t
+  refine h.congr_deriv ?_
+  change (1 * Real.sqrt (t^2+b) - t * (2*t/(2*Real.sqrt (t^2+b)))) /
+    (Real.sqrt (t^2+b))^2 = b/(Real.sqrt (t^2+b))^3
+  calc
+    _ = ((Real.sqrt (t^2+b))^2-t^2)/(Real.sqrt (t^2+b))^3 := by
+      field_simp [hs.ne'] <;> ring
+    _ = _ := by rw [hsq]; ring
+
+theorem majorantPrimitive_hasDerivAt (b t : ℝ) (hb : 0 < b) :
+    HasDerivAt (majorantPrimitive b) (1/(Real.sqrt (t^2+b))^5) t := by
+  have hpos : 0 < t^2+b := by positivity
+  have hs : 0 < Real.sqrt (t^2+b) := Real.sqrt_pos.mpr hpos
+  have hsq := Real.sq_sqrt hpos.le
+  have hU := unitRatio_hasDerivAt b t hb
+  have h := (hU.fun_sub ((hU.pow 3).div_const 3)).div_const (b^2)
+  have heq : 1 - (unitRatio b t)^2 = b/(Real.sqrt (t^2+b))^2 := by
+    unfold unitRatio
+    rw [div_pow]
+    field_simp [hs.ne'] <;> nlinarith only [hsq]
+  change HasDerivAt (fun x : ℝ => (unitRatio b x-(unitRatio b x)^3/3)/b^2)
+    (1/(Real.sqrt (t^2+b))^5) t
+  refine h.congr_deriv ?_
+  calc
+    _ = (1-(unitRatio b t)^2)*(b/(Real.sqrt (t^2+b))^3)/b^2 := by
+      norm_num <;> ring
+    _ = _ := by rw [heq]; field_simp [hs.ne',hb.ne'] <;> ring
+
+theorem majorantPrimitive_bound (b t : ℝ) (hb : 0 < b) (ht : 0 ≤ t) :
+    majorantPrimitive b t ≤ 2/(3*b^2) := by
+  have hpos : 0 < t^2+b := by positivity
+  have hs : 0 < Real.sqrt (t^2+b) := Real.sqrt_pos.mpr hpos
+  have hU : 0 ≤ unitRatio b t := div_nonneg ht hs.le
+  have hU' : unitRatio b t ≤ 1 := by
+    unfold unitRatio
+    apply (div_le_iff₀ hs).2
+    rw [one_mul]
+    calc t = Real.sqrt (t^2) := (Real.sqrt_sq ht).symm
+      _ ≤ _ := Real.sqrt_le_sqrt (by linarith)
+  unfold majorantPrimitive
+  calc
+    _ ≤ (2/3:ℝ)/b^2 := div_le_div_of_nonneg_right
+      (primitive_polynomial_bound _ hU hU') (sq_nonneg b)
+    _ = _ := by ring
+
+theorem majorantPrimitive_zero (b : ℝ) : majorantPrimitive b 0 = 0 := by
+  simp [majorantPrimitive, unitRatio]
+
+/-! Finite interval error propagation. A primitive of a nonnegative
+majorant gives a telescoping budget, without any improper integral. -/
+
+theorem centered_cell_error_le (f f' f'' g G F : ℝ → ℝ) (n : ℝ)
+    (hf : ∀ t, HasDerivAt f (f' t) t)
+    (hf' : ∀ t, HasDerivAt f' (f'' t) t)
+    (hc : Continuous f'')
+    (hF : ∀ t, HasDerivAt F (f t) t)
+    (hG : ∀ t, HasDerivAt G (g t) t)
+    (hg : Continuous g)
+    (hbound : ∀ t ∈ Set.Icc n (n+1), |f'' t| ≤ g t) :
+    |f n - (F (n+1) - F n + (f n - f (n+1))/2 +
+        (f' (n+1) - f' n)/16)| ≤ (G (n+1) - G n)/16 := by
+  have hfc : Continuous f := continuous_iff_continuousAt.mpr fun t => (hf t).continuousAt
+  have hK : Continuous (fun t => kernel n t - 1/16) := by unfold kernel; fun_prop
+  have hcont : Continuous (fun t => (kernel n t - 1/16)*f'' t) := hK.mul hc
+  have hFTC : (∫ t in n..n+1, f t) = F (n+1)-F n :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hF t)
+      (hfc.intervalIntegrable _ _)
+  have hGT : (∫ t in n..n+1, g t) = G (n+1)-G n :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hG t)
+      (hg.intervalIntegrable _ _)
+  have hcell := centered_cell_identity f f' f'' n hf hf' hc
+  rw [hFTC] at hcell
+  have heq : f n - (F (n+1) - F n + (f n-f (n+1))/2 +
+      (f' (n+1)-f' n)/16) =
+      ∫ t in n..n+1, (kernel n t - 1/16)*f'' t := by linarith only [hcell]
+  rw [heq, ← Real.norm_eq_abs]
+  calc
+    ‖∫ t in n..n+1, (kernel n t - 1/16)*f'' t‖ ≤
+        ∫ t in n..n+1, ‖(kernel n t - 1/16)*f'' t‖ :=
+      intervalIntegral.norm_integral_le_integral_norm (by linarith)
+    _ ≤ ∫ t in n..n+1, (1/16:ℝ)*g t := by
+      apply intervalIntegral.integral_mono_on (by linarith)
+        (hcont.norm.intervalIntegrable _ _) ((continuous_const.mul hg).intervalIntegrable _ _)
+      intro t ht
+      rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+      exact mul_le_mul (centered_kernel_bound ht.1 ht.2) (hbound t ht)
+        (abs_nonneg _) (by norm_num)
+    _ = (G (n+1)-G n)/16 := by
+      rw [intervalIntegral.integral_const_mul, hGT]
+      ring
+
+/-- The signed errors of consecutive cells telescope in the budget. -/
+theorem finite_error_telescope (f F d G : ℝ → ℝ)
+    (h : ∀ n : ℕ, |f n - (F (n+1) - F n + (f n-f (n+1))/2 +
+      (d (n+1)-d n)/16)| ≤ (G (n+1)-G n)/16) (N : ℕ) :
+    |(∑ n ∈ Finset.range N, f n) -
+      (F N - F 0 + (f 0-f N)/2 + (d N-d 0)/16)| ≤ (G N-G 0)/16 := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [Finset.sum_range_succ, Nat.cast_succ]
+    have heq : (∑ n ∈ Finset.range N, f n) + f N -
+        (F (N+1)-F 0+(f 0-f (N+1))/2+(d (N+1)-d 0)/16) =
+        ((∑ n ∈ Finset.range N, f n) -
+          (F N-F 0+(f 0-f N)/2+(d N-d 0)/16)) +
+        (f N-(F (N+1)-F N+(f N-f (N+1))/2+(d (N+1)-d N)/16)) := by ring
+    rw [heq]
+    calc
+      _ ≤ |(∑ n ∈ Finset.range N, f n) -
+          (F N-F 0+(f 0-f N)/2+(d N-d 0)/16)| +
+          |f N-(F (N+1)-F N+(f N-f (N+1))/2+(d (N+1)-d N)/16)| :=
+        abs_add_le _ _
+      _ ≤ (G N-G 0)/16+(G (N+1)-G N)/16 := add_le_add ih (h N)
+      _ = _ := by ring
+
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
 #print axioms H50Remainder.nemes_margin
@@ -218,5 +352,13 @@ theorem primitive_polynomial_bound (U : ℝ) (hU : 0 ≤ U) (hU' : U ≤ 1) :
 #print axioms H50Remainder.curvatureD_numerator_bound
 #print axioms H50Remainder.curvatureDD_numerator_sq_le
 #print axioms H50Remainder.primitive_polynomial_bound
+
+#print axioms H50Remainder.centered_cell_error_le
+#print axioms H50Remainder.finite_error_telescope
+
+#print axioms H50Remainder.unitRatio_hasDerivAt
+#print axioms H50Remainder.majorantPrimitive_hasDerivAt
+#print axioms H50Remainder.majorantPrimitive_bound
+#print axioms H50Remainder.majorantPrimitive_zero
 
 end H50Remainder
