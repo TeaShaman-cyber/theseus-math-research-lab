@@ -739,6 +739,160 @@ theorem digamma_second_re_pos (a y : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
   rw [hseries.tsum_eq] at hp
   exact hp
 
+/-! Sharp threshold: scalar comparison on the compact intermediate range.
+The slightly weaker tail budget 5/8 simplifies the formal proof without
+changing the threshold theorem. -/
+
+def sharpMargin (v : ℝ) : ℝ :=
+  2*(3*v-1/4)/(v+1/4)^3-6/(1+v)^2-5/8
+
+def sharpPoly (v : ℝ) : ℝ :=
+  -309+1914*v+3219*v^2-860*v^3-880*v^4-320*v^5
+
+theorem sharpPoly_certificate (v : ℝ) :
+    512*9^5*sharpPoly v =
+      180992*(11-8*v)^5 + 2806336*(8*v-2)*(11-8*v)^4 +
+      10837136*(8*v-2)^2*(11-8*v)^3 +
+      16069052*(8*v-2)^3*(11-8*v)^2 +
+      8897320*(8*v-2)^4*(11-8*v) + 744815*(8*v-2)^5 := by
+  unfold sharpPoly
+  ring
+
+theorem sharpPoly_pos (v : ℝ) (hl : 1/4 ≤ v) (hr : v ≤ 11/8) :
+    0 < sharpPoly v := by
+  have hx : 0 ≤ 8*v-2 := by linarith
+  have hy : 0 ≤ 11-8*v := by linarith
+  have h : 0 < 512*9^5*sharpPoly v := by
+    rw [sharpPoly_certificate]
+    rcases lt_or_eq_of_le hy with hy' | hy'
+    · have h0 : 0 < 180992*(11-8*v)^5 := by positivity
+      have h1 : 0 ≤ 2806336*(8*v-2)*(11-8*v)^4 := by positivity
+      have h2 : 0 ≤ 10837136*(8*v-2)^2*(11-8*v)^3 := by positivity
+      have h3 : 0 ≤ 16069052*(8*v-2)^3*(11-8*v)^2 := by positivity
+      have h4 : 0 ≤ 8897320*(8*v-2)^4*(11-8*v) := by positivity
+      have h5 : 0 ≤ 744815*(8*v-2)^5 := by positivity
+      linarith only [h0,h1,h2,h3,h4,h5]
+    · have hv : v = 11/8 := by linarith
+      rw [hv]
+      norm_num
+  nlinarith only [h]
+
+theorem sharpMargin_pos (v : ℝ) (hl : 1/4 ≤ v) (hr : v ≤ 11/8) :
+    0 < sharpMargin v := by
+  have hv : 0 < v := by linarith
+  have h1 : 0 < v+1/4 := by positivity
+  have h2 : 0 < 1+v := by positivity
+  have heq : 512*(v+1/4)^3*(1+v)^2*sharpMargin v = sharpPoly v := by
+    unfold sharpMargin sharpPoly
+    field_simp [h1.ne',h2.ne'] <;> ring
+  by_contra! hn
+  have h := mul_nonpos_of_nonneg_of_nonpos
+    (show 0 ≤ 512*(v+1/4)^3*(1+v)^2 by positivity) hn
+  rw [heq] at h
+  exact (not_lt_of_ge h) (sharpPoly_pos v hl hr)
+
+theorem curvature_head_lower (a v : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
+    (hv : 1/4 ≤ v) :
+    a*(2*(3*v-1/4)/(v+1/4)^3) ≤ curvature a v := by
+  have ha2 : a^2 ≤ 1/4 := by nlinarith [mul_nonneg ha (sub_nonneg.mpr ha')]
+  have hv0 : 0 < v := by linarith
+  have hn : 0 ≤ 2*(3*v-1/4) := by linarith
+  unfold curvature
+  rw [show 2*a*(3*v-a^2)/(a^2+v)^3 =
+    a*(2*(3*v-a^2)/(a^2+v)^3) by ring]
+  apply mul_le_mul_of_nonneg_left _ ha
+  calc
+    _ ≤ 2*(3*v-1/4)/(a^2+v)^3 := by
+      apply div_le_div_of_nonneg_left hn (by positivity)
+      exact pow_le_pow_left₀ (by positivity) (show a^2+v ≤ v+1/4 by linarith) 3
+    _ ≤ _ := div_le_div_of_nonneg_right (by linarith) (by positivity)
+
+/-- Use the previously audited derivative bound instead of minimizing blocks. -/
+theorem curvature_shift_lower (x a v : ℝ) (hx : 0 ≤ x) (ha : 0 ≤ a)
+    (hv : 0 < v) :
+    curvature x v - a*(6/(x^2+v)^2) ≤ curvature (x+a) v := by
+  have hbound (t : ℝ) (ht : t ∈ Set.Icc x (x+a)) :
+      ‖curvatureD t v‖ ≤ 6/(x^2+v)^2 := by
+    rw [Real.norm_eq_abs]
+    apply (curvatureD_abs_le t v hv).trans
+    apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
+    have ht0 : 0 ≤ t := hx.trans ht.1
+    have hs : x^2 ≤ t^2 := by nlinarith [mul_nonneg (sub_nonneg.mpr ht.1) (show 0 ≤ t+x by linarith)]
+    gcongr
+  have h := (convex_Icc x (x+a)).norm_image_sub_le_of_norm_hasDerivWithin_le
+    (fun t _ => (curvature_hasDerivAt t v hv).hasDerivWithinAt)
+    hbound (show x ∈ Set.Icc x (x+a) from ⟨le_rfl,by linarith⟩)
+    (show x+a ∈ Set.Icc x (x+a) from ⟨by linarith,le_rfl⟩)
+  rw [Real.norm_eq_abs, Real.norm_eq_abs, show x+a-x=a by ring, abs_of_nonneg ha] at h
+  have hl := (abs_le.mp h).1
+  linarith only [hl]
+
+/-- Exact telescope for the fourth-power tail; no integration needed. -/
+theorem recip_four_le_telescoping (x : ℝ) (hx : 2 ≤ x) :
+    1/x^4 ≤ (1/3:ℝ)*(1/(x-1)^3-1/x^3) := by
+  have hx0 : 0 < x := by linarith
+  have hx1 : 0 < x-1 := by linarith
+  have heq : (1/3:ℝ)*(1/(x-1)^3-1/x^3) =
+      (3*x^2-3*x+1)/(3*(x-1)^3*x^3) := by
+    field_simp [hx0.ne',hx1.ne'] <;> ring
+  rw [heq]
+  apply (div_le_div_iff₀ (pow_pos hx0 4) (by positivity)).2
+  have hb : 3*(x-1)^3 ≤ x*(3*x^2-3*x+1) := by
+    nlinarith [sq_nonneg (x-1)]
+  have hs := mul_le_mul_of_nonneg_right hb (pow_nonneg hx0.le 3)
+  nlinarith only [hs]
+
+theorem fourth_tail_partial (N : ℕ) :
+    (∑ n ∈ Finset.range N, 1/((n:ℝ)+3)^4) ≤ 1/24 := by
+  let pot : ℕ → ℝ := fun n => 1/(3*((n:ℝ)+2)^3)
+  have h : ∀ j : ℕ, (∑ n ∈ Finset.range j, 1/((n:ℝ)+3)^4)+pot j ≤ pot 0 := by
+    intro j
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [Finset.sum_range_succ]
+      have ht := recip_four_le_telescoping ((j:ℝ)+3) (by linarith [Nat.cast_nonneg (α := ℝ) j])
+      have he : 1/((j:ℝ)+3)^4 ≤ pot j-pot (j+1) := by
+        dsimp [pot]
+        push_cast
+        rw [show (j:ℝ)+1+2=(j:ℝ)+3 by ring]
+        rw [show (j:ℝ)+3-1=(j:ℝ)+2 by ring] at ht
+        convert ht using 1 <;> ring
+      linarith only [ih,he]
+  have hN := h N
+  have hn : 0 ≤ pot N := by dsimp [pot]; positivity
+  have hz : pot 0 = 1/24 := by norm_num [pot]
+  linarith only [hN,hn,hz]
+
+/-- Differentiation in squared height, rather than in abscissa. -/
+theorem curvature_v_hasDerivAt (x v : ℝ) (hv : 0 < v) :
+    HasDerivAt (curvature x) (12*x*(x^2-v)/(x^2+v)^4) v := by
+  have hp : 0 < x^2+v := by positivity
+  have hb : HasDerivAt (fun t : ℝ => x^2+t) 1 v := by
+    simpa using (hasDerivAt_id v).const_add (x^2)
+  have hd : HasDerivAt (fun t : ℝ => (x^2+t)^3) (3*(x^2+v)^2) v := by
+    convert hb.pow 3 using 1 <;> first | rfl | ring
+  have hn : HasDerivAt (fun t : ℝ => 2*x*(3*t-x^2)) (2*x*3) v := by
+    have h := (((hasDerivAt_id v).const_mul (3:ℝ)).sub_const (x^2)).const_mul (2*x)
+    simpa using h
+  have h := hn.fun_div hd (pow_ne_zero 3 hp.ne')
+  change HasDerivAt (fun t : ℝ => 2*x*(3*t-x^2)/(x^2+t)^3)
+    (12*x*(x^2-v)/(x^2+v)^4) v
+  refine h.congr_deriv ?_
+  field_simp [hp.ne'] <;> ring
+
+theorem axial_term_strictMono (x : ℝ) (hx : 1 ≤ x) :
+    StrictMonoOn (curvature x) (Set.Ioc 0 1) := by
+  apply strictMonoOn_of_deriv_pos (convex_Ioc 0 1)
+  · intro v hv
+    exact (curvature_v_hasDerivAt x v hv.1).continuousAt.continuousWithinAt
+  · intro v hv
+    rw [interior_Ioc] at hv
+    rw [(curvature_v_hasDerivAt x v hv.1).deriv]
+    have hxs : 1 ≤ x^2 := by nlinarith [mul_nonneg (show 0 ≤ x-1 by linarith) (show 0 ≤ x+1 by linarith)]
+    have h : 0 < x^2-v := by linarith [hv.2]
+    positivity
+
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
 #print axioms H50Remainder.nemes_margin
@@ -779,5 +933,15 @@ theorem digamma_second_re_pos (a y : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
 #print axioms H50Remainder.hasSum_digamma_second
 #print axioms H50Remainder.re_second_term
 #print axioms H50Remainder.digamma_second_re_pos
+
+#print axioms H50Remainder.sharpPoly_certificate
+#print axioms H50Remainder.sharpPoly_pos
+#print axioms H50Remainder.sharpMargin_pos
+#print axioms H50Remainder.curvature_head_lower
+#print axioms H50Remainder.curvature_shift_lower
+#print axioms H50Remainder.recip_four_le_telescoping
+#print axioms H50Remainder.fourth_tail_partial
+#print axioms H50Remainder.curvature_v_hasDerivAt
+#print axioms H50Remainder.axial_term_strictMono
 
 end H50Remainder
