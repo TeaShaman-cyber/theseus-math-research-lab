@@ -894,7 +894,139 @@ theorem axial_term_strictMono (x : ℝ) (hx : 1 ≤ x) :
     have hxs : 1 ≤ x^2 := by nlinarith [mul_nonneg (show 0 ≤ x-1 by linarith) (show 0 ≤ x+1 by linarith)]
     have h : 0 < x^2-v := by linarith [hv.2]
     have hx0 : 0 < x := by linarith
-    exact div_pos (mul_pos (mul_pos (by norm_num) hx0) h) (by positivity)
+    have hv0 : 0 < v := hv.1
+    exact div_pos (mul_pos (mul_pos (by norm_num) hx0) h)
+      (pow_pos (add_pos_of_nonneg_of_pos (sq_nonneg x) hv0) 4)
+
+/-! Sum-level comparison: use the actual complex derivative series,
+not an abstract summability assumption. -/
+
+def curvatureSum (a v : ℝ) : ℝ :=
+  ∑' n : ℕ, curvature ((n:ℝ)+a) v
+
+theorem curvature_hasSum_real (a y : ℝ) (ha : 0 ≤ a) (hy : y ≠ 0) :
+    HasSum (fun n : ℕ => curvature ((n:ℝ)+a) (y^2))
+      (deriv (deriv Complex.digamma) ((a:ℂ)+Complex.I*(y:ℂ))).re := by
+  let z : ℂ := (a:ℂ)+Complex.I*(y:ℂ)
+  have hza : 0 ≤ z.re := by simpa [z] using ha
+  have hzy : z.im ≠ 0 := by simpa [z] using hy
+  have hc := hasSum_digamma_second hza hzy
+  have hr := Complex.reCLM.hasSum hc
+  change HasSum (fun n : ℕ => curvature ((n:ℝ)+a) (y^2))
+    (deriv (deriv Complex.digamma) z).re
+  refine hr.congr_fun fun n => ?_
+  symm
+  change ((-2:ℂ)/(z+(n:ℂ))^3).re = curvature ((n:ℝ)+a) (y^2)
+  rw [show z+(n:ℂ) = ((((n:ℝ)+a):ℝ):ℂ)+Complex.I*(y:ℂ) by
+    dsimp [z]; push_cast; ring]
+  exact re_second_term _ y hy
+
+theorem curvatureSum_eq_digamma (a y : ℝ) (ha : 0 ≤ a) (hy : y ≠ 0) :
+    curvatureSum a (y^2) =
+      (deriv (deriv Complex.digamma) ((a:ℂ)+Complex.I*(y:ℂ))).re :=
+  (curvature_hasSum_real a y ha hy).tsum_eq
+
+theorem curvature_summable (a v : ℝ) (ha : 0 ≤ a) (hv : 0 < v) :
+    Summable (fun n : ℕ => curvature ((n:ℝ)+a) v) := by
+  have h := (curvature_hasSum_real a (Real.sqrt v) ha
+    (Real.sqrt_pos.mpr hv).ne').summable
+  rwa [Real.sq_sqrt hv.le] at h
+
+theorem curvature_shift_coarse (x a v : ℝ) (hx : 0 < x)
+    (ha : 0 ≤ a) (hv : 0 < v) :
+    -(6*a)*(1/x^4) ≤ curvature (x+a) v-curvature x v := by
+  have h := curvature_shift_lower x a v hx.le ha hv
+  have hd : 6/(x^2+v)^2 ≤ 6/x^4 := by
+    rw [show x^4=(x^2)^2 by ring]
+    apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
+    gcongr
+  have hm := mul_le_mul_of_nonneg_left hd ha
+  have he : a*(6/x^4) = (6*a)*(1/x^4) := by ring
+  linarith only [h,hm,he]
+
+theorem curvature_tail_diff_partial (a v : ℝ) (ha : 0 ≤ a)
+    (hv : 0 < v) (N : ℕ) :
+    -a/4 ≤ ∑ n ∈ Finset.range N,
+      (curvature ((n:ℝ)+3+a) v-curvature ((n:ℝ)+3) v) := by
+  have h : (-(6*a))*(∑ n ∈ Finset.range N, 1/((n:ℝ)+3)^4) ≤
+      ∑ n ∈ Finset.range N, (curvature ((n:ℝ)+3+a) v-curvature ((n:ℝ)+3) v) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro n _
+    exact curvature_shift_coarse ((n:ℝ)+3) a v (by positivity) ha hv
+  have hb := mul_le_mul_of_nonneg_left (fourth_tail_partial N)
+    (show 0 ≤ 6*a by positivity)
+  have he : -(6*a)*(∑ n ∈ Finset.range N, 1/((n:ℝ)+3)^4) =
+      -(6*a*(∑ n ∈ Finset.range N, 1/((n:ℝ)+3)^4)) := by ring
+  rw [he] at h
+  linarith only [h,hb]
+
+theorem curvature_tail_diff_lower (a v : ℝ) (ha : 0 ≤ a) (hv : 0 < v) :
+    -a/4 ≤ (∑' n : ℕ, curvature ((n:ℝ)+3+a) v) -
+      (∑' n : ℕ, curvature ((n:ℝ)+3) v) := by
+  have hsa : Summable (fun n : ℕ => curvature ((n:ℝ)+3+a) v) := by
+    have h := (summable_nat_add_iff 3).mpr (curvature_summable a v ha hv)
+    simpa only [Nat.cast_add, Nat.cast_ofNat] using h
+  have hs0 : Summable (fun n : ℕ => curvature ((n:ℝ)+3) v) := by
+    have h := (summable_nat_add_iff 3).mpr (curvature_summable 0 v le_rfl hv)
+    simpa only [Nat.cast_add, Nat.cast_ofNat, add_zero] using h
+  have hd := hsa.sub hs0
+  have hh : -a/4 ≤ ∑' n : ℕ,
+      (curvature ((n:ℝ)+3+a) v-curvature ((n:ℝ)+3) v) :=
+    ge_of_tendsto hd.tendsto_sum_tsum_nat
+      (Filter.Eventually.of_forall (curvature_tail_diff_partial a v ha hv))
+  rw [hsa.tsum_sub hs0] at hh
+  exact hh
+
+theorem curvatureSum_split3 (a v : ℝ) (ha : 0 ≤ a) (hv : 0 < v) :
+    curvatureSum a v = curvature a v + curvature (1+a) v +
+      curvature (2+a) v + (∑' n : ℕ, curvature ((n:ℝ)+3+a) v) := by
+  unfold curvatureSum
+  have h := (curvature_summable a v ha hv).sum_add_tsum_nat_add 3
+  simpa only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
+    zero_add, Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, Nat.cast_add] using h.symm
+
+/-- Uniform comparison to the imaginary axis throughout the intermediate strip. -/
+theorem curvatureSum_axis_lower (a v : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
+    (hl : 1/4 ≤ v) (hr : v ≤ 11/8) :
+    curvatureSum 0 v + a*sharpMargin v ≤ curvatureSum a v := by
+  have hv : 0 < v := by linarith
+  have hhead := curvature_head_lower a v ha ha' hl
+  have h1 := curvature_shift_lower 1 a v (by norm_num) ha hv
+  have h2 := curvature_shift_coarse 2 a v (by norm_num) ha hv
+  have ht := curvature_tail_diff_lower a v ha hv
+  have hzero : curvature 0 v = 0 := by simp [curvature]
+  rw [curvatureSum_split3 a v ha hv, curvatureSum_split3 0 v le_rfl hv]
+  simp only [add_zero,hzero,zero_add]
+  norm_num at h1 h2
+  have he : a*sharpMargin v =
+      a*(2*(3*v-1/4)/(v+1/4)^3)-a*(6/(1+v)^2)-3*a/8-a/4 := by
+    unfold sharpMargin
+    ring
+  rw [he]
+  linarith only [hhead,h1,h2,ht]
+
+theorem curvatureSum_axis_strict (a v : ℝ) (ha : 0 < a) (ha' : a ≤ 1/2)
+    (hl : 1/4 ≤ v) (hr : v ≤ 11/8) :
+    curvatureSum 0 v < curvatureSum a v := by
+  have h := curvatureSum_axis_lower a v ha.le ha' hl hr
+  have hp := mul_pos ha (sharpMargin_pos v hl hr)
+  linarith
+
+theorem axialSum_strictMono : StrictMonoOn (curvatureSum 0) (Set.Ioc 0 1) := by
+  intro u hu v hv huv
+  have hsu := curvature_summable 0 u le_rfl hu.1
+  have hsv := curvature_summable 0 v le_rfl hv.1
+  unfold curvatureSum
+  apply Summable.tsum_lt_tsum (i := 1) _ _ hsu hsv
+  · intro n
+    by_cases hn : n=0
+    · subst n
+      simp [curvature]
+    · have hnx : 1 ≤ (n:ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
+      simpa only [add_zero] using (axial_term_strictMono _ hnx hu hv huv).le
+  · simpa only [Nat.cast_one,add_zero] using
+      axial_term_strictMono 1 (by norm_num) hu hv huv
 
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
@@ -946,5 +1078,16 @@ theorem axial_term_strictMono (x : ℝ) (hx : 1 ≤ x) :
 #print axioms H50Remainder.fourth_tail_partial
 #print axioms H50Remainder.curvature_v_hasDerivAt
 #print axioms H50Remainder.axial_term_strictMono
+
+#print axioms H50Remainder.curvature_hasSum_real
+#print axioms H50Remainder.curvatureSum_eq_digamma
+#print axioms H50Remainder.curvature_summable
+#print axioms H50Remainder.curvature_shift_coarse
+#print axioms H50Remainder.curvature_tail_diff_partial
+#print axioms H50Remainder.curvature_tail_diff_lower
+#print axioms H50Remainder.curvatureSum_split3
+#print axioms H50Remainder.curvatureSum_axis_lower
+#print axioms H50Remainder.curvatureSum_axis_strict
+#print axioms H50Remainder.axialSum_strictMono
 
 end H50Remainder
