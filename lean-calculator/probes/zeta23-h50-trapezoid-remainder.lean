@@ -1605,6 +1605,157 @@ theorem symmetricDigamma_curvature_reduction (y x : ℝ) (hy : y ≠ 0)
   have hd := curvatureSum_duplication x (y^2) hx (sq_pos_of_ne_zero hy)
   linarith only [hr,hd]
 
+/-! Final sharp convexity threshold, including the equality case. -/
+
+theorem reflection_trig_numerator (s c A B : ℝ) (hA : A^2 = B^2+1) :
+    let w : ℂ := ⟨s*A,c*B⟩
+    let r : ℂ := ⟨c*A,-s*B⟩
+    r.re*(w^3).re+r.im*(w^3).im =
+      s*c*(s^2*(1+B^2)*(1-2*B^2)-c^2*B^2*(3+2*B^2)) := by
+  dsimp
+  simp only [pow_succ, pow_zero, one_mul, Complex.mul_re, Complex.mul_im]
+  have h : A^2*A^2 = (B^2+1)^2 := by rw [hA]; ring
+  calc
+    _ = s*c*(s^2*A^2*(A^2-3*B^2)-c^2*B^2*(3*A^2-B^2)) := by ring
+    _ = _ := by rw [hA]; ring
+
+theorem reflection_trig_nonpos (z : ℂ)
+    (hs : 0 ≤ Real.sin z.re) (hc : 0 ≤ Real.cos z.re)
+    (hB : 1/2 ≤ Real.sinh z.im ^ 2) :
+    (Complex.cos z / Complex.sin z ^ 3).re ≤ 0 := by
+  let s := Real.sin z.re
+  let c := Real.cos z.re
+  let A := Real.cosh z.im
+  let B := Real.sinh z.im
+  have hsin : Complex.sin z = (⟨s*A,c*B⟩ : ℂ) := by
+    rw [Complex.sin_eq]
+    apply Complex.ext <;> simp [s,c,A,B,← Complex.ofReal_sin,← Complex.ofReal_cos,
+      ← Complex.ofReal_cosh,← Complex.ofReal_sinh,Complex.mul_re,Complex.mul_im]
+  have hcos : Complex.cos z = (⟨c*A,-s*B⟩ : ℂ) := by
+    rw [Complex.cos_eq]
+    apply Complex.ext <;> simp [s,c,A,B,← Complex.ofReal_sin,← Complex.ofReal_cos,
+      ← Complex.ofReal_cosh,← Complex.ofReal_sinh,Complex.mul_re,Complex.mul_im]
+  have hA : A^2=B^2+1 := Real.cosh_sq _
+  have hn := reflection_trig_numerator s c A B hA
+  dsimp only at hn
+  rw [Complex.div_re,← add_div,hsin,hcos,hn]
+  apply div_nonpos_of_nonpos_of_nonneg _ (Complex.normSq_nonneg _)
+  have h1 : 0 ≤ s*c := mul_nonneg hs hc
+  have h2 : s^2*(1+B^2)*(1-2*B^2) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith [hB])
+  have h3 : 0 ≤ c^2*B^2*(3+2*B^2) := by positivity
+  exact mul_nonpos_of_nonneg_of_nonpos h1 (sub_nonpos.mpr (h2.trans h3))
+
+theorem reflection_trig_zero (z : ℂ) (hz : z.re = Real.pi/2) :
+    (Complex.cos z / Complex.sin z ^ 3).re = 0 := by
+  have hsin : Complex.sin z = ((Real.cosh z.im:ℝ):ℂ) := by
+    rw [Complex.sin_eq,hz,← Complex.ofReal_sin,← Complex.ofReal_cos,
+      Real.sin_pi_div_two,Real.cos_pi_div_two,← Complex.ofReal_cosh]
+    simp
+  have hcos : Complex.cos z = -((Real.sinh z.im:ℝ):ℂ)*Complex.I := by
+    rw [Complex.cos_eq,hz,← Complex.ofReal_sin,← Complex.ofReal_cos,
+      Real.sin_pi_div_two,Real.cos_pi_div_two,← Complex.ofReal_sinh]
+    simp
+  rw [hsin,hcos,← Complex.ofReal_pow,Complex.div_re]
+  simp [Complex.mul_re,Complex.mul_im]
+
+theorem sinh_sq_ge_sq (t : ℝ) : t^2 ≤ Real.sinh t ^ 2 := by
+  rcases le_total 0 t with ht | ht
+  · have h := Real.self_le_sinh_iff.mpr ht
+    nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ Real.sinh t+t by linarith)]
+  · have h := Real.sinh_le_self_iff.mpr ht
+    nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ -(Real.sinh t+t) by linarith)]
+
+theorem symmetric_reflection_nonpos (u y x : ℝ) (hu : 1/4 < u)
+    (hy : u ≤ 4*y^2) (hx : 0 ≤ x) (hx' : x ≤ 1/4) :
+    (Complex.cos ((Real.pi:ℂ)*(((1/2-x:ℝ):ℂ)+Complex.I*(y:ℂ)))/
+      (Complex.sin ((Real.pi:ℂ)*(((1/2-x:ℝ):ℂ)+Complex.I*(y:ℂ))))^3).re ≤ 0 := by
+  let z : ℂ := (Real.pi:ℂ)*(((1/2-x:ℝ):ℂ)+Complex.I*(y:ℂ))
+  have hre : z.re = Real.pi*(1/2-x) := by simp [z,Complex.mul_re,Complex.mul_im]
+  have him : z.im = Real.pi*y := by simp [z,Complex.mul_re,Complex.mul_im]
+  have hp := Real.pi_pos
+  have h1 : 0 < z.re := by rw [hre]; exact mul_pos hp (by linarith)
+  have h2 : z.re ≤ Real.pi/2 := by
+    rw [hre]
+    nlinarith [mul_nonneg hp.le hx]
+  have h3 : z.re < Real.pi := by linarith
+  have h4 : -(Real.pi/2) ≤ z.re := by linarith
+  have hy2 : 1/16 < y^2 := by linarith
+  have hpi : 9 ≤ Real.pi^2 := by
+    nlinarith [mul_nonneg (show 0 ≤ Real.pi-3 by linarith [Real.pi_gt_three]) (show 0 ≤ Real.pi+3 by positivity)]
+  have hmul := mul_le_mul_of_nonneg_right hpi (sq_nonneg y)
+  have hB := sinh_sq_ge_sq (Real.pi*y)
+  change (Complex.cos z / Complex.sin z^3).re ≤ 0
+  apply reflection_trig_nonpos z (Real.sin_pos_of_pos_of_lt_pi h1 h3).le
+    (Real.cos_nonneg_of_mem_Icc ⟨h4,h2⟩)
+  rw [him]
+  nlinarith only [hB,hmul,hy2]
+
+theorem symmetric_curvature_zero_endpoint (y : ℝ) (hy : y ≠ 0) :
+    deriv (deriv (symmetricDigamma y)) 0 = 8*curvatureSum 0 (4*y^2) := by
+  rw [symmetricDigamma_curvature_reduction y 0 hy le_rfl (by norm_num)]
+  have he : ((Real.pi:ℂ)*(((1/2-0:ℝ):ℂ)+Complex.I*(y:ℂ))).re = Real.pi/2 := by
+    simp [Complex.mul_re,Complex.mul_im]; ring
+  rw [reflection_trig_zero _ he]
+  ring
+
+theorem symmetric_curvature_symmetry (y x : ℝ) (hy : y ≠ 0)
+    (hx : 0 ≤ x) (hx' : x ≤ 1/2) :
+    deriv (deriv (symmetricDigamma y)) (1/2-x) =
+      deriv (deriv (symmetricDigamma y)) x := by
+  rw [symmetricDigamma_curvature_eq y _ hy (by linarith) (by linarith),
+    symmetricDigamma_curvature_eq y x hy hx hx']
+  rw [show (1/2:ℝ)-(1/2-x)=x by ring]
+  ring
+
+theorem symmetric_strictConvex_iff :
+    ∃ u : ℝ, 1/4 < u ∧ u < 1/2 ∧ curvatureSum 0 u = 0 ∧
+      (∀ v : ℝ, 0 < v → (curvatureSum 0 v = 0 ↔ v = u)) ∧
+      ∀ y : ℝ, y ≠ 0 →
+        (StrictConvexOn ℝ (Set.Icc 0 (1/2)) (symmetricDigamma y) ↔ u ≤ 4*y^2) := by
+  obtain ⟨u,hl,hr,hzero,hpos⟩ := sharp_threshold_exists
+  have hu : curvatureSum 0 u=0 := (hzero u (by linarith)).2 rfl
+  refine ⟨u,hl,hr,hu,hzero,?_⟩
+  intro y hy
+  have hdiff : ∀ x : ℝ, DifferentiableAt ℝ (symmetricDigamma y) x :=
+    fun x => (symmetricDigamma_first y x hy).differentiableAt
+  have hcont : Continuous (symmetricDigamma y) := continuous_iff_continuousAt.mpr
+    (fun x => (hdiff x).continuousAt)
+  constructor
+  · intro h
+    by_contra! hlt
+    have hneg := curvatureSum_axis_neg_below_root u (4*y^2) hl hr hu
+      (by positivity) hlt
+    have hm := h.convexOn.monotoneOn_deriv (fun x _ => hdiff x)
+    have hnon := hm.derivWithin_nonneg (x := (0:ℝ))
+    have huniq : UniqueDiffWithinAt ℝ (Set.Icc 0 (1/2)) 0 :=
+      uniqueDiffOn_Icc (by norm_num : (0:ℝ)<1/2) 0 ⟨le_rfl,by norm_num⟩
+    rw [(symmetricDigamma_second y 0 hy).hasDerivWithinAt.derivWithin huniq] at hnon
+    have he := (symmetricDigamma_second y 0 hy).deriv
+    rw [symmetric_curvature_zero_endpoint y hy] at he
+    linarith only [hnon,he,hneg]
+  · intro hheight
+    have hleft (x : ℝ) (hx : 0 < x) (hx' : x ≤ 1/4) :
+        0 < deriv (deriv (symmetricDigamma y)) x := by
+      have hq : 0 < curvatureSum (2*x) (4*y^2) := by
+        rcases lt_or_eq_of_le hheight with hlt | he
+        · exact ((hpos (4*y^2) (by positivity)).2 hlt) (2*x) (by linarith) (by linarith)
+        · rw [← he]
+          exact curvatureSum_at_root_pos u (2*x) hl hr hu (by linarith) (by linarith)
+      have ht := symmetric_reflection_nonpos u y x hl hheight hx.le hx'
+      rw [symmetricDigamma_curvature_reduction y x hy hx.le (by linarith)]
+      have hm := mul_nonpos_of_nonneg_of_nonpos
+        (show 0 ≤ 2*Real.pi^3 by positivity) ht
+      linarith only [hq,hm]
+    apply strictConvexOn_of_deriv2_pos (convex_Icc 0 (1/2)) hcont.continuousOn
+    intro x hx
+    rw [interior_Icc] at hx
+    change 0 < deriv (deriv (symmetricDigamma y)) x
+    by_cases h : x ≤ 1/4
+    · exact hleft x hx.1 h
+    · have hp := hleft (1/2-x) (by linarith [hx.2]) (by linarith)
+      rwa [symmetric_curvature_symmetry y x hy hx.1.le hx.2.le] at hp
+
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
 #print axioms H50Remainder.nemes_margin
@@ -1704,5 +1855,14 @@ theorem symmetricDigamma_curvature_reduction (y x : ℝ) (hy : y ≠ 0)
 #print axioms H50Remainder.digamma_reflection_first
 #print axioms H50Remainder.digamma_reflection_second
 #print axioms H50Remainder.symmetricDigamma_curvature_reduction
+
+#print axioms H50Remainder.reflection_trig_numerator
+#print axioms H50Remainder.reflection_trig_nonpos
+#print axioms H50Remainder.reflection_trig_zero
+#print axioms H50Remainder.sinh_sq_ge_sq
+#print axioms H50Remainder.symmetric_reflection_nonpos
+#print axioms H50Remainder.symmetric_curvature_zero_endpoint
+#print axioms H50Remainder.symmetric_curvature_symmetry
+#print axioms H50Remainder.symmetric_strictConvex_iff
 
 end H50Remainder
