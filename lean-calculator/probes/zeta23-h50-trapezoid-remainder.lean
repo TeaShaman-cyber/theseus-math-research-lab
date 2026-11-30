@@ -545,7 +545,7 @@ theorem curvature_tsum_remainder (a v : ℝ) (ha : 0 ≤ a) (hv : 0 < v)
         (curvatureD ((N:ℝ)+a) v-curvatureD a v)/16)|) atTop
     (𝓝 |(∑' n : ℕ, curvature ((n:ℝ)+a) v) -
       (-curvaturePrimitive a v + curvature a v/2 - curvatureD a v/16)|) := by
-    simpa only [Function.comp_def, zero_sub, sub_zero, sub_eq_add_neg, neg_div] using h
+    simpa [Function.comp_def, sub_eq_add_neg, neg_div] using h
   exact le_of_tendsto' hlim (curvature_finite_remainder a v ha hv)
 
 /-- Retaining the cubic endpoint term gives the full positive v numerator. -/
@@ -581,6 +581,160 @@ theorem curvature_tsum_positive (a v : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
       v/(v+a^2)^2 - (6/(v+a^2)^2)/16 - 1/(v+a^2)^2 := by ring
   linarith only [h,hd,hl,hm,he]
 
+/-! Direct bridge from the source trigamma series.  Working off the real
+axis also handles a=0 and both signs of the ordinate. -/
+
+theorem inv_square_summable : Summable (fun n : ℕ => 1/((n:ℝ)+1)^2) := by
+  have h : Summable (fun n : ℕ => ((n:ℝ)^2)⁻¹) := by
+    have h0 := Real.summable_nat_rpow_inv.mpr (by norm_num : (1:ℝ)<2)
+    have heq : (fun n : ℕ => ((n:ℝ)^(2:ℝ))⁻¹) =
+        fun n : ℕ => ((n:ℝ)^2)⁻¹ := by
+      funext n
+      rw [show (2:ℝ) = ((2:ℕ):ℝ) by norm_num, Real.rpow_natCast]
+    rwa [heq] at h0
+  have hs := (summable_nat_add_iff 1).mpr h
+  simpa only [Nat.cast_add, Nat.cast_one, one_div] using hs
+
+theorem integerComplement_of_offreal {w : ℂ} (hw : w.im ≠ 0) :
+    w ∈ Complex.integerComplement := by
+  rintro ⟨k,hk⟩
+  have hh := congrArg Complex.im hk
+  simp at hh
+  exact hw hh.symm
+
+theorem trigamma_term_hasDerivAt (w : ℂ) (n : ℕ) (h : w+(n:ℂ) ≠ 0) :
+    HasDerivAt (fun x : ℂ => 1/(x+(n:ℂ))^2) (-2/(w+(n:ℂ))^3) w := by
+  have hlin : HasDerivAt (fun x : ℂ => x+(n:ℂ)) 1 w := by
+    simpa using (hasDerivAt_id w).add_const (n:ℂ)
+  have hs : HasDerivAt (fun x : ℂ => (x+(n:ℂ))^2) (2*(w+(n:ℂ))) w := by
+    convert (hlin.pow 2) using 1 <;> first | rfl | ring
+  have hi := hs.inv (pow_ne_zero 2 h)
+  have heq : (fun x : ℂ => 1/(x+(n:ℂ))^2) =
+      fun x : ℂ => ((x+(n:ℂ))^2)⁻¹ := by funext x; rw [one_div]
+  rw [heq]
+  refine hi.congr_deriv ?_
+  field_simp [h] <;> ring
+
+/-- The actual second complex derivative, not a surrogate real function. -/
+theorem hasSum_digamma_second {z : ℂ} (ha : 0 ≤ z.re) (hy : z.im ≠ 0) :
+    HasSum (fun n : ℕ => -2/(z+(n:ℂ))^3) (deriv (deriv Complex.digamma) z) := by
+  let U : Set ℂ := {w : ℂ | -(1/2:ℝ) < w.re} ∩
+    {w : ℂ | |z.im|/2 < |w.im|}
+  have hypos : 0 < |z.im| := abs_pos.mpr hy
+  have hy2 : 0 < z.im^2 := sq_pos_of_ne_zero hy
+  have hUopen : IsOpen U := by
+    apply IsOpen.inter
+    · exact isOpen_lt continuous_const Complex.continuous_re
+    · exact isOpen_lt continuous_const (continuous_abs.comp Complex.continuous_im)
+  have hzU : z ∈ U := ⟨by linarith, by linarith⟩
+  have hmem (w : ℂ) (hw : w ∈ U) : w ∈ Complex.integerComplement := by
+    apply integerComplement_of_offreal
+    intro he
+    have hh : |z.im|/2 < |w.im| := hw.2
+    rw [he, abs_zero] at hh
+    linarith
+  have hne (w : ℂ) (hw : w ∈ U) (n : ℕ) : w+(n:ℂ) ≠ 0 := by
+    intro he
+    have hi := congrArg Complex.im he
+    simp at hi
+    have hh : |z.im|/2 < |w.im| := hw.2
+    rw [hi, abs_zero] at hh
+    linarith
+  let F : ℕ → ℂ → ℂ := fun n w => 1/(w+(n:ℂ))^2
+  let C : ℝ := 16+4/z.im^2
+  let m : ℕ → ℝ := fun n => C/((n:ℝ)+1)^2
+  have hms : Summable m := by
+    have h := inv_square_summable.mul_left C
+    simpa [m, div_eq_mul_inv, mul_assoc] using h
+  have hdiff : ∀ n : ℕ, DifferentiableOn ℂ (F n) U := by
+    intro n w hw
+    exact (trigamma_term_hasDerivAt w n (hne w hw n)).differentiableAt.differentiableWithinAt
+  have hbound : ∀ (n : ℕ) (w : ℂ), w ∈ U → ‖F n w‖ ≤ m n := by
+    intro n w hw
+    have hp : 0 < ‖w+(n:ℂ)‖ := norm_pos_iff.mpr (hne w hw n)
+    have hn1 : 0 < (n:ℝ)+1 := by positivity
+    change ‖(1:ℂ)/(w+(n:ℂ))^2‖ ≤ C/((n:ℝ)+1)^2
+    rw [norm_div, norm_one, norm_pow]
+    by_cases hn : n = 0
+    · subst n
+      simp only [Nat.cast_zero, add_zero, zero_add, one_pow, div_one] at hp ⊢
+      have hi : |z.im|/2 < |w.im| := hw.2
+      have hab := Complex.abs_im_le_norm w
+      have hsq := pow_le_pow_left₀ (show 0 ≤ |z.im|/2 by positivity)
+        (le_of_lt (lt_of_lt_of_le hi hab)) 2
+      have hsq' : z.im^2 ≤ 4*‖w‖^2 := by nlinarith [sq_abs z.im]
+      calc
+        _ ≤ 4/z.im^2 := (div_le_div_iff₀ (pow_pos hp 2) hy2).2 (by linarith)
+        _ ≤ C := by dsimp [C]; linarith
+    · have hn0 : 1 ≤ (n:ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
+      have hr : -(1/2:ℝ) < w.re := hw.1
+      have hre : w.re+(n:ℝ) ≤ ‖w+(n:ℂ)‖ := by
+        have h := (le_abs_self (w+(n:ℂ)).re).trans (Complex.abs_re_le_norm _)
+        simpa only [Complex.add_re, Complex.natCast_re] using h
+      have h4 : (n:ℝ)+1 ≤ 4*‖w+(n:ℂ)‖ := by linarith
+      have hsq := pow_le_pow_left₀ hn1.le h4 2
+      calc
+        _ ≤ 16/((n:ℝ)+1)^2 :=
+          (div_le_div_iff₀ (pow_pos hp 2) (pow_pos hn1 2)).2 (by nlinarith)
+        _ ≤ C/((n:ℝ)+1)^2 := by
+          apply div_le_div_of_nonneg_right _ (by positivity)
+          dsimp [C]
+          have hpos : 0 ≤ 4/z.im^2 := by positivity
+          linarith
+  have hkey := hasSum_deriv_of_summable_norm hms hdiff hUopen hbound hzU
+  have heq : (fun w : ℂ => ∑' n : ℕ, F n w) =ᶠ[nhds z]
+      (deriv Complex.digamma) := by
+    filter_upwards [hUopen.mem_nhds hzU] with w hw
+    exact (Zeta23.Stirling.hasSum_trigamma (hmem w hw)).tsum_eq
+  rw [heq.deriv_eq] at hkey
+  have hfun : (fun n : ℕ => deriv (F n) z) =
+      fun n : ℕ => -2/(z+(n:ℂ))^3 := by
+    funext n
+    exact (trigamma_term_hasDerivAt z n (hne z hzU n)).deriv
+  rw [hfun] at hkey
+  exact hkey
+
+theorem re_second_term (u y : ℝ) (hy : y ≠ 0) :
+    ((-2:ℂ)/((u:ℂ)+Complex.I*(y:ℂ))^3).re = curvature u (y^2) := by
+  let w : ℂ := (u:ℂ)+Complex.I*(y:ℂ)
+  have hre : w.re = u := by simp [w]
+  have him : w.im = y := by simp [w]
+  have hns : Complex.normSq w = u^2+y^2 := by
+    rw [Complex.normSq_apply,hre,him]
+    ring
+  have hpow : Complex.normSq (w^3) = (u^2+y^2)^3 := by
+    rw [map_pow, hns]
+  have hrpow : (w^3).re = u^3-3*u*y^2 := by
+    simp only [pow_succ, pow_zero, one_mul, Complex.mul_re, Complex.mul_im, hre, him]
+    ring
+  change ((-2:ℂ)/(w^3)).re = curvature u (y^2)
+  rw [div_eq_mul_inv, Complex.mul_re, Complex.inv_re, hpow, hrpow]
+  simp only [Complex.neg_re, Complex.neg_im, Complex.ofNat_re, Complex.ofNat_im,
+    neg_zero, zero_mul, sub_zero]
+  unfold curvature
+  ring
+
+/-- Explicit nonconditional curvature theorem for the actual digamma. -/
+theorem digamma_second_re_pos (a y : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
+    (hy : 11/8 < y^2) :
+    0 < (deriv (deriv Complex.digamma) ((a:ℂ)+Complex.I*(y:ℂ))).re := by
+  have hy0 : y ≠ 0 := by intro h; rw [h] at hy; norm_num at hy
+  let z : ℂ := (a:ℂ)+Complex.I*(y:ℂ)
+  have hza : 0 ≤ z.re := by simpa [z] using ha
+  have hzy : z.im ≠ 0 := by simpa [z] using hy0
+  have hc := hasSum_digamma_second hza hzy
+  have hr := Complex.reCLM.hasSum hc
+  have hseries : HasSum (fun n : ℕ => curvature ((n:ℝ)+a) (y^2))
+      (deriv (deriv Complex.digamma) z).re := by
+    refine hr.congr_fun fun n => ?_
+    change ((-2:ℂ)/(z+(n:ℂ))^3).re = curvature ((n:ℝ)+a) (y^2)
+    rw [show z+(n:ℂ) = ((((n:ℝ)+a):ℝ):ℂ)+Complex.I*(y:ℂ) by
+      dsimp [z]; push_cast; ring]
+    exact re_second_term _ y hy0
+  have hp := curvature_tsum_positive a (y^2) ha ha' hy hseries.summable
+  rw [hseries.tsum_eq] at hp
+  exact hp
+
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
 #print axioms H50Remainder.nemes_margin
@@ -614,5 +768,12 @@ theorem curvature_tsum_positive (a v : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
 #print axioms H50Remainder.curvature_tsum_remainder
 #print axioms H50Remainder.curvature_leading_lower
 #print axioms H50Remainder.curvature_tsum_positive
+
+#print axioms H50Remainder.inv_square_summable
+#print axioms H50Remainder.integerComplement_of_offreal
+#print axioms H50Remainder.trigamma_term_hasDerivAt
+#print axioms H50Remainder.hasSum_digamma_second
+#print axioms H50Remainder.re_second_term
+#print axioms H50Remainder.digamma_second_re_pos
 
 end H50Remainder
