@@ -32,6 +32,7 @@ class LeanCalculatorContractTests(unittest.TestCase):
                 "cdclean-drop-decidable-eq-edge-assumption",
                 "wang-wein-lemma32-odd-canary",
                 "zeta23-h50-curvature-endpoint",
+                "zeta23-h50-trapezoid-remainder",
                 "session-search-event-factorization",
                 "session-search-blob-key-collision-canary",
             },
@@ -66,6 +67,17 @@ class LeanCalculatorContractTests(unittest.TestCase):
             self.assertIn("- zeta23-h50-curvature-endpoint", workflow)
             for suffix in (".lake/packages", ".lake/build"):
                 self.assertIn("_lean_calc/source/zeta23/" + suffix, workflow)
+
+    def test_h50_remainder_reuses_exact_zeta23_cache(self):
+        reg = MOD.load_registry()
+        probe = reg["probes"]["zeta23-h50-trapezoid-remainder"]
+        self.assertEqual(probe["source"], "zeta23")
+        self.assertEqual(probe["issue"], 189)
+        self.assertEqual(probe["expected_observation"], "ELABORATES")
+        self.assertEqual(probe["intent"], "PRESERVE")
+        for name in ("lean-calculator.yml", "lean-calculator-seed.yml"):
+            text = (ROOT / ".github/workflows" / name).read_text()
+            self.assertIn("- zeta23-h50-trapezoid-remainder", text)
 
     def test_cdclean_source_identity_is_frozen(self):
         reg = MOD.load_registry()

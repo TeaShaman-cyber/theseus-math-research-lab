@@ -172,6 +172,13 @@
       "expected_observation": "ELABORATES",
       "issue": 50
     },
+    "zeta23-h50-trapezoid-remainder": {
+      "source": "zeta23",
+      "probe_file": "lean-calculator/probes/zeta23-h50-trapezoid-remainder.lean",
+      "intent": "PRESERVE",
+      "expected_observation": "ELABORATES",
+      "issue": 189
+    },
     "session-search-event-factorization": {
       "source": "cdclean",
       "probe_file": "lean-calculator/probes/session-search-event-factorization.lean",
