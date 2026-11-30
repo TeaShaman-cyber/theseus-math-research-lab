@@ -1387,7 +1387,7 @@ theorem symmetricDigamma_first (y x : ℝ) (hy : y ≠ 0) :
     simpa using (hasDerivAt_id x).const_sub (1/2:ℝ)
   have h1' := h1.congr_deriv h1.deriv.symm
   have h2' := h2.congr_deriv h2.deriv.symm
-  have h := h1'.add (h2'.comp x ht)
+  have h := h1'.fun_add (h2'.comp x ht)
   simpa only [symmetricDigamma,Function.comp_def,mul_neg_one,sub_eq_add_neg] using h
 
 theorem symmetricDigamma_second (y x : ℝ) (hy : y ≠ 0) :
@@ -1401,7 +1401,7 @@ theorem symmetricDigamma_second (y x : ℝ) (hy : y ≠ 0) :
   rw [he]
   have ht : HasDerivAt (fun t : ℝ => 1/2-t) (-1) x := by
     simpa using (hasDerivAt_id x).const_sub (1/2:ℝ)
-  have h := (realDigammaLine_second y x hy).sub
+  have h := (realDigammaLine_second y x hy).fun_sub
     ((realDigammaLine_second y (1/2-x) hy).comp x ht)
   simpa only [Function.comp_def,mul_neg_one,sub_neg_eq_add] using h
 
@@ -1412,6 +1412,190 @@ theorem symmetricDigamma_curvature_eq (y x : ℝ) (hy : y ≠ 0)
   rw [(symmetricDigamma_second y x hy).deriv,
     curvatureSum_eq_digamma x y hx hy,
     curvatureSum_eq_digamma (1/2-x) y (by linarith) hy]
+
+/-! Reflection from Euler's actual Gamma product, differentiated twice
+on the open off-real domain. No assumed reflection premise. -/
+
+theorem offreal_open : IsOpen {z : ℂ | z.im ≠ 0} := by
+  change IsOpen (Complex.im ⁻¹' {r : ℝ | r ≠ 0})
+  exact isOpen_ne.preimage Complex.continuous_im
+
+theorem offreal_not_neg_nat (z : ℂ) (hz : z.im ≠ 0) :
+    ∀ n : ℕ, z ≠ -(n:ℂ) := by
+  intro n he
+  have h := congrArg Complex.im he
+  simp at h
+  exact hz h
+
+theorem reflected_offreal (z : ℂ) (hz : z.im ≠ 0) :
+    (1-z).im ≠ 0 := by simp [Complex.sub_im,hz]
+
+theorem sin_pi_ne_zero_offreal (z : ℂ) (hz : z.im ≠ 0) :
+    Complex.sin ((Real.pi:ℂ)*z) ≠ 0 := by
+  intro he
+  have h := Complex.Gamma_mul_Gamma_one_sub z
+  rw [he,div_zero] at h
+  exact mul_ne_zero (Complex.Gamma_ne_zero (offreal_not_neg_nat z hz))
+    (Complex.Gamma_ne_zero (offreal_not_neg_nat (1-z) (reflected_offreal z hz))) h
+
+theorem sin_pi_hasDerivAt (z : ℂ) :
+    HasDerivAt (fun w : ℂ => Complex.sin ((Real.pi:ℂ)*w))
+      (Complex.cos ((Real.pi:ℂ)*z)*(Real.pi:ℂ)) z := by
+  have h : HasDerivAt (fun w : ℂ => (Real.pi:ℂ)*w) (Real.pi:ℂ) z := by
+    simpa using (hasDerivAt_id z).const_mul (Real.pi:ℂ)
+  simpa only [Function.comp_def] using
+    (Complex.hasDerivAt_sin ((Real.pi:ℂ)*z)).comp z h
+
+theorem cos_pi_hasDerivAt (z : ℂ) :
+    HasDerivAt (fun w : ℂ => Complex.cos ((Real.pi:ℂ)*w))
+      (-Complex.sin ((Real.pi:ℂ)*z)*(Real.pi:ℂ)) z := by
+  have h : HasDerivAt (fun w : ℂ => (Real.pi:ℂ)*w) (Real.pi:ℂ) z := by
+    simpa using (hasDerivAt_id z).const_mul (Real.pi:ℂ)
+  simpa only [Function.comp_def] using
+    (Complex.hasDerivAt_cos ((Real.pi:ℂ)*z)).comp z h
+
+def reflectionCot (z : ℂ) : ℂ :=
+  (Real.pi:ℂ)*Complex.cos ((Real.pi:ℂ)*z)/Complex.sin ((Real.pi:ℂ)*z)
+
+def reflectionCotD (z : ℂ) : ℂ :=
+  -(Real.pi:ℂ)^2/(Complex.sin ((Real.pi:ℂ)*z))^2
+
+theorem reflectionCot_hasDerivAt (z : ℂ) (hz : z.im ≠ 0) :
+    HasDerivAt reflectionCot (reflectionCotD z) z := by
+  have hs := sin_pi_ne_zero_offreal z hz
+  have h := ((cos_pi_hasDerivAt z).const_mul (Real.pi:ℂ)).fun_div
+    (sin_pi_hasDerivAt z) hs
+  unfold reflectionCot reflectionCotD
+  refine h.congr_deriv ?_
+  calc
+    _ = -(Real.pi:ℂ)^2 *
+      ((Complex.sin ((Real.pi:ℂ)*z))^2+(Complex.cos ((Real.pi:ℂ)*z))^2) /
+      (Complex.sin ((Real.pi:ℂ)*z))^2 := by ring
+    _ = _ := by rw [Complex.sin_sq_add_cos_sq]; ring
+
+theorem reflectionCotD_hasDerivAt (z : ℂ) (hz : z.im ≠ 0) :
+    HasDerivAt reflectionCotD
+      (2*(Real.pi:ℂ)^3*Complex.cos ((Real.pi:ℂ)*z)/
+        (Complex.sin ((Real.pi:ℂ)*z))^3) z := by
+  have hs := sin_pi_ne_zero_offreal z hz
+  have h := (hasDerivAt_const z (-(Real.pi:ℂ)^2)).fun_div
+    ((sin_pi_hasDerivAt z).pow 2) (pow_ne_zero 2 hs)
+  unfold reflectionCotD
+  refine h.congr_deriv ?_
+  field_simp [hs] <;> ring
+
+theorem one_sub_complex_hasDerivAt (z : ℂ) :
+    HasDerivAt (fun w : ℂ => 1-w) (-1) z := by
+  simpa using (hasDerivAt_id z).const_sub (1:ℂ)
+
+theorem digamma_reflection_offreal (z : ℂ) (hz : z.im ≠ 0) :
+    Complex.digamma (1-z)-Complex.digamma z = reflectionCot z := by
+  have hz1 := reflected_offreal z hz
+  have hn := offreal_not_neg_nat z hz
+  have hn1 := offreal_not_neg_nat (1-z) hz1
+  have hG := Complex.differentiableAt_Gamma z hn
+  have hG1 := Complex.differentiableAt_Gamma (1-z) hn1
+  have ht := one_sub_complex_hasDerivAt z
+  have hs := sin_pi_ne_zero_offreal z hz
+  have hp : (Real.pi:ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  have hcomp : logDeriv (fun w : ℂ => Complex.Gamma (1-w)) z =
+      -Complex.digamma (1-z) := by
+    have h := logDeriv_comp (f := Complex.Gamma) (g := fun w : ℂ => 1-w)
+      hG1 ht.differentiableAt
+    simpa only [Function.comp_def,← Complex.digamma_def,ht.deriv,mul_neg_one] using h
+  have hmul : logDeriv (fun w : ℂ => Complex.Gamma w*Complex.Gamma (1-w)) z =
+      Complex.digamma z-Complex.digamma (1-z) := by
+    rw [logDeriv_mul z (Complex.Gamma_ne_zero hn) (Complex.Gamma_ne_zero hn1)
+      hG (hG1.comp z ht.differentiableAt), ← Complex.digamma_def, hcomp]
+    ring
+  have he : (fun w : ℂ => Complex.Gamma w*Complex.Gamma (1-w)) =
+      fun w => (Real.pi:ℂ)/Complex.sin ((Real.pi:ℂ)*w) := by
+    funext w
+    exact Complex.Gamma_mul_Gamma_one_sub w
+  have hR : logDeriv (fun w : ℂ => (Real.pi:ℂ)/Complex.sin ((Real.pi:ℂ)*w)) z =
+      -reflectionCot z := by
+    rw [logDeriv_div z hp hs (hasDerivAt_const z (Real.pi:ℂ)).differentiableAt
+      (sin_pi_hasDerivAt z).differentiableAt, logDeriv_const]
+    simp only [Pi.zero_apply,zero_sub,logDeriv_apply,(sin_pi_hasDerivAt z).deriv]
+    unfold reflectionCot
+    ring
+  rw [he,hR] at hmul
+  linear_combination hmul
+
+theorem digamma_reflection_first (z : ℂ) (hz : z.im ≠ 0) :
+    deriv Complex.digamma (1-z)+deriv Complex.digamma z = -reflectionCotD z := by
+  have h1 := (digamma_analytic_offreal (1-z) (reflected_offreal z hz)).differentiableAt.hasDerivAt
+  have h2 := (digamma_analytic_offreal z hz).differentiableAt.hasDerivAt
+  have hleft : HasDerivAt (fun w : ℂ => Complex.digamma (1-w)-Complex.digamma w)
+      (deriv Complex.digamma (1-z)*(-1)-deriv Complex.digamma z) z := by
+    simpa only [Function.comp_def] using
+      (h1.comp z (one_sub_complex_hasDerivAt z)).fun_sub h2
+  have he : (fun w : ℂ => Complex.digamma (1-w)-Complex.digamma w)
+      =ᶠ[nhds z] reflectionCot := by
+    filter_upwards [offreal_open.mem_nhds hz] with w hw
+    exact digamma_reflection_offreal w hw
+  have hd := he.deriv_eq
+  rw [hleft.deriv,(reflectionCot_hasDerivAt z hz).deriv] at hd
+  linear_combination -hd
+
+theorem digamma_reflection_second (z : ℂ) (hz : z.im ≠ 0) :
+    deriv (deriv Complex.digamma) (1-z)-deriv (deriv Complex.digamma) z =
+      2*(Real.pi:ℂ)^3*Complex.cos ((Real.pi:ℂ)*z)/
+        (Complex.sin ((Real.pi:ℂ)*z))^3 := by
+  have h1 := (digamma_analytic_offreal.deriv (1-z)
+    (reflected_offreal z hz)).differentiableAt.hasDerivAt
+  have h2 := (digamma_analytic_offreal.deriv z hz).differentiableAt.hasDerivAt
+  have hleft : HasDerivAt
+      (fun w : ℂ => deriv Complex.digamma (1-w)+deriv Complex.digamma w)
+      (deriv (deriv Complex.digamma) (1-z)*(-1)+deriv (deriv Complex.digamma) z) z := by
+    simpa only [Function.comp_def] using
+      (h1.comp z (one_sub_complex_hasDerivAt z)).fun_add h2
+  have he : (fun w : ℂ => deriv Complex.digamma (1-w)+deriv Complex.digamma w)
+      =ᶠ[nhds z] (fun w => -reflectionCotD w) := by
+    filter_upwards [offreal_open.mem_nhds hz] with w hw
+    exact digamma_reflection_first w hw
+  have hd := he.deriv_eq
+  rw [hleft.deriv,(reflectionCotD_hasDerivAt z hz).neg.deriv] at hd
+  linear_combination -hd
+
+/-- Exact reduction of the symmetric curvature to doubled squared height. -/
+theorem symmetricDigamma_curvature_reduction (y x : ℝ) (hy : y ≠ 0)
+    (hx : 0 ≤ x) (hx' : x ≤ 1/2) :
+    deriv (deriv (symmetricDigamma y)) x =
+      8*curvatureSum (2*x) (4*y^2) -
+      2*Real.pi^3*(Complex.cos ((Real.pi:ℂ)*(((1/2-x:ℝ):ℂ)+Complex.I*(y:ℂ)))/
+        (Complex.sin ((Real.pi:ℂ)*(((1/2-x:ℝ):ℂ)+Complex.I*(y:ℂ))))^3).re := by
+  let z : ℂ := ((1/2-x:ℝ):ℂ)+Complex.I*(y:ℂ)
+  have hz : z.im ≠ 0 := by simpa [z] using hy
+  have hr := congrArg Complex.re (digamma_reflection_second z hz)
+  rw [Complex.sub_re] at hr
+  have h1 : 1-z = ((x+1/2:ℝ):ℂ)+Complex.I*((-y:ℝ):ℂ) := by
+    dsimp [z]
+    push_cast
+    ring
+  rw [h1] at hr
+  have hR : (2*(Real.pi:ℂ)^3*Complex.cos ((Real.pi:ℂ)*z)/
+      (Complex.sin ((Real.pi:ℂ)*z))^3).re =
+      2*Real.pi^3*(Complex.cos ((Real.pi:ℂ)*z)/
+        (Complex.sin ((Real.pi:ℂ)*z))^3).re := by
+    rw [show (2*(Real.pi:ℂ)^3*Complex.cos ((Real.pi:ℂ)*z)/
+      (Complex.sin ((Real.pi:ℂ)*z))^3) =
+      ((2*Real.pi^3:ℝ):ℂ)*(Complex.cos ((Real.pi:ℂ)*z)/
+        (Complex.sin ((Real.pi:ℂ)*z))^3) by push_cast; ring]
+    simp [Complex.mul_re]
+  rw [hR] at hr
+  have hneg := curvatureSum_eq_digamma (x+1/2) (-y) (by linarith)
+    (neg_ne_zero.mpr hy)
+  have hpos := curvatureSum_eq_digamma (1/2-x) y (by linarith) hy
+  change (deriv (deriv Complex.digamma) (((x+1/2:ℝ):ℂ)+Complex.I*((-y:ℝ):ℂ))).re -
+      (deriv (deriv Complex.digamma) (((1/2-x:ℝ):ℂ)+Complex.I*(y:ℂ))).re = _ at hr
+  rw [← hneg,← hpos,neg_sq] at hr
+  rw [symmetricDigamma_curvature_eq y x hy hx hx']
+  change curvatureSum x (y^2)+curvatureSum (1/2-x) (y^2) =
+    8*curvatureSum (2*x) (4*y^2)-2*Real.pi^3*
+      (Complex.cos ((Real.pi:ℂ)*z)/(Complex.sin ((Real.pi:ℂ)*z))^3).re
+  have hd := curvatureSum_duplication x (y^2) hx (sq_pos_of_ne_zero hy)
+  linarith only [hr,hd]
 
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
@@ -1498,5 +1682,19 @@ theorem symmetricDigamma_curvature_eq (y x : ℝ) (hy : y ≠ 0)
 #print axioms H50Remainder.symmetricDigamma_first
 #print axioms H50Remainder.symmetricDigamma_second
 #print axioms H50Remainder.symmetricDigamma_curvature_eq
+
+#print axioms H50Remainder.offreal_open
+#print axioms H50Remainder.offreal_not_neg_nat
+#print axioms H50Remainder.reflected_offreal
+#print axioms H50Remainder.sin_pi_ne_zero_offreal
+#print axioms H50Remainder.sin_pi_hasDerivAt
+#print axioms H50Remainder.cos_pi_hasDerivAt
+#print axioms H50Remainder.reflectionCot_hasDerivAt
+#print axioms H50Remainder.reflectionCotD_hasDerivAt
+#print axioms H50Remainder.one_sub_complex_hasDerivAt
+#print axioms H50Remainder.digamma_reflection_offreal
+#print axioms H50Remainder.digamma_reflection_first
+#print axioms H50Remainder.digamma_reflection_second
+#print axioms H50Remainder.symmetricDigamma_curvature_reduction
 
 end H50Remainder
