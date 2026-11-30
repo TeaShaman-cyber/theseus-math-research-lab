@@ -727,6 +727,7 @@ theorem digamma_second_re_pos (a y : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
   have hseries : HasSum (fun n : ℕ => curvature ((n:ℝ)+a) (y^2))
       (deriv (deriv Complex.digamma) z).re := by
     refine hr.congr_fun fun n => ?_
+    symm
     change ((-2:ℂ)/(z+(n:ℂ))^3).re = curvature ((n:ℝ)+a) (y^2)
     rw [show z+(n:ℂ) = ((((n:ℝ)+a):ℝ):ℂ)+Complex.I*(y:ℂ) by
       dsimp [z]; push_cast; ring]
