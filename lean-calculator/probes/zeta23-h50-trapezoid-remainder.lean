@@ -857,7 +857,9 @@ theorem fourth_tail_partial (N : ℕ) :
         push_cast
         rw [show (j:ℝ)+1+2=(j:ℝ)+3 by ring]
         rw [show (j:ℝ)+3-1=(j:ℝ)+2 by ring] at ht
-        convert ht using 1 <;> ring
+        have h2 : (j:ℝ)+2 ≠ 0 := ne_of_gt (by positivity)
+        have h3 : (j:ℝ)+3 ≠ 0 := ne_of_gt (by positivity)
+        convert ht using 1 <;> field_simp [h2,h3] <;> ring
       linarith only [ih,he]
   have hN := h N
   have hn : 0 ≤ pot N := by dsimp [pot]; positivity
@@ -891,7 +893,8 @@ theorem axial_term_strictMono (x : ℝ) (hx : 1 ≤ x) :
     rw [(curvature_v_hasDerivAt x v hv.1).deriv]
     have hxs : 1 ≤ x^2 := by nlinarith [mul_nonneg (show 0 ≤ x-1 by linarith) (show 0 ≤ x+1 by linarith)]
     have h : 0 < x^2-v := by linarith [hv.2]
-    positivity
+    have hx0 : 0 < x := by linarith
+    exact div_pos (mul_pos (mul_pos (by norm_num) hx0) h) (by positivity)
 
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
