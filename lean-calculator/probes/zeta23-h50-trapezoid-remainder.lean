@@ -391,7 +391,13 @@ theorem curvatureDD_abs_le (u v : ℝ) (hv : 0 < v) :
   calc
     _ ≤ 24*(Real.sqrt (u^2+v))^5/(u^2+v)^5 :=
       div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hab (by norm_num)) (by positivity)
-    _ = _ := by rw [← hsq]; field_simp [hs.ne'] <;> ring
+    _ = _ := by
+      have heq : (u^2+v)^5 = (Real.sqrt (u^2+v))^10 := by
+        calc
+          _ = ((Real.sqrt (u^2+v))^2)^5 := congrArg (fun x : ℝ => x^5) hsq.symm
+          _ = _ := by ring
+      rw [heq]
+      field_simp [hs.ne'] <;> ring
 
 theorem shifted_curvatureDD_abs_le (a v t : ℝ) (ha : 0 ≤ a)
     (hv : 0 < v) (ht : 0 ≤ t) :
@@ -447,7 +453,133 @@ theorem curvature_finite_remainder (a v : ℝ) (ha : 0 ≤ a) (hv : 0 < v) (N : 
   apply h.trans
   have hm := majorantPrimitive_bound b (N:ℝ) hb (Nat.cast_nonneg N)
   change 24*majorantPrimitive b (N:ℝ)/16 ≤ 1/b^2
-  linarith only [hm]
+  calc
+    _ ≤ 24*(2/(3*b^2))/16 :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hm (by norm_num)) (by norm_num)
+    _ = _ := by field_simp [hb.ne'] <;> ring
+
+/-! Boundary decay and the infinite-sum bridge. -/
+open Filter
+open scoped Topology
+
+theorem curvaturePrimitive_tendsto_zero (v : ℝ) (hv : 0 < v) :
+    Tendsto (fun u : ℝ => curvaturePrimitive u v) atTop (𝓝 0) := by
+  let F : ℝ → ℝ := fun x => x^2*(1-v*x^2)/(1+v*x^2)^2
+  have hc : ContinuousAt F 0 := by
+    unfold F
+    apply ContinuousAt.div (by fun_prop) (by fun_prop)
+    norm_num
+  have ht := hc.tendsto.comp (tendsto_inv_atTop_zero :
+    Tendsto (fun u : ℝ => u⁻¹) atTop (𝓝 0))
+  have he : (fun u : ℝ => F u⁻¹) =ᶠ[atTop] (fun u => curvaturePrimitive u v) := by
+    filter_upwards [eventually_ge_atTop (1:ℝ)] with u hu
+    have hne : u ≠ 0 := by linarith
+    unfold F curvaturePrimitive
+    have hd : u^2+v ≠ 0 := ne_of_gt (by positivity)
+    have hn : 1+v*(u⁻¹)^2 ≠ 0 := ne_of_gt (by positivity)
+    field_simp [hne,hd,hn] <;> ring
+  have h := ht.congr' he
+  simpa [F] using h
+
+theorem curvature_tendsto_zero (v : ℝ) (hv : 0 < v) :
+    Tendsto (fun u : ℝ => curvature u v) atTop (𝓝 0) := by
+  let F : ℝ → ℝ := fun x => 2*x^3*(3*v*x^2-1)/(1+v*x^2)^3
+  have hc : ContinuousAt F 0 := by
+    unfold F
+    apply ContinuousAt.div (by fun_prop) (by fun_prop)
+    norm_num
+  have ht := hc.tendsto.comp (tendsto_inv_atTop_zero :
+    Tendsto (fun u : ℝ => u⁻¹) atTop (𝓝 0))
+  have he : (fun u : ℝ => F u⁻¹) =ᶠ[atTop] (fun u => curvature u v) := by
+    filter_upwards [eventually_ge_atTop (1:ℝ)] with u hu
+    have hne : u ≠ 0 := by linarith
+    have hd : u^2+v ≠ 0 := ne_of_gt (by positivity)
+    unfold F curvature
+    have hn : 1+v*(u⁻¹)^2 ≠ 0 := ne_of_gt (by positivity)
+    field_simp [hne,hd,hn] <;> ring
+  simpa [F] using ht.congr' he
+
+theorem curvatureD_tendsto_zero (v : ℝ) (hv : 0 < v) :
+    Tendsto (fun u : ℝ => curvatureD u v) atTop (𝓝 0) := by
+  let F : ℝ → ℝ := fun x => 6*x^4*(1-6*v*x^2+v^2*x^4)/(1+v*x^2)^4
+  have hc : ContinuousAt F 0 := by
+    unfold F
+    apply ContinuousAt.div (by fun_prop) (by fun_prop)
+    norm_num
+  have ht := hc.tendsto.comp (tendsto_inv_atTop_zero :
+    Tendsto (fun u : ℝ => u⁻¹) atTop (𝓝 0))
+  have he : (fun u : ℝ => F u⁻¹) =ᶠ[atTop] (fun u => curvatureD u v) := by
+    filter_upwards [eventually_ge_atTop (1:ℝ)] with u hu
+    have hne : u ≠ 0 := by linarith
+    have hd : u^2+v ≠ 0 := ne_of_gt (by positivity)
+    unfold F curvatureD
+    have hn : 1+v*(u⁻¹)^2 ≠ 0 := ne_of_gt (by positivity)
+    field_simp [hne,hd,hn] <;> ring
+  simpa [F] using ht.congr' he
+
+/-- Infinite curvature bound for the summable real series. The summability
+premise is an explicit separate obligation, not a scientific acceptance claim. -/
+theorem curvature_tsum_remainder (a v : ℝ) (ha : 0 ≤ a) (hv : 0 < v)
+    (hs : Summable (fun n : ℕ => curvature ((n:ℝ)+a) v)) :
+    |(∑' n : ℕ, curvature ((n:ℝ)+a) v) -
+      (-curvaturePrimitive a v + curvature a v/2 - curvatureD a v/16)| ≤
+      1/(v+a^2)^2 := by
+  have htop : Tendsto (fun n : ℕ => (n:ℝ)+a) atTop atTop :=
+    tendsto_atTop_mono (fun n => by linarith) tendsto_natCast_atTop_atTop
+  have hF := (curvaturePrimitive_tendsto_zero v hv).comp htop
+  have hf := (curvature_tendsto_zero v hv).comp htop
+  have hd := (curvatureD_tendsto_zero v hv).comp htop
+  have hFc : Tendsto (fun _ : ℕ => curvaturePrimitive a v) atTop (𝓝 (curvaturePrimitive a v)) :=
+    tendsto_const_nhds
+  have hfc : Tendsto (fun _ : ℕ => curvature a v) atTop (𝓝 (curvature a v)) :=
+    tendsto_const_nhds
+  have hdc : Tendsto (fun _ : ℕ => curvatureD a v) atTop (𝓝 (curvatureD a v)) :=
+    tendsto_const_nhds
+  have h := (hs.tendsto_sum_tsum_nat.sub
+    (((hF.sub hFc).add ((hfc.sub hf).div_const 2)).add
+      ((hd.sub hdc).div_const 16))).abs
+  have hlim : Tendsto (fun N : ℕ =>
+    |(∑ n ∈ Finset.range N, curvature ((n:ℝ)+a) v) -
+      (curvaturePrimitive ((N:ℝ)+a) v-curvaturePrimitive a v +
+        (curvature a v-curvature ((N:ℝ)+a) v)/2 +
+        (curvatureD ((N:ℝ)+a) v-curvatureD a v)/16)|) atTop
+    (𝓝 |(∑' n : ℕ, curvature ((n:ℝ)+a) v) -
+      (-curvaturePrimitive a v + curvature a v/2 - curvatureD a v/16)|) := by
+    simpa only [Function.comp_def, zero_sub, sub_zero, sub_eq_add_neg, neg_div] using h
+  exact le_of_tendsto' hlim (curvature_finite_remainder a v ha hv)
+
+/-- Retaining the cubic endpoint term gives the full positive v numerator. -/
+theorem curvature_leading_lower (a v : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
+    (hv : 11/8 < v) :
+    v/(v+a^2)^2 ≤ -curvaturePrimitive a v + curvature a v/2 := by
+  have hp : 0 < a^2+v := by positivity
+  have ha2 : a^2 ≤ a := by nlinarith [mul_nonneg ha (sub_nonneg.mpr ha')]
+  have hva : a^2 ≤ v := by linarith
+  have h1 : a*(a^2+v) ≤ a*(3*v-a^2) :=
+    mul_le_mul_of_nonneg_left (by linarith) ha
+  have h2 : a^2*(a^2+v) ≤ a*(a^2+v) :=
+    mul_le_mul_of_nonneg_right ha2 hp.le
+  unfold curvaturePrimitive curvature
+  have he : -((a^2-v)/(a^2+v)^2) +
+      (2*a*(3*v-a^2)/(a^2+v)^3)/2 - v/(v+a^2)^2 =
+      (a*(3*v-a^2)-a^2*(a^2+v))/(a^2+v)^3 := by
+    field_simp [hp.ne', show v+a^2 ≠ 0 by positivity] <;> ring
+  have hn : 0 ≤ (a*(3*v-a^2)-a^2*(a^2+v))/(a^2+v)^3 :=
+    div_nonneg (sub_nonneg.mpr (h2.trans h1)) (by positivity)
+  linarith only [he, hn]
+
+theorem curvature_tsum_positive (a v : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1/2)
+    (hv : 11/8 < v) (hs : Summable (fun n : ℕ => curvature ((n:ℝ)+a) v)) :
+    0 < ∑' n : ℕ, curvature ((n:ℝ)+a) v := by
+  have hv0 : 0 < v := by linarith
+  have h := (abs_le.mp (curvature_tsum_remainder a v ha hv0 hs)).1
+  have hd := (abs_le.mp (curvatureD_abs_le a v hv0)).2
+  have hl := curvature_leading_lower a v ha ha' hv
+  rw [add_comm (a^2) v] at hd
+  have hm : 0 < (v-11/8)/(v+a^2)^2 := div_pos (by linarith) (by positivity)
+  have he : (v-11/8)/(v+a^2)^2 =
+      v/(v+a^2)^2 - (6/(v+a^2)^2)/16 - 1/(v+a^2)^2 := by ring
+  linarith only [h,hd,hl,hm,he]
 
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
@@ -475,5 +607,12 @@ theorem curvature_finite_remainder (a v : ℝ) (ha : 0 ≤ a) (hv : 0 < v) (N : 
 #print axioms H50Remainder.curvatureDD_abs_le
 #print axioms H50Remainder.shifted_curvatureDD_abs_le
 #print axioms H50Remainder.curvature_finite_remainder
+
+#print axioms H50Remainder.curvaturePrimitive_tendsto_zero
+#print axioms H50Remainder.curvature_tendsto_zero
+#print axioms H50Remainder.curvatureD_tendsto_zero
+#print axioms H50Remainder.curvature_tsum_remainder
+#print axioms H50Remainder.curvature_leading_lower
+#print axioms H50Remainder.curvature_tsum_positive
 
 end H50Remainder
