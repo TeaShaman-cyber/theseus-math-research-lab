@@ -19,6 +19,7 @@ on:
           - cdclean-drop-decidable-eq-edge-assumption
           - wang-wein-lemma32-odd-canary
           - zeta23-h50-curvature-endpoint
+          - zeta23-h50-trapezoid-remainder
           - session-search-event-factorization
           - session-search-blob-key-collision-canary
 
