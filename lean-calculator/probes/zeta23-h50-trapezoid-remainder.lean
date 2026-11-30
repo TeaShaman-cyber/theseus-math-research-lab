@@ -1156,7 +1156,9 @@ theorem axial_large_pos (v : ℝ) (hl : 1 ≤ v) (hr : v ≤ 11/8) :
 
 theorem axialSum_continuousOn : ContinuousOn (curvatureSum 0) (Set.Ioi 0) := by
   let U : Set ℂ := {z : ℂ | z.im ≠ 0}
-  have hU : IsOpen U := isOpen_ne Complex.continuous_im continuous_const
+  have hU : IsOpen U := by
+    change IsOpen (Complex.im ⁻¹' {r : ℝ | r ≠ 0})
+    exact isOpen_ne.preimage Complex.continuous_im
   have hd : DifferentiableOn ℂ Complex.digamma U := fun w hw =>
     (Zeta23.Stirling.differentiableAt_digamma
       (integerComplement_of_offreal hw)).differentiableWithinAt
