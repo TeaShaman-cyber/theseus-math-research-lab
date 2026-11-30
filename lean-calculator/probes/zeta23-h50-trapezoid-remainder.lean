@@ -40,7 +40,8 @@ theorem kernel_hasDerivAt (n t : ℝ) :
 
 theorem kernelDeriv_hasDerivAt (n t : ℝ) :
     HasDerivAt (kernelDeriv n) (-1) t := by
-  simpa only [kernelDeriv, id_eq, zero_sub] using
+  change HasDerivAt (fun x : ℝ => n + 1 / 2 - x) (-1) t
+  simpa only [id_eq, zero_sub] using
     ((hasDerivAt_const t (n + 1 / 2)).fun_sub (hasDerivAt_id t))
 
 theorem trapezoid_cell_identity (f f' f'' : ℝ → ℝ) (n : ℝ)
@@ -72,6 +73,37 @@ theorem trapezoid_cell_identity (f f' f'' : ℝ → ℝ) (n : ℝ)
   simp only [neg_one_mul, intervalIntegral.integral_neg] at hsecond
   linarith only [hfirst, hsecond]
 
+/-- Centering the cell kernel halves its uniform absolute bound. -/
+theorem centered_kernel_bound {n t : ℝ} (hl : n ≤ t) (hr : t ≤ n + 1) :
+    |kernel n t - 1 / 16| ≤ 1 / 16 := by
+  obtain ⟨h0, h1⟩ := kernel_bounds hl hr
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
+
+/-- Keep the endpoint contribution instead of bounding the whole kernel. -/
+theorem centered_cell_identity (f f' f'' : ℝ → ℝ) (n : ℝ)
+    (hf : ∀ t, HasDerivAt f (f' t) t)
+    (hf' : ∀ t, HasDerivAt f' (f'' t) t)
+    (hc : Continuous f'') :
+    (f n + f (n + 1)) / 2 - (∫ t in n..n+1, f t) =
+      (f' (n + 1) - f' n) / 16 +
+      ∫ t in n..n+1, (kernel n t - 1 / 16) * f'' t := by
+  have hcell := trapezoid_cell_identity f f' f'' n hf hf' hc
+  have hFTC : (∫ t in n..n+1, f'' t) = f' (n + 1) - f' n :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun t _ => hf' t) (hc.intervalIntegrable _ _)
+  have hK : Continuous (kernel n) := by unfold kernel; fun_prop
+  have h₁ : IntervalIntegrable (fun t => kernel n t * f'' t) volume n (n+1) :=
+    (hK.mul hc).intervalIntegrable _ _
+  have h₂ : IntervalIntegrable (fun t => (1 / 16 : ℝ) * f'' t) volume n (n+1) :=
+    (continuous_const.mul hc).intervalIntegrable _ _
+  have heq : (∫ t in n..n+1, (kernel n t - 1 / 16) * f'' t) =
+      (∫ t in n..n+1, kernel n t * f'' t) -
+        (1 / 16 : ℝ) * (∫ t in n..n+1, f'' t) := by
+    simp_rw [sub_mul]
+    rw [intervalIntegral.integral_sub h₁ h₂, intervalIntegral.integral_const_mul]
+  rw [heq, hFTC]
+  linarith only [hcell]
+
 /-- Sufficient real scalar lower bound from the published 7/6 remainder.
 This theorem does not establish that remainder premise for digamma. -/
 theorem nemes_margin (a v : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1 / 2)
@@ -95,5 +127,7 @@ theorem nemes_margin (a v : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1 / 2)
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
 #print axioms H50Remainder.nemes_margin
+#print axioms H50Remainder.centered_kernel_bound
+#print axioms H50Remainder.centered_cell_identity
 
 end H50Remainder
