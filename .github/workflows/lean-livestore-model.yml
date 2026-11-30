@@ -1,4 +1,4 @@
-name: Lean LiveStore lifecycle probe
+name: Standalone Lean model probes
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
         type: choice
         options:
           - hermes-livestore-lifecycle
+          - graph-suppression
           - hermes-livestore-writer-ownership-canary
           - hermes-livestore-pipeline-retry-canary
           - hermes-livestore-close-window-witness
@@ -35,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           case '${{ inputs.probe }}' in
-            hermes-livestore-lifecycle)
+            hermes-livestore-lifecycle|graph-suppression)
               printf 'expected=%s\n' 'ELABORATES' >> "$GITHUB_OUTPUT"
               ;;
             hermes-livestore-writer-ownership-canary|hermes-livestore-pipeline-retry-canary|hermes-livestore-close-window-witness)
