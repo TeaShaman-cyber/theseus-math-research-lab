@@ -30,14 +30,18 @@ theorem kernel_bounds {n t : ℝ} (hl : n ≤ t) (hr : t ≤ n + 1) :
 
 theorem kernel_hasDerivAt (n t : ℝ) :
     HasDerivAt (kernel n) (kernelDeriv n t) t := by
-  unfold kernel kernelDeriv
-  convert (((hasDerivAt_id t).sub_const n).mul
-    ((hasDerivAt_const t (n + 1)).sub (hasDerivAt_id t))).div_const 2 using 1 <;> ring
+  have hl : HasDerivAt (fun x : ℝ => x - n) 1 t := by
+    simpa using (hasDerivAt_id t).sub_const n
+  have hr : HasDerivAt (fun x : ℝ => n + 1 - x) (-1) t := by
+    simpa only [zero_sub] using
+      ((hasDerivAt_const t (n + 1)).fun_sub (hasDerivAt_id t))
+  have h := (hl.fun_mul hr).div_const (2 : ℝ)
+  exact h.congr_deriv (by dsimp [kernelDeriv]; ring)
 
 theorem kernelDeriv_hasDerivAt (n t : ℝ) :
     HasDerivAt (kernelDeriv n) (-1) t := by
-  simpa only [kernelDeriv, id_eq, zero_sub] using
-    ((hasDerivAt_const t (n + 1 / 2)).sub (hasDerivAt_id t))
+  simpa only [kernelDeriv, zero_sub] using
+    ((hasDerivAt_const t (n + 1 / 2)).fun_sub (hasDerivAt_id t))
 
 theorem trapezoid_cell_identity (f f' f'' : ℝ → ℝ) (n : ℝ)
     (hf : ∀ t, HasDerivAt f (f' t) t)
