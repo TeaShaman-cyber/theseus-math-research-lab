@@ -1,0 +1,230 @@
+Lean (version 4.33.0-rc2, x86_64-unknown-linux-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)
+.theseus-lean-calculator-probe.lean:120:6: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:149:20: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:158:19: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:149:20: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:166:59: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:172:20: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:181:19: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:166:59: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:172:20: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:204:57: warning: Variable name `hU'` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hU'
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+.theseus-lean-calculator-probe.lean:234:30: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:234:30: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:254:57: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:247:24: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:253:15: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:254:57: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:360:19: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:373:40: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:373:40: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:400:30: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:400:30: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:459:36: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:480:31: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:480:31: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:499:31: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:499:31: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:517:31: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:517:31: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:566:54: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:616:21: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:616:21: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:699:34: warning: Variable name `hy` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hy
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+.theseus-lean-calculator-probe.lean:787:31: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:837:33: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:862:54: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+.theseus-lean-calculator-probe.lean:862:27: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:862:54: warning: 'ring' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+.theseus-lean-calculator-probe.lean:884:22: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:992:20: warning: Variable name `hr` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hr
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+.theseus-lean-calculator-probe.lean:1062:37: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:1291:21: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+.theseus-lean-calculator-probe.lean:1325:52: warning: Variable name `hl` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hl
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+.theseus-lean-calculator-probe.lean:1488:18: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'H50Remainder.kernel_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.trapezoid_cell_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.nemes_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.centered_kernel_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.centered_cell_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureD_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureDD_square_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureD_numerator_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureDD_numerator_sq_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.primitive_polynomial_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.centered_cell_error_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.finite_error_telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.unitRatio_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.majorantPrimitive_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.majorantPrimitive_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.majorantPrimitive_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvaturePrimitive_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureD_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureDD_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.shifted_curvatureDD_abs_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_finite_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvaturePrimitive_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureD_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_tsum_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_leading_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_tsum_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.inv_square_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.integerComplement_of_offreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.trigamma_term_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.hasSum_digamma_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.re_second_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.digamma_second_re_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.sharpPoly_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.sharpPoly_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.sharpMargin_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_head_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_shift_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.recip_four_le_telescoping' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.fourth_tail_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_v_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.axial_term_strictMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_hasSum_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureSum_eq_digamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_summable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_shift_coarse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_tail_diff_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_tail_diff_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureSum_split3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureSum_axis_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureSum_axis_strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.axialSum_strictMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_ge_neg_cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.cube_tail4_partial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.axial_tail4_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.axial_head4_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.axial_quarter_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.axial_half_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.axial_large_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.axialSum_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.axial_root_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.sharp_threshold_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.digamma_sharp_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvature_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureSum_duplication' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureSum_at_root_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.curvatureSum_axis_neg_below_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.digamma_analytic_offreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.horizontal_re_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.realDigammaLine_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.realDigammaLine_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.symmetricDigamma_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.symmetricDigamma_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.symmetricDigamma_curvature_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.offreal_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.offreal_not_neg_nat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.reflected_offreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.sin_pi_ne_zero_offreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.sin_pi_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.cos_pi_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.reflectionCot_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.reflectionCotD_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.one_sub_complex_hasDerivAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.digamma_reflection_offreal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.digamma_reflection_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.digamma_reflection_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.symmetricDigamma_curvature_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
