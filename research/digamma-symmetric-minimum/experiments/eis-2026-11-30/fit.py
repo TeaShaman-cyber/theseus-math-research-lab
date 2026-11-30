@@ -12,9 +12,15 @@ import platform
 FILES = ['dlc.json','ht_pem.json','li_ion_a123.json','li_ion_panasonic.json','rfb.json','rlc_circuit.json']
 FAMILIES = ('rc','two_rc','cole_cole','cole_davidson','gamma')
 def read(name, meta):
+    if name not in FILES:
+        raise ValueError("unregistered spectrum")
     p=Path(name); raw=p.read_bytes()
     item=next(x for x in meta['files'] if x['key']==name)
-    assert len(raw)==item['size'] and 'md5:'+hashlib.md5(raw).hexdigest()==item['checksum']
+    expected = {name: digest for digest, name in
+                (line.split() for line in Path("SHA256SUMS").read_text().splitlines())}
+    actual = hashlib.sha256(raw).hexdigest()
+    if len(raw) != item["size"] or actual != expected[name]:
+        raise ValueError("spectrum identity mismatch")
     r=json.loads(raw)
     f=np.array(r['f'],float); z=np.array(r['z_real'],float)+1j*np.array(r['z_imag'],float)
     assert f.ndim==1 and f.shape==z.shape and np.all(np.isfinite(f)) and np.all(np.isfinite(z)) and np.all(f>0) and np.all(abs(z)>0) and len(np.unique(f))==len(f)

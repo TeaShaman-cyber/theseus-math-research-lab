@@ -12,7 +12,11 @@ byte-for-byte, without modifications, under their original
 [CC BY 4.0 license](https://creativecommons.org/licenses/by/4.0/).
 This is a subset: the six spectra actually used, not the complete Zenodo
 deposit (MAT files and other artifacts are not needed for this replay).
-The original metadata contains the source-file MD5 and byte lengths.
+The original metadata contains the source-file MD5 and byte lengths, verified at intake.
+The original executed fit.py is preserved verbatim as fit.original.txt;
+the runnable fit.py uses the archived SHA-256 manifest instead of MD5.
+The numerical algorithm is unchanged. The replay runner creates and
+removes its own temporary directory and takes no path argument.
 The archived files are not original Theseus measurements.
 No third-party data license is changed.
 
@@ -25,15 +29,8 @@ SciPy 1.15.3 dependencies. From this directory:
 sha256sum -c SHA256SUMS
 python3.13 -m venv /tmp/theseus-eis-replay-env
 /tmp/theseus-eis-replay-env/bin/python -m pip install --require-hashes --only-binary=:all: -r requirements.lock
-scratch=$(mktemp -d)
-cp *.json *.py "$scratch/"
-(
-  cd "$scratch"
-  export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-  /tmp/theseus-eis-replay-env/bin/python fit.py
-  /tmp/theseus-eis-replay-env/bin/python block.py
-)
-python3 verify_replay.py "$scratch"
+/tmp/theseus-eis-replay-env/bin/python -m unittest -v test_replay
+/tmp/theseus-eis-replay-env/bin/python verify_replay.py
 ```
 
 Dependency installation may require PyPI or a local wheel cache; neither

@@ -3,6 +3,10 @@ import json
 import math
 from pathlib import Path
 import sys
+import os
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
 
@@ -32,5 +36,20 @@ def verify(scratch):
                             raise ValueError(f"{key}/{model}/{split}/{metric}: {value} != {candidate}")
     print("REPLAY_PASS")
 
+def main():
+    if len(sys.argv) != 1:
+        raise SystemExit("no path arguments accepted")
+    with TemporaryDirectory(prefix="theseus-eis-") as directory:
+        scratch = Path(directory)
+        names = ("dlc.json", "ht_pem.json", "li_ion_a123.json",
+                 "li_ion_panasonic.json", "rfb.json", "rlc_circuit.json",
+                 "metadata.json", "SHA256SUMS", "fit.py", "block.py")
+        for name in names:
+            shutil.copyfile(HERE / name, scratch / name)
+        env = {**os.environ, "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
+        for script in ("fit.py", "block.py"):
+            subprocess.run([sys.executable, script], cwd=scratch, env=env, check=True)
+        verify(scratch)
+
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]))
+    main()
