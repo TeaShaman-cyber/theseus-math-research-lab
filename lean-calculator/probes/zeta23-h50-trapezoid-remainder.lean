@@ -340,6 +340,115 @@ theorem finite_error_telescope (f F d G : ℝ → ℝ)
       _ ≤ (G N-G 0)/16+(G (N+1)-G N)/16 := add_le_add ih (h N)
       _ = _ := by ring
 
+/-! Specialization to the real curvature series. -/
+
+def curvaturePrimitive (u v : ℝ) : ℝ := (u^2-v)/(u^2+v)^2
+
+theorem curvaturePrimitive_hasDerivAt (u v : ℝ) (hv : 0 < v) :
+    HasDerivAt (fun t : ℝ => curvaturePrimitive t v) (curvature u v) u := by
+  have hne : u^2+v ≠ 0 := ne_of_gt (by positivity : 0 < u^2+v)
+  have h2 : HasDerivAt (fun t : ℝ => t^2) (2*u) u := by
+    convert (hasDerivAt_pow 2 u) using 1 <;> first | rfl | ring
+  have hb : HasDerivAt (fun t : ℝ => t^2+v) (2*u) u := by
+    simpa only [Pi.add_apply] using h2.add_const v
+  have hd : HasDerivAt (fun t : ℝ => (t^2+v)^2) (2*(u^2+v)*(2*u)) u := by
+    convert (hasDerivAt_pow 2 (u^2+v)).comp u hb using 1 <;> first | rfl | ring
+  have h := (h2.sub_const v).fun_div hd (pow_ne_zero 2 hne)
+  change HasDerivAt (fun t : ℝ => (t^2-v)/(t^2+v)^2) (curvature u v) u
+  refine h.congr_deriv ?_
+  unfold curvature
+  field_simp [hne] <;> ring
+
+theorem curvatureD_abs_le (u v : ℝ) (hv : 0 < v) :
+    |curvatureD u v| ≤ 6/(u^2+v)^2 := by
+  have hp : 0 < u^2+v := by positivity
+  unfold curvatureD
+  rw [abs_div, abs_mul, abs_of_nonneg (by norm_num : (0:ℝ) ≤ 6),
+    abs_of_nonneg (by positivity : 0 ≤ (u^2+v)^4)]
+  calc
+    _ ≤ 6*(u^2+v)^2/(u^2+v)^4 :=
+      div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (curvatureD_numerator_bound u v hv.le) (by norm_num))
+        (by positivity)
+    _ = _ := by field_simp [hp.ne'] <;> ring
+
+theorem curvatureDD_abs_le (u v : ℝ) (hv : 0 < v) :
+    |curvatureDD u v| ≤ 24/(Real.sqrt (u^2+v))^5 := by
+  have hp : 0 < u^2+v := by positivity
+  have hs : 0 < Real.sqrt (u^2+v) := Real.sqrt_pos.mpr hp
+  have hsq := Real.sq_sqrt hp.le
+  have hn := curvatureDD_numerator_sq_le u v hv.le
+  have hpow : ((Real.sqrt (u^2+v))^5)^2 = (u^2+v)^5 := by
+    rw [show ((Real.sqrt (u^2+v))^5)^2 = ((Real.sqrt (u^2+v))^2)^5 by ring, hsq]
+  have hab : |u*(u^4-10*u^2*v+5*v^2)| ≤ (Real.sqrt (u^2+v))^5 := by
+    rw [← hpow] at hn
+    exact abs_le_of_sq_le_sq' hn (by positivity) |>.elim (fun h1 h2 => abs_le.mpr ⟨h1,h2⟩)
+  unfold curvatureDD
+  rw [show -24*u*(u^4-10*u^2*v+5*v^2) =
+    -24*(u*(u^4-10*u^2*v+5*v^2)) by ring, abs_div, abs_mul,
+    abs_of_nonpos (by norm_num : (-24:ℝ) ≤ 0), neg_neg,
+    abs_of_nonneg (by positivity : 0 ≤ (u^2+v)^5)]
+  calc
+    _ ≤ 24*(Real.sqrt (u^2+v))^5/(u^2+v)^5 :=
+      div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hab (by norm_num)) (by positivity)
+    _ = _ := by rw [← hsq]; field_simp [hs.ne'] <;> ring
+
+theorem shifted_curvatureDD_abs_le (a v t : ℝ) (ha : 0 ≤ a)
+    (hv : 0 < v) (ht : 0 ≤ t) :
+    |curvatureDD (t+a) v| ≤ 24/(Real.sqrt (t^2+(v+a^2)))^5 := by
+  apply (curvatureDD_abs_le (t+a) v hv).trans
+  apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
+  have hroot : Real.sqrt (t^2+(v+a^2)) ≤ Real.sqrt ((t+a)^2+v) :=
+    Real.sqrt_le_sqrt (by nlinarith [mul_nonneg ht ha])
+  gcongr
+
+/-- A finite partial sum with all boundary terms retained. -/
+theorem curvature_finite_remainder (a v : ℝ) (ha : 0 ≤ a) (hv : 0 < v) (N : ℕ) :
+    |(∑ n ∈ Finset.range N, curvature ((n:ℝ)+a) v) -
+      (curvaturePrimitive ((N:ℝ)+a) v-curvaturePrimitive a v +
+        (curvature a v-curvature ((N:ℝ)+a) v)/2 +
+        (curvatureD ((N:ℝ)+a) v-curvatureD a v)/16)| ≤ 1/(v+a^2)^2 := by
+  let b := v+a^2
+  have hb : 0 < b := by dsimp [b]; positivity
+  have hshift (t : ℝ) : HasDerivAt (fun x : ℝ => x+a) 1 t := by
+    simpa using (hasDerivAt_id t).add_const a
+  have hf (t : ℝ) : HasDerivAt (fun x : ℝ => curvature (x+a) v) (curvatureD (t+a) v) t := by
+    simpa only [Function.comp_def, mul_one] using
+      (curvature_hasDerivAt (t+a) v hv).comp t (hshift t)
+  have hd (t : ℝ) : HasDerivAt (fun x : ℝ => curvatureD (x+a) v) (curvatureDD (t+a) v) t := by
+    simpa only [Function.comp_def, mul_one] using
+      (curvatureD_hasDerivAt (t+a) v hv).comp t (hshift t)
+  have hF (t : ℝ) : HasDerivAt (fun x : ℝ => curvaturePrimitive (x+a) v) (curvature (t+a) v) t := by
+    simpa only [Function.comp_def, mul_one] using
+      (curvaturePrimitive_hasDerivAt (t+a) v hv).comp t (hshift t)
+  have hc : Continuous (fun x : ℝ => curvatureDD (x+a) v) := by
+    unfold curvatureDD
+    apply Continuous.div (by fun_prop) (by fun_prop)
+    intro x
+    exact pow_ne_zero _ (ne_of_gt (by positivity))
+  have hG (t : ℝ) : HasDerivAt (fun x : ℝ => 24*majorantPrimitive b x)
+      (24/(Real.sqrt (t^2+b))^5) t := by
+    have h := (majorantPrimitive_hasDerivAt b t hb).const_mul (24:ℝ)
+    exact h.congr_deriv (by ring)
+  have hg : Continuous (fun t : ℝ => 24/(Real.sqrt (t^2+b))^5) := by
+    apply Continuous.div (by fun_prop) (by fun_prop)
+    intro t
+    exact pow_ne_zero _ (Real.sqrt_pos.mpr (by positivity)).ne'
+  have hcell (n : ℕ) := centered_cell_error_le
+    (fun x => curvature (x+a) v) (fun x => curvatureD (x+a) v)
+    (fun x => curvatureDD (x+a) v) (fun x => 24/(Real.sqrt (x^2+b))^5)
+    (fun x => 24*majorantPrimitive b x) (fun x => curvaturePrimitive (x+a) v)
+    (n:ℝ) hf hd hc hF hG hg
+    (fun t ht => shifted_curvatureDD_abs_le a v t ha hv (le_trans (Nat.cast_nonneg n) ht.1))
+  have h := finite_error_telescope
+    (fun x => curvature (x+a) v) (fun x => curvaturePrimitive (x+a) v)
+    (fun x => curvatureD (x+a) v) (fun x => 24*majorantPrimitive b x) hcell N
+  simp only [zero_add, majorantPrimitive_zero, mul_zero, sub_zero] at h
+  apply h.trans
+  have hm := majorantPrimitive_bound b (N:ℝ) hb (Nat.cast_nonneg N)
+  change 24*majorantPrimitive b (N:ℝ)/16 ≤ 1/b^2
+  linarith only [hm]
+
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
 #print axioms H50Remainder.nemes_margin
@@ -360,5 +469,11 @@ theorem finite_error_telescope (f F d G : ℝ → ℝ)
 #print axioms H50Remainder.majorantPrimitive_hasDerivAt
 #print axioms H50Remainder.majorantPrimitive_bound
 #print axioms H50Remainder.majorantPrimitive_zero
+
+#print axioms H50Remainder.curvaturePrimitive_hasDerivAt
+#print axioms H50Remainder.curvatureD_abs_le
+#print axioms H50Remainder.curvatureDD_abs_le
+#print axioms H50Remainder.shifted_curvatureDD_abs_le
+#print axioms H50Remainder.curvature_finite_remainder
 
 end H50Remainder
