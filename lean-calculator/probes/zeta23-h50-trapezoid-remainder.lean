@@ -940,6 +940,7 @@ theorem curvature_shift_coarse (x a v : ℝ) (hx : 0 < x)
     rw [show x^4=(x^2)^2 by ring]
     apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
     gcongr
+    linarith
   have hm := mul_le_mul_of_nonneg_left hd ha
   have he : a*(6/x^4) = (6*a)*(1/x^4) := by ring
   linarith only [h,hm,he]
@@ -1028,6 +1029,244 @@ theorem axialSum_strictMono : StrictMonoOn (curvatureSum 0) (Set.Ioc 0 1) := by
   · simpa only [Nat.cast_one,add_zero] using
       axial_term_strictMono 1 (by norm_num) hu hv huv
 
+/-! Existence and uniqueness of the sharp axial zero. -/
+
+theorem curvature_ge_neg_cube (x v : ℝ) (hx : 0 < x) (hv : 0 < v) :
+    -2/x^3 ≤ curvature x v := by
+  have hp : 0 < x^2+v := by positivity
+  unfold curvature
+  apply (div_le_div_iff₀ (pow_pos hx 3) (pow_pos hp 3)).2
+  have he : 2*x*(3*v-x^2)*x^3 - (-2)*(x^2+v)^3 =
+      12*x^4*v+6*x^2*v^2+2*v^3 := by ring
+  have hn : 0 ≤ 12*x^4*v+6*x^2*v^2+2*v^3 := by positivity
+  linarith only [he,hn]
+
+theorem cube_tail4_partial (N : ℕ) :
+    (∑ n ∈ Finset.range N, 2/((n:ℝ)+4)^3) ≤ 1/9 := by
+  let pot : ℕ → ℝ := fun n => 1/((n:ℝ)+3)^2
+  have h : ∀ j : ℕ,
+      (∑ n ∈ Finset.range j, 2/((n:ℝ)+4)^3)+pot j ≤ pot 0 := by
+    intro j
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [Finset.sum_range_succ]
+      have hstep : 2/((j:ℝ)+4)^3 ≤ pot j-pot (j+1) := by
+        dsimp [pot]
+        push_cast
+        rw [show (j:ℝ)+1+3=(j:ℝ)+4 by ring]
+        have h3 : 0 < (j:ℝ)+3 := by positivity
+        have h4 : 0 < (j:ℝ)+4 := by positivity
+        have he : 1/((j:ℝ)+3)^2-1/((j:ℝ)+4)^2 =
+            (2*(j:ℝ)+7)/(((j:ℝ)+3)^2*((j:ℝ)+4)^2) := by
+          field_simp [h3.ne',h4.ne'] <;> ring
+        rw [he]
+        apply (div_le_div_iff₀ (pow_pos h4 3) (by positivity)).2
+        have hb : 2*((j:ℝ)+3)^2 ≤ (2*(j:ℝ)+7)*((j:ℝ)+4) := by
+          nlinarith [Nat.cast_nonneg (α := ℝ) j]
+        have hs := mul_le_mul_of_nonneg_right hb (sq_nonneg ((j:ℝ)+4))
+        nlinarith only [hs]
+      linarith only [ih,hstep]
+  have hN := h N
+  have hp : 0 ≤ pot N := by dsimp [pot]; positivity
+  have hz : pot 0 = 1/9 := by norm_num [pot]
+  linarith only [hN,hp,hz]
+
+theorem axial_tail4_lower (v : ℝ) (hv : 0 < v) :
+    -(1/9:ℝ) ≤ ∑' n : ℕ, curvature ((n:ℝ)+4) v := by
+  have hs : Summable (fun n : ℕ => curvature ((n:ℝ)+4) v) := by
+    have h := (summable_nat_add_iff 4).mpr (curvature_summable 0 v le_rfl hv)
+    simpa only [Nat.cast_add,Nat.cast_ofNat,add_zero] using h
+  apply ge_of_tendsto hs.tendsto_sum_tsum_nat
+  apply Filter.Eventually.of_forall
+  intro N
+  have h : -(∑ n ∈ Finset.range N, 2/((n:ℝ)+4)^3) ≤
+      ∑ n ∈ Finset.range N, curvature ((n:ℝ)+4) v := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_le_sum
+    intro n _
+    have ht := curvature_ge_neg_cube ((n:ℝ)+4) v (by positivity) hv
+    simpa only [neg_div] using ht
+  linarith only [h,cube_tail4_partial N]
+
+theorem axial_head4_lower (v : ℝ) (hv : 0 < v) :
+    curvature 1 v+curvature 2 v+curvature 3 v-1/9 ≤ curvatureSum 0 v := by
+  have hs := (curvature_summable 0 v le_rfl hv).sum_add_tsum_nat_add 4
+  have he : curvatureSum 0 v = curvature 1 v+curvature 2 v+curvature 3 v+
+      (∑' n : ℕ, curvature ((n:ℝ)+4) v) := by
+    unfold curvatureSum
+    have hz : curvature 0 v=0 := by simp [curvature]
+    simpa only [Finset.sum_range_succ,Finset.range_zero,Finset.sum_empty,
+      Nat.cast_zero,Nat.cast_one,Nat.cast_ofNat,Nat.cast_add,add_zero,zero_add,hz] using hs.symm
+  rw [he]
+  linarith only [axial_tail4_lower v hv]
+
+theorem axial_quarter_neg : curvatureSum 0 (1/4) < 0 := by
+  have hs := curvature_summable 0 (1/4) le_rfl (by norm_num)
+  unfold curvatureSum
+  rw [← tsum_zero (α := ℕ) (β := ℝ)]
+  apply Summable.tsum_lt_tsum (i := 1) _ _ hs summable_zero
+  · intro n
+    by_cases hn : n=0
+    · subst n
+      simp [curvature]
+    · have hnx : 1 ≤ (n:ℝ) := by exact_mod_cast Nat.one_le_iff_ne_zero.mpr hn
+      have hsq : 1 ≤ (n:ℝ)^2 := by
+        nlinarith [mul_nonneg (show 0 ≤ (n:ℝ)-1 by linarith)
+          (show 0 ≤ (n:ℝ)+1 by linarith)]
+      simp only [add_zero,curvature]
+      exact div_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)) (by positivity)
+  · norm_num [curvature]
+
+theorem axial_half_pos : 0 < curvatureSum 0 (1/2) := by
+  have h := axial_head4_lower (1/2) (by norm_num)
+  have hp : 0 < curvature 1 (1/2)+curvature 2 (1/2)+curvature 3 (1/2)-1/9 := by
+    norm_num [curvature]
+  exact hp.trans_le h
+
+theorem axial_large_pos (v : ℝ) (hl : 1 ≤ v) (hr : v ≤ 11/8) :
+    0 < curvatureSum 0 v := by
+  have hv : 0 < v := by linarith
+  have hmono : AntitoneOn (curvature 1) (Set.Icc 1 (11/8)) := by
+    apply antitoneOn_of_deriv_nonpos (convex_Icc 1 (11/8))
+    · intro t ht
+      exact (curvature_v_hasDerivAt 1 t (by linarith [ht.1])).continuousAt.continuousWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      rw [(curvature_v_hasDerivAt 1 t (by linarith [ht.1])).deriv]
+      apply div_nonpos_of_nonpos_of_nonneg
+      · nlinarith [ht.1]
+      · positivity
+  have h1 := hmono (show v ∈ Set.Icc (1:ℝ) (11/8) from ⟨hl,hr⟩)
+    (show (11/8:ℝ) ∈ Set.Icc 1 (11/8) from ⟨by norm_num,le_rfl⟩) hr
+  have h2 := curvature_ge_neg_cube 2 v (by norm_num) hv
+  have h3 := curvature_ge_neg_cube 3 v (by norm_num) hv
+  have ht := axial_head4_lower v hv
+  have hc : curvature 1 (11/8) = 3200/6859 := by norm_num [curvature]
+  rw [hc] at h1
+  norm_num at h2 h3
+  linarith only [h1,h2,h3,ht]
+
+theorem axialSum_continuousOn : ContinuousOn (curvatureSum 0) (Set.Ioi 0) := by
+  have hd : DifferentiableOn ℂ Complex.digamma Complex.integerComplement := fun w hw =>
+    (Zeta23.Stirling.differentiableAt_digamma hw).differentiableWithinAt
+  have hA := hd.analyticOnNhd isOpen_compl_range_intCast
+  have hpath : Continuous (fun v : ℝ => (0:ℂ)+Complex.I*(Real.sqrt v:ℂ)) := by fun_prop
+  have hmap : Set.MapsTo (fun v : ℝ => (0:ℂ)+Complex.I*(Real.sqrt v:ℂ))
+      (Set.Ioi 0) Complex.integerComplement := by
+    intro v hv
+    apply integerComplement_of_offreal
+    simpa using (Real.sqrt_pos.mpr hv).ne'
+  have hc := hA.deriv.deriv.continuousOn.comp hpath.continuousOn hmap
+  have hr := Complex.continuous_re.comp_continuousOn hc
+  apply hr.congr
+  intro v hv
+  have he := curvatureSum_eq_digamma 0 (Real.sqrt v) le_rfl
+    (Real.sqrt_pos.mpr hv).ne'
+  rw [Real.sq_sqrt (le_of_lt hv)] at he
+  simpa only [Complex.ofReal_zero,Function.comp_def] using he
+
+theorem axial_root_exists : ∃ u : ℝ, 1/4 < u ∧ u < 1/2 ∧ curvatureSum 0 u = 0 := by
+  have hc : ContinuousOn (curvatureSum 0) (Set.Icc (1/4) (1/2)) :=
+    axialSum_continuousOn.mono (fun x hx => by
+      change 0 < x
+      linarith [hx.1])
+  have hz : (0:ℝ) ∈ Set.Icc (curvatureSum 0 (1/4)) (curvatureSum 0 (1/2)) :=
+    ⟨axial_quarter_neg.le,axial_half_pos.le⟩
+  obtain ⟨u,hu,he⟩ := intermediate_value_Icc (by norm_num : (1/4:ℝ) ≤ 1/2) hc hz
+  have hl : 1/4 < u := by
+    rcases lt_or_eq_of_le hu.1 with h | h
+    · exact h
+    · rw [← h] at he
+      linarith only [axial_quarter_neg,he]
+  have hr : u < 1/2 := by
+    rcases lt_or_eq_of_le hu.2 with h | h
+    · exact h
+    · rw [h] at he
+      linarith only [axial_half_pos,he]
+  exact ⟨u,hl,hr,he⟩
+
+/-- Sharp threshold for the real series, with existence and uniqueness
+of the positive axial zero explicit, not assumed. -/
+theorem sharp_threshold_exists :
+    ∃ u : ℝ, 1/4 < u ∧ u < 1/2 ∧
+      (∀ v : ℝ, 0 < v → (curvatureSum 0 v = 0 ↔ v = u)) ∧
+      (∀ v : ℝ, 0 < v → ((∀ a : ℝ, 0 ≤ a → a ≤ 1/2 →
+        0 < curvatureSum a v) ↔ u < v)) := by
+  obtain ⟨u,hl,hr,hu⟩ := axial_root_exists
+  have huI : u ∈ Set.Ioc (0:ℝ) 1 := ⟨by linarith,by linarith⟩
+  have hneg (v : ℝ) (hv : 0 < v) (hvu : v < u) : curvatureSum 0 v < 0 := by
+    have hvI : v ∈ Set.Ioc (0:ℝ) 1 := ⟨hv,by linarith⟩
+    rw [← hu]
+    exact axialSum_strictMono hvI huI hvu
+  have hpos (v : ℝ) (hvu : u < v) : 0 < curvatureSum 0 v := by
+    have hv : 0 < v := by linarith
+    by_cases h1 : v ≤ 1
+    · have hvI : v ∈ Set.Ioc (0:ℝ) 1 := ⟨hv,h1⟩
+      rw [← hu]
+      exact axialSum_strictMono huI hvI hvu
+    · by_cases h2 : v ≤ 11/8
+      · exact axial_large_pos v (by linarith) h2
+      · exact curvature_tsum_positive 0 v le_rfl (by norm_num) (by linarith)
+          (curvature_summable 0 v le_rfl hv)
+  refine ⟨u,hl,hr,?_,?_⟩
+  · intro v hv
+    constructor
+    · intro he
+      rcases lt_trichotomy v u with h | h | h
+      · exact False.elim ((ne_of_lt (hneg v hv h)) he)
+      · exact h
+      · exact False.elim ((ne_of_gt (hpos v h)) he)
+    · intro he
+      rwa [he]
+  · intro v hv
+    constructor
+    · intro h
+      have h0 := h 0 le_rfl (by norm_num)
+      by_contra! hle
+      rcases lt_or_eq_of_le hle with hlt | he
+      · linarith only [hneg v hv hlt,h0]
+      · rw [he,hu] at h0
+        exact (lt_irrefl 0) h0
+    · intro huv a ha ha'
+      by_cases hupper : v ≤ 11/8
+      · have hvq : 1/4 ≤ v := by linarith
+        have hb := curvatureSum_axis_lower a v ha ha' hvq hupper
+        have hm := mul_nonneg ha (sharpMargin_pos v hvq hupper).le
+        linarith only [hb,hm,hpos v huv]
+      · exact curvature_tsum_positive a v ha ha' (by linarith)
+          (curvature_summable a v ha hv)
+
+/-- Sharp positivity of the original complex digamma derivative. -/
+theorem digamma_sharp_threshold :
+    ∃ u : ℝ, 1/4 < u ∧ u < 1/2 ∧
+      (∀ v : ℝ, 0 < v →
+        ((deriv (deriv Complex.digamma) (Complex.I*(Real.sqrt v:ℂ))).re = 0 ↔ v=u)) ∧
+      (∀ y : ℝ, y ≠ 0 →
+        ((∀ a : ℝ, 0 ≤ a → a ≤ 1/2 →
+          0 < (deriv (deriv Complex.digamma) ((a:ℂ)+Complex.I*(y:ℂ))).re) ↔ u < y^2)) := by
+  obtain ⟨u,hl,hr,hzero,hpos⟩ := sharp_threshold_exists
+  refine ⟨u,hl,hr,?_,?_⟩
+  · intro v hv
+    have he := curvatureSum_eq_digamma 0 (Real.sqrt v) le_rfl (Real.sqrt_pos.mpr hv).ne'
+    rw [Real.sq_sqrt hv.le] at he
+    simp only [Complex.ofReal_zero,zero_add] at he
+    rw [← he]
+    exact hzero v hv
+  · intro y hy
+    have hv : 0 < y^2 := sq_pos_of_ne_zero hy
+    have h := hpos (y^2) hv
+    constructor
+    · intro hp
+      apply h.mp
+      intro a ha ha'
+      rw [curvatureSum_eq_digamma a y ha hy]
+      exact hp a ha ha'
+    · intro hu a ha ha'
+      rw [← curvatureSum_eq_digamma a y ha hy]
+      exact (h.mpr hu) a ha ha'
+
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
 #print axioms H50Remainder.nemes_margin
@@ -1089,5 +1328,17 @@ theorem axialSum_strictMono : StrictMonoOn (curvatureSum 0) (Set.Ioc 0 1) := by
 #print axioms H50Remainder.curvatureSum_axis_lower
 #print axioms H50Remainder.curvatureSum_axis_strict
 #print axioms H50Remainder.axialSum_strictMono
+
+#print axioms H50Remainder.curvature_ge_neg_cube
+#print axioms H50Remainder.cube_tail4_partial
+#print axioms H50Remainder.axial_tail4_lower
+#print axioms H50Remainder.axial_head4_lower
+#print axioms H50Remainder.axial_quarter_neg
+#print axioms H50Remainder.axial_half_pos
+#print axioms H50Remainder.axial_large_pos
+#print axioms H50Remainder.axialSum_continuousOn
+#print axioms H50Remainder.axial_root_exists
+#print axioms H50Remainder.sharp_threshold_exists
+#print axioms H50Remainder.digamma_sharp_threshold
 
 end H50Remainder
