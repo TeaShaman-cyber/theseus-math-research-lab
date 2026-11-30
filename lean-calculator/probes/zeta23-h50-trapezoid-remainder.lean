@@ -1104,9 +1104,8 @@ theorem axial_head4_lower (v : ℝ) (hv : 0 < v) :
 theorem axial_quarter_neg : curvatureSum 0 (1/4) < 0 := by
   have hs := curvature_summable 0 (1/4) le_rfl (by norm_num)
   unfold curvatureSum
-  rw [← tsum_zero (α := ℕ) (β := ℝ)]
-  apply Summable.tsum_lt_tsum (i := 1) _ _ hs summable_zero
-  · intro n
+  have hz : Summable (fun _ : ℕ => (0:ℝ)) := summable_zero
+  have hle (n : ℕ) : curvature ((n:ℝ)+0) (1/4) ≤ 0 := by
     by_cases hn : n=0
     · subst n
       simp [curvature]
@@ -1117,7 +1116,11 @@ theorem axial_quarter_neg : curvatureSum 0 (1/4) < 0 := by
       simp only [add_zero,curvature]
       exact div_nonpos_of_nonpos_of_nonneg
         (mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)) (by positivity)
-  · norm_num [curvature]
+  have hlt : curvature ((1:ℕ):ℝ) (1/4) < 0 := by norm_num [curvature]
+  have h := Summable.tsum_lt_tsum
+    (f := fun n : ℕ => curvature ((n:ℝ)+0) (1/4))
+    (g := fun _ : ℕ => (0:ℝ)) (i := 1) hle (by simpa only [add_zero] using hlt) hs hz
+  simpa using h
 
 theorem axial_half_pos : 0 < curvatureSum 0 (1/2) := by
   have h := axial_head4_lower (1/2) (by norm_num)
@@ -1132,6 +1135,9 @@ theorem axial_large_pos (v : ℝ) (hl : 1 ≤ v) (hr : v ≤ 11/8) :
     apply antitoneOn_of_deriv_nonpos (convex_Icc 1 (11/8))
     · intro t ht
       exact (curvature_v_hasDerivAt 1 t (by linarith [ht.1])).continuousAt.continuousWithinAt
+    · intro t ht
+      rw [interior_Icc] at ht
+      exact (curvature_v_hasDerivAt 1 t (by linarith [ht.1])).differentiableAt.differentiableWithinAt
     · intro t ht
       rw [interior_Icc] at ht
       rw [(curvature_v_hasDerivAt 1 t (by linarith [ht.1])).deriv]
@@ -1149,14 +1155,17 @@ theorem axial_large_pos (v : ℝ) (hl : 1 ≤ v) (hr : v ≤ 11/8) :
   linarith only [h1,h2,h3,ht]
 
 theorem axialSum_continuousOn : ContinuousOn (curvatureSum 0) (Set.Ioi 0) := by
-  have hd : DifferentiableOn ℂ Complex.digamma Complex.integerComplement := fun w hw =>
-    (Zeta23.Stirling.differentiableAt_digamma hw).differentiableWithinAt
-  have hA := hd.analyticOnNhd isOpen_compl_range_intCast
+  let U : Set ℂ := {z : ℂ | z.im ≠ 0}
+  have hU : IsOpen U := isOpen_ne Complex.continuous_im continuous_const
+  have hd : DifferentiableOn ℂ Complex.digamma U := fun w hw =>
+    (Zeta23.Stirling.differentiableAt_digamma
+      (integerComplement_of_offreal hw)).differentiableWithinAt
+  have hA := hd.analyticOnNhd hU
   have hpath : Continuous (fun v : ℝ => (0:ℂ)+Complex.I*(Real.sqrt v:ℂ)) := by fun_prop
   have hmap : Set.MapsTo (fun v : ℝ => (0:ℂ)+Complex.I*(Real.sqrt v:ℂ))
-      (Set.Ioi 0) Complex.integerComplement := by
+      (Set.Ioi 0) U := by
     intro v hv
-    apply integerComplement_of_offreal
+    change ((0:ℂ)+Complex.I*(Real.sqrt v:ℂ)).im ≠ 0
     simpa using (Real.sqrt_pos.mpr hv).ne'
   have hc := hA.deriv.deriv.continuousOn.comp hpath.continuousOn hmap
   have hr := Complex.continuous_re.comp_continuousOn hc
@@ -1198,14 +1207,16 @@ theorem sharp_threshold_exists :
   have huI : u ∈ Set.Ioc (0:ℝ) 1 := ⟨by linarith,by linarith⟩
   have hneg (v : ℝ) (hv : 0 < v) (hvu : v < u) : curvatureSum 0 v < 0 := by
     have hvI : v ∈ Set.Ioc (0:ℝ) 1 := ⟨hv,by linarith⟩
-    rw [← hu]
-    exact axialSum_strictMono hvI huI hvu
+    have h := axialSum_strictMono hvI huI hvu
+    rw [hu] at h
+    exact h
   have hpos (v : ℝ) (hvu : u < v) : 0 < curvatureSum 0 v := by
     have hv : 0 < v := by linarith
     by_cases h1 : v ≤ 1
     · have hvI : v ∈ Set.Ioc (0:ℝ) 1 := ⟨hv,h1⟩
-      rw [← hu]
-      exact axialSum_strictMono huI hvI hvu
+      have h := axialSum_strictMono huI hvI hvu
+      rw [hu] at h
+      exact h
     · by_cases h2 : v ≤ 11/8
       · exact axial_large_pos v (by linarith) h2
       · exact curvature_tsum_positive 0 v le_rfl (by norm_num) (by linarith)
