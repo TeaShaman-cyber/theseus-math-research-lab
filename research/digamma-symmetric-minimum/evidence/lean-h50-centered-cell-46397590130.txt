@@ -1,0 +1,9 @@
+Lean (version 4.33.0-rc2, x86_64-unknown-linux-gnu, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)
+.theseus-lean-calculator-probe.lean:120:6: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'H50Remainder.kernel_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.trapezoid_cell_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.nemes_margin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.centered_kernel_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H50Remainder.centered_cell_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
