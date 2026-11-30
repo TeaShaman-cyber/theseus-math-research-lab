@@ -1,5 +1,6 @@
 import Zeta23.GammaFacts.Mu
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Issue 189: finite-cell remainder and rational margins
@@ -1657,13 +1658,15 @@ theorem reflection_trig_zero (z : ℂ) (hz : z.re = Real.pi/2) :
       Real.sin_pi_div_two,Real.cos_pi_div_two,← Complex.ofReal_sinh]
     simp
   rw [hsin,hcos,← Complex.ofReal_pow,Complex.div_re]
-  simp [Complex.mul_re,Complex.mul_im]
+  simp only [Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.ofReal_re,
+    Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero,
+    sub_self, zero_sub, zero_div, add_zero]
 
 theorem sinh_sq_ge_sq (t : ℝ) : t^2 ≤ Real.sinh t ^ 2 := by
   rcases le_total 0 t with ht | ht
-  · have h := Real.self_le_sinh_iff.mpr ht
+  · have h := (Real.self_le_sinh_iff).mpr ht
     nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ Real.sinh t+t by linarith)]
-  · have h := Real.sinh_le_self_iff.mpr ht
+  · have h := (Real.sinh_le_self_iff).mpr ht
     nlinarith [mul_nonneg (sub_nonneg.mpr h) (show 0 ≤ -(Real.sinh t+t) by linarith)]
 
 theorem symmetric_reflection_nonpos (u y x : ℝ) (hu : 1/4 < u)
@@ -1728,7 +1731,7 @@ theorem symmetric_strictConvex_iff :
       (by positivity) hlt
     have hm := h.convexOn.monotoneOn_deriv (fun x _ => hdiff x)
     have hnon := hm.derivWithin_nonneg (x := (0:ℝ))
-    have huniq : UniqueDiffWithinAt ℝ (Set.Icc 0 (1/2)) 0 :=
+    have huniq : UniqueDiffWithinAt ℝ (Set.Icc (0:ℝ) (1/2)) 0 :=
       uniqueDiffOn_Icc (by norm_num : (0:ℝ)<1/2) 0 ⟨le_rfl,by norm_num⟩
     rw [(symmetricDigamma_second y 0 hy).hasDerivWithinAt.derivWithin huniq] at hnon
     have he := (symmetricDigamma_second y 0 hy).deriv
