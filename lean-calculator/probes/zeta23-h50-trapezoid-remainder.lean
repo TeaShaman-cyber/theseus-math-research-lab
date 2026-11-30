@@ -1280,6 +1280,139 @@ theorem digamma_sharp_threshold :
       rw [← curvatureSum_eq_digamma a y ha hy]
       exact (h.mpr hu) a ha ha'
 
+/-! Symmetric curvature: reuse the accepted real series for duplication and
+derive the actual horizontal real derivatives on the entire off-real line. -/
+
+theorem curvature_double (t v : ℝ) (hv : 0 < v) :
+    curvature (2*t) (4*v) = curvature t v / 8 := by
+  have h1 : t^2+v ≠ 0 := ne_of_gt (by positivity)
+  have h2 : (2*t)^2+4*v ≠ 0 := ne_of_gt (by positivity)
+  unfold curvature
+  field_simp [h1,h2] <;> ring
+
+/-- Twice-differentiated duplication, via the even/odd split of the already
+accepted absolutely convergent real series. The coefficient is 8, not 4. -/
+theorem curvatureSum_duplication (a v : ℝ) (ha : 0 ≤ a) (hv : 0 < v) :
+    curvatureSum a v + curvatureSum (a+1/2) v = 8*curvatureSum (2*a) (4*v) := by
+  let f : ℕ → ℝ := fun n => curvature ((n:ℝ)+2*a) (4*v)
+  have he : HasSum (fun n : ℕ => f (2*n)) ((1/8:ℝ)*curvatureSum a v) := by
+    have h := (curvature_summable a v ha hv).hasSum.mul_left (1/8:ℝ)
+    apply h.congr_fun
+    intro n
+    dsimp [f]
+    rw [show (((2*n:ℕ):ℝ)+2*a)=2*((n:ℝ)+a) by push_cast; ring]
+    rw [curvature_double _ v hv]
+    ring
+  have ho : HasSum (fun n : ℕ => f (2*n+1)) ((1/8:ℝ)*curvatureSum (a+1/2) v) := by
+    have h := (curvature_summable (a+1/2) v (by linarith) hv).hasSum.mul_left (1/8:ℝ)
+    apply h.congr_fun
+    intro n
+    dsimp [f]
+    rw [show (((2*n+1:ℕ):ℝ)+2*a)=2*((n:ℝ)+(a+1/2)) by push_cast; ring]
+    rw [curvature_double _ v hv]
+    ring
+  have h := (he.even_add_odd ho).tsum_eq
+  change curvatureSum (2*a) (4*v) =
+      (1/8:ℝ)*curvatureSum a v+(1/8:ℝ)*curvatureSum (a+1/2) v at h
+  linarith only [h]
+
+theorem curvatureSum_at_root_pos (u a : ℝ) (hl : 1/4 < u) (hr : u < 1/2)
+    (hu : curvatureSum 0 u = 0) (ha : 0 < a) (ha' : a ≤ 1/2) :
+    0 < curvatureSum a u := by
+  have h := curvatureSum_axis_strict a u ha ha' hl.le (by linarith)
+  rwa [hu] at h
+
+theorem curvatureSum_axis_neg_below_root (u v : ℝ) (hl : 1/4 < u) (hr : u < 1/2)
+    (hu : curvatureSum 0 u = 0) (hv : 0 < v) (hvu : v < u) :
+    curvatureSum 0 v < 0 := by
+  have huI : u ∈ Set.Ioc (0:ℝ) 1 := ⟨by linarith,by linarith⟩
+  have hvI : v ∈ Set.Ioc (0:ℝ) 1 := ⟨hv,by linarith⟩
+  have h := axialSum_strictMono hvI huI hvu
+  rwa [hu] at h
+
+theorem digamma_analytic_offreal :
+    AnalyticOnNhd ℂ Complex.digamma {z : ℂ | z.im ≠ 0} := by
+  have hU : IsOpen {z : ℂ | z.im ≠ 0} := by
+    change IsOpen (Complex.im ⁻¹' {r : ℝ | r ≠ 0})
+    exact isOpen_ne.preimage Complex.continuous_im
+  have hd : DifferentiableOn ℂ Complex.digamma {z : ℂ | z.im ≠ 0} :=
+    fun w hw => (Zeta23.Stirling.differentiableAt_digamma
+      (integerComplement_of_offreal hw)).differentiableWithinAt
+  exact hd.analyticOnNhd hU
+
+/-- Restrict a complex derivative to a real horizontal line. -/
+theorem horizontal_re_hasDerivAt {f : ℂ → ℂ} {d : ℂ} (x y : ℝ)
+    (h : HasDerivAt f d ((x:ℂ)+Complex.I*(y:ℂ))) :
+    HasDerivAt (fun t : ℝ => (f ((t:ℂ)+Complex.I*(y:ℂ))).re) d.re x := by
+  have ht : HasDerivAt (fun z : ℂ => z+Complex.I*(y:ℂ)) 1 (x:ℂ) := by
+    simpa using (hasDerivAt_id (x:ℂ)).add_const (Complex.I*(y:ℂ))
+  have hh := h.comp (x:ℂ) ht
+  simpa only [Function.comp_def,mul_one] using hh.real_of_complex
+
+def realDigammaLine (y x : ℝ) : ℝ :=
+  (Complex.digamma ((x:ℂ)+Complex.I*(y:ℂ))).re
+
+def symmetricDigamma (y x : ℝ) : ℝ :=
+  realDigammaLine y x + realDigammaLine y (1/2-x)
+
+theorem realDigammaLine_first (y x : ℝ) (hy : y ≠ 0) :
+    HasDerivAt (realDigammaLine y)
+      (deriv Complex.digamma ((x:ℂ)+Complex.I*(y:ℂ))).re x := by
+  have hz : ((x:ℂ)+Complex.I*(y:ℂ)) ∈ {z : ℂ | z.im ≠ 0} := by
+    change ((x:ℂ)+Complex.I*(y:ℂ)).im ≠ 0
+    simpa using hy
+  exact horizontal_re_hasDerivAt x y
+    (digamma_analytic_offreal _ hz).differentiableAt.hasDerivAt
+
+theorem realDigammaLine_second (y x : ℝ) (hy : y ≠ 0) :
+    HasDerivAt (deriv (realDigammaLine y))
+      (deriv (deriv Complex.digamma) ((x:ℂ)+Complex.I*(y:ℂ))).re x := by
+  have he : deriv (realDigammaLine y) =
+      fun t : ℝ => (deriv Complex.digamma ((t:ℂ)+Complex.I*(y:ℂ))).re := by
+    funext t
+    exact (realDigammaLine_first y t hy).deriv
+  rw [he]
+  have hz : ((x:ℂ)+Complex.I*(y:ℂ)) ∈ {z : ℂ | z.im ≠ 0} := by
+    change ((x:ℂ)+Complex.I*(y:ℂ)).im ≠ 0
+    simpa using hy
+  exact horizontal_re_hasDerivAt x y
+    (digamma_analytic_offreal.deriv _ hz).differentiableAt.hasDerivAt
+
+theorem symmetricDigamma_first (y x : ℝ) (hy : y ≠ 0) :
+    HasDerivAt (symmetricDigamma y)
+      (deriv (realDigammaLine y) x - deriv (realDigammaLine y) (1/2-x)) x := by
+  have h1 := (realDigammaLine_first y x hy)
+  have h2 := (realDigammaLine_first y (1/2-x) hy)
+  have ht : HasDerivAt (fun t : ℝ => 1/2-t) (-1) x := by
+    simpa using (hasDerivAt_id x).const_sub (1/2:ℝ)
+  have h1' := h1.congr_deriv h1.deriv.symm
+  have h2' := h2.congr_deriv h2.deriv.symm
+  have h := h1'.add (h2'.comp x ht)
+  simpa only [symmetricDigamma,Function.comp_def,mul_neg_one,sub_eq_add_neg] using h
+
+theorem symmetricDigamma_second (y x : ℝ) (hy : y ≠ 0) :
+    HasDerivAt (deriv (symmetricDigamma y))
+      ((deriv (deriv Complex.digamma) ((x:ℂ)+Complex.I*(y:ℂ))).re +
+       (deriv (deriv Complex.digamma) (((1/2-x:ℝ):ℂ)+Complex.I*(y:ℂ))).re) x := by
+  have he : deriv (symmetricDigamma y) =
+      fun t : ℝ => deriv (realDigammaLine y) t - deriv (realDigammaLine y) (1/2-t) := by
+    funext t
+    exact (symmetricDigamma_first y t hy).deriv
+  rw [he]
+  have ht : HasDerivAt (fun t : ℝ => 1/2-t) (-1) x := by
+    simpa using (hasDerivAt_id x).const_sub (1/2:ℝ)
+  have h := (realDigammaLine_second y x hy).sub
+    ((realDigammaLine_second y (1/2-x) hy).comp x ht)
+  simpa only [Function.comp_def,mul_neg_one,sub_neg_eq_add] using h
+
+theorem symmetricDigamma_curvature_eq (y x : ℝ) (hy : y ≠ 0)
+    (hx : 0 ≤ x) (hx' : x ≤ 1/2) :
+    deriv (deriv (symmetricDigamma y)) x =
+      curvatureSum x (y^2)+curvatureSum (1/2-x) (y^2) := by
+  rw [(symmetricDigamma_second y x hy).deriv,
+    curvatureSum_eq_digamma x y hx hy,
+    curvatureSum_eq_digamma (1/2-x) y (by linarith) hy]
+
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
 #print axioms H50Remainder.nemes_margin
@@ -1353,5 +1486,17 @@ theorem digamma_sharp_threshold :
 #print axioms H50Remainder.axial_root_exists
 #print axioms H50Remainder.sharp_threshold_exists
 #print axioms H50Remainder.digamma_sharp_threshold
+
+#print axioms H50Remainder.curvature_double
+#print axioms H50Remainder.curvatureSum_duplication
+#print axioms H50Remainder.curvatureSum_at_root_pos
+#print axioms H50Remainder.curvatureSum_axis_neg_below_root
+#print axioms H50Remainder.digamma_analytic_offreal
+#print axioms H50Remainder.horizontal_re_hasDerivAt
+#print axioms H50Remainder.realDigammaLine_first
+#print axioms H50Remainder.realDigammaLine_second
+#print axioms H50Remainder.symmetricDigamma_first
+#print axioms H50Remainder.symmetricDigamma_second
+#print axioms H50Remainder.symmetricDigamma_curvature_eq
 
 end H50Remainder
