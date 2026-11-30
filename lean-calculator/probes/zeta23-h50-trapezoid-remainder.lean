@@ -33,14 +33,14 @@ theorem kernel_hasDerivAt (n t : ℝ) :
   have hl : HasDerivAt (fun x : ℝ => x - n) 1 t := by
     simpa using (hasDerivAt_id t).sub_const n
   have hr : HasDerivAt (fun x : ℝ => n + 1 - x) (-1) t := by
-    simpa only [zero_sub] using
+    simpa only [id_eq, zero_sub] using
       ((hasDerivAt_const t (n + 1)).fun_sub (hasDerivAt_id t))
   have h := (hl.fun_mul hr).div_const (2 : ℝ)
   exact h.congr_deriv (by dsimp [kernelDeriv]; ring)
 
 theorem kernelDeriv_hasDerivAt (n t : ℝ) :
     HasDerivAt (kernelDeriv n) (-1) t := by
-  simpa only [kernelDeriv, zero_sub] using
+  simpa only [kernelDeriv, id_eq, zero_sub] using
     ((hasDerivAt_const t (n + 1 / 2)).fun_sub (hasDerivAt_id t))
 
 theorem trapezoid_cell_identity (f f' f'' : ℝ → ℝ) (n : ℝ)
