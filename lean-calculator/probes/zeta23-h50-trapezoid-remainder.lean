@@ -124,10 +124,99 @@ theorem nemes_margin (a v : ℝ) (ha : 0 ≤ a) (ha' : a ≤ 1 / 2)
     _ ≤ (v - a^2 - 7/6) / (v + a^2)^2 :=
       div_le_div_of_nonneg_right hn (by positivity)
 
+/-! Real rational algebra for the H50 curvature series.  These are
+standalone building blocks, not yet the series-to-digamma theorem. -/
+
+def curvature (u v : ℝ) : ℝ :=
+  2 * u * (3 * v - u^2) / (u^2 + v)^3
+
+def curvatureD (u v : ℝ) : ℝ :=
+  6 * (u^4 - 6*u^2*v + v^2) / (u^2 + v)^4
+
+def curvatureDD (u v : ℝ) : ℝ :=
+  -24 * u * (u^4 - 10*u^2*v + 5*v^2) / (u^2 + v)^5
+
+theorem curvature_hasDerivAt (u v : ℝ) (hv : 0 < v) :
+    HasDerivAt (fun t : ℝ => curvature t v) (curvatureD u v) u := by
+  have hne : u^2+v ≠ 0 := ne_of_gt (by positivity : 0 < u^2+v)
+  have h2 : HasDerivAt (fun t : ℝ => t^2) (2*u) u := by
+    convert (hasDerivAt_pow 2 u) using 1 <;> first | rfl | ring
+  have hb : HasDerivAt (fun t : ℝ => t^2+v) (2*u) u := by
+    simpa only [Pi.add_apply] using h2.add_const v
+  have hd : HasDerivAt (fun t : ℝ => (t^2+v)^3)
+      (3*(u^2+v)^2*(2*u)) u := by
+    convert (hasDerivAt_pow 3 (u^2+v)).comp u hb using 1 <;>
+      first | rfl | ring
+  have hl : HasDerivAt (fun t : ℝ => 2*t) 2 u := by
+    simpa using (hasDerivAt_id u).const_mul (2:ℝ)
+  have hr : HasDerivAt (fun t : ℝ => 3*v-t^2) (-(2*u)) u :=
+    h2.const_sub (3*v)
+  have h := (hl.fun_mul hr).fun_div hd (pow_ne_zero 3 hne)
+  change HasDerivAt (fun t : ℝ => 2*t*(3*v-t^2)/(t^2+v)^3) (curvatureD u v) u
+  refine h.congr_deriv ?_
+  unfold curvatureD
+  field_simp [hne] <;> ring
+
+theorem curvatureD_hasDerivAt (u v : ℝ) (hv : 0 < v) :
+    HasDerivAt (fun t : ℝ => curvatureD t v) (curvatureDD u v) u := by
+  have hne : u^2+v ≠ 0 := ne_of_gt (by positivity : 0 < u^2+v)
+  have h2 : HasDerivAt (fun t : ℝ => t^2) (2*u) u := by
+    convert (hasDerivAt_pow 2 u) using 1 <;> first | rfl | ring
+  have h4 : HasDerivAt (fun t : ℝ => t^4) (4*u^3) u := by
+    convert (hasDerivAt_pow 4 u) using 1 <;> first | rfl | ring
+  have hb : HasDerivAt (fun t : ℝ => t^2+v) (2*u) u := by
+    simpa only [Pi.add_apply] using h2.add_const v
+  have hd : HasDerivAt (fun t : ℝ => (t^2+v)^4)
+      (4*(u^2+v)^3*(2*u)) u := by
+    convert (hasDerivAt_pow 4 (u^2+v)).comp u hb using 1 <;>
+      first | rfl | ring
+  have hm : HasDerivAt (fun t : ℝ => 6*t^2*v) (6*(2*u)*v) u :=
+    (h2.const_mul (6:ℝ)).mul_const v
+  have hn := ((h4.fun_sub hm).add_const (v^2)).const_mul (6:ℝ)
+  have h := hn.fun_div hd (pow_ne_zero 4 hne)
+  change HasDerivAt (fun t : ℝ => 6*(t^4-6*t^2*v+v^2)/(t^2+v)^4)
+    (curvatureDD u v) u
+  refine h.congr_deriv ?_
+  unfold curvatureDD
+  field_simp [hne] <;> ring
+
+/-- The bound on the second derivative numerator is a real sum of squares. -/
+theorem curvatureDD_square_identity (u v : ℝ) :
+    (u^2 + v)^5 - (u * (u^4 - 10*u^2*v + 5*v^2))^2 =
+      v * (5*u^4 - 10*u^2*v + v^2)^2 := by ring
+
+theorem curvatureD_numerator_bound (u v : ℝ) (hv : 0 ≤ v) :
+    |u^4 - 6*u^2*v + v^2| ≤ (u^2 + v)^2 := by
+  apply abs_le.mpr
+  constructor
+  · nlinarith [sq_nonneg (u^2-v)]
+  · nlinarith [mul_nonneg (sq_nonneg u) hv]
+
+/-- Square-root-free version of the majorant, with the denominators cleared. -/
+theorem curvatureDD_numerator_sq_le (u v : ℝ) (hv : 0 ≤ v) :
+    (u * (u^4 - 10*u^2*v + 5*v^2))^2 ≤ (u^2 + v)^5 := by
+  have h := curvatureDD_square_identity u v
+  have hp := mul_nonneg hv (sq_nonneg (5*u^4 - 10*u^2*v + v^2))
+  linarith only [h, hp]
+
+/-- A primitive written in terms of the bounded variable U=t/sqrt(t²+r²)
+has an elementary polynomial upper bound; no improper integral limit needed. -/
+theorem primitive_polynomial_bound (U : ℝ) (hU : 0 ≤ U) (hU' : U ≤ 1) :
+    U - U^3 / 3 ≤ 2 / 3 := by
+  have h := mul_nonneg (sq_nonneg (1-U)) (show 0 ≤ U+2 by linarith)
+  nlinarith only [h]
+
 #print axioms H50Remainder.kernel_bounds
 #print axioms H50Remainder.trapezoid_cell_identity
 #print axioms H50Remainder.nemes_margin
 #print axioms H50Remainder.centered_kernel_bound
 #print axioms H50Remainder.centered_cell_identity
+
+#print axioms H50Remainder.curvature_hasDerivAt
+#print axioms H50Remainder.curvatureD_hasDerivAt
+#print axioms H50Remainder.curvatureDD_square_identity
+#print axioms H50Remainder.curvatureD_numerator_bound
+#print axioms H50Remainder.curvatureDD_numerator_sq_le
+#print axioms H50Remainder.primitive_polynomial_bound
 
 end H50Remainder
