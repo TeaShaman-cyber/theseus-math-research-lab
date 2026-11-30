@@ -9,6 +9,7 @@ on:
         options:
           - hermes-livestore-lifecycle
           - graph-suppression
+          - graph-suppression-weighted
           - hermes-livestore-writer-ownership-canary
           - hermes-livestore-pipeline-retry-canary
           - hermes-livestore-close-window-witness
@@ -36,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           case '${{ inputs.probe }}' in
-            hermes-livestore-lifecycle|graph-suppression)
+            hermes-livestore-lifecycle|graph-suppression|graph-suppression-weighted)
               printf 'expected=%s\n' 'ELABORATES' >> "$GITHUB_OUTPUT"
               ;;
             hermes-livestore-writer-ownership-canary|hermes-livestore-pipeline-retry-canary|hermes-livestore-close-window-witness)
