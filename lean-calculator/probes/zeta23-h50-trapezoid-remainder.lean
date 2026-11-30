@@ -1660,7 +1660,7 @@ theorem reflection_trig_zero (z : ℂ) (hz : z.re = Real.pi/2) :
   rw [hsin,hcos,← Complex.ofReal_pow,Complex.div_re]
   simp only [Complex.mul_re, Complex.neg_re, Complex.neg_im, Complex.ofReal_re,
     Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul, sub_zero,
-    sub_self, zero_sub, zero_div, add_zero]
+    sub_self, zero_sub, zero_div, add_zero, neg_zero, mul_one, one_mul]
 
 theorem sinh_sq_ge_sq (t : ℝ) : t^2 ≤ Real.sinh t ^ 2 := by
   rcases le_total 0 t with ht | ht
