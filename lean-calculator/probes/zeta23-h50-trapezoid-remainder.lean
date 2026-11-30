@@ -1388,7 +1388,9 @@ theorem symmetricDigamma_first (y x : ℝ) (hy : y ≠ 0) :
   have h1' := h1.congr_deriv h1.deriv.symm
   have h2' := h2.congr_deriv h2.deriv.symm
   have h := h1'.fun_add (h2'.comp x ht)
-  simpa only [symmetricDigamma,Function.comp_def,mul_neg_one,sub_eq_add_neg] using h
+  change HasDerivAt (fun t : ℝ => realDigammaLine y t+realDigammaLine y (1/2-t))
+    (deriv (realDigammaLine y) x-deriv (realDigammaLine y) (1/2-x)) x
+  simpa only [Function.comp_def,mul_neg_one,sub_eq_add_neg] using h
 
 theorem symmetricDigamma_second (y x : ℝ) (hy : y ≠ 0) :
     HasDerivAt (deriv (symmetricDigamma y))
@@ -1482,6 +1484,7 @@ theorem reflectionCotD_hasDerivAt (z : ℂ) (hz : z.im ≠ 0) :
     ((sin_pi_hasDerivAt z).pow 2) (pow_ne_zero 2 hs)
   unfold reflectionCotD
   refine h.congr_deriv ?_
+  simp only [Pi.pow_apply]
   field_simp [hs] <;> ring
 
 theorem one_sub_complex_hasDerivAt (z : ℂ) :
@@ -1505,7 +1508,8 @@ theorem digamma_reflection_offreal (z : ℂ) (hz : z.im ≠ 0) :
     simpa only [Function.comp_def,← Complex.digamma_def,ht.deriv,mul_neg_one] using h
   have hmul : logDeriv (fun w : ℂ => Complex.Gamma w*Complex.Gamma (1-w)) z =
       Complex.digamma z-Complex.digamma (1-z) := by
-    rw [logDeriv_mul z (Complex.Gamma_ne_zero hn) (Complex.Gamma_ne_zero hn1)
+    rw [logDeriv_mul (f := Complex.Gamma) (g := fun w : ℂ => Complex.Gamma (1-w))
+      z (Complex.Gamma_ne_zero hn) (Complex.Gamma_ne_zero hn1)
       hG (hG1.comp z ht.differentiableAt), ← Complex.digamma_def, hcomp]
     ring
   have he : (fun w : ℂ => Complex.Gamma w*Complex.Gamma (1-w)) =
@@ -1555,7 +1559,11 @@ theorem digamma_reflection_second (z : ℂ) (hz : z.im ≠ 0) :
     filter_upwards [offreal_open.mem_nhds hz] with w hw
     exact digamma_reflection_first w hw
   have hd := he.deriv_eq
-  rw [hleft.deriv,(reflectionCotD_hasDerivAt z hz).neg.deriv] at hd
+  have hright : HasDerivAt (fun w : ℂ => -reflectionCotD w)
+      (-(2*(Real.pi:ℂ)^3*Complex.cos ((Real.pi:ℂ)*z)/
+        (Complex.sin ((Real.pi:ℂ)*z))^3)) z :=
+    (reflectionCotD_hasDerivAt z hz).neg
+  rw [hleft.deriv,hright.deriv] at hd
   linear_combination -hd
 
 /-- Exact reduction of the symmetric curvature to doubled squared height. -/
@@ -1582,7 +1590,7 @@ theorem symmetricDigamma_curvature_reduction (y x : ℝ) (hy : y ≠ 0)
       (Complex.sin ((Real.pi:ℂ)*z))^3) =
       ((2*Real.pi^3:ℝ):ℂ)*(Complex.cos ((Real.pi:ℂ)*z)/
         (Complex.sin ((Real.pi:ℂ)*z))^3) by push_cast; ring]
-    simp [Complex.mul_re]
+    simp only [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
   rw [hR] at hr
   have hneg := curvatureSum_eq_digamma (x+1/2) (-y) (by linarith)
     (neg_ne_zero.mpr hy)
