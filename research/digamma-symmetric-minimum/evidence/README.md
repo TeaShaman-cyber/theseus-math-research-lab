@@ -63,7 +63,7 @@ Zeta23.GammaFacts.Mu target. The successful hosted result is:
 - Exact accepted source: anthropics/formal-math at
   fbdc36bbf17d20af3fd0447c6d1a8a02773c9844; Lean 4.33.0-rc2
 - Canonical math-lab proof source:
-  [zeta23-h50-curvature-endpoint.lean](https://github.com/TeaShaman-cyber/theseus-math-research-lab/blob/main/lean-calculator/probes/zeta23-h50-curvature-endpoint.lean)
+  [TheseusDigamma/Curvature.lean](https://github.com/TeaShaman-cyber/theseus-math-research-lab/blob/main/lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean) (current canonical path; the historical receipt retains its original path and hash)
 - Archive: [JSON result](lean-h50-endpoint-40889555940.json),
   SHA-256 96d868ab0693ae6141806eef23975a39bbb42e4325da792d926db0a4813d7978
 - Archive: [raw diagnostics](lean-h50-endpoint-40889555940.txt),
