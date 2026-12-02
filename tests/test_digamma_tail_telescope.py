@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-PROBE = ROOT / 'lean-calculator/probes/zeta23-h50-curvature-endpoint.lean'
+PROBE = ROOT / 'lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean'
 
 class FiniteTailContract(unittest.TestCase):
     def test_exact_powers_and_finite_source_tail(self):

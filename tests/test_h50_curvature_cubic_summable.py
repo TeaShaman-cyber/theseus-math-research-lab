@@ -6,7 +6,7 @@ from fractions import Fraction as Q
 from pathlib import Path
 import unittest
 
-PROBE=Path(__file__).resolve().parents[1]/'lean-calculator/probes/zeta23-h50-curvature-endpoint.lean'
+PROBE=Path(__file__).resolve().parents[1]/'lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean'
 
 class CurvatureCubicSummable(unittest.TestCase):
     def test_new_summability_lean_contract(self):

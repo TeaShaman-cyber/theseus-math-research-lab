@@ -25,7 +25,7 @@ class PrefixSignBridge(unittest.TestCase):
         self.assertEqual(-gu+1723308817013-pu,863348895)
 
     def test_exact_source_split_and_frozen_sign_premises(self):
-        src=(ROOT/'lean-calculator/probes/zeta23-h50-curvature-endpoint.lean').read_text()
+        src=(ROOT/'lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean').read_text()
         for theorem in ('digamma_source_prefix_tail_split',
                         'digamma_left_sign_of_finite_bounds',
                         'digamma_right_sign_of_finite_bounds'):

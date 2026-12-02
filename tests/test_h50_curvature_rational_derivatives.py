@@ -7,7 +7,7 @@ from pathlib import Path
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-PROBE=ROOT/'lean-calculator/probes/zeta23-h50-curvature-endpoint.lean'
+PROBE=ROOT/'lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean'
 
 class CurvatureRationalDerivatives(unittest.TestCase):
     def test_source_lean_derivative_proof_declarations(self):

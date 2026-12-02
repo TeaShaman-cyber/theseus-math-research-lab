@@ -8,7 +8,7 @@ from pathlib import Path
 import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
-SRC=ROOT/'lean-calculator/probes/zeta23-h50-curvature-endpoint.lean'
+SRC=ROOT/'lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean'
 
 class LogPiShort(unittest.TestCase):
     def test_exact_exponential_polynomial_margins(self):

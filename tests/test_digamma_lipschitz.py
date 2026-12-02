@@ -8,7 +8,7 @@ import unittest
 from fractions import Fraction as Q
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PROBE = ROOT / "lean-calculator/probes/zeta23-h50-curvature-endpoint.lean"
+PROBE = ROOT / "lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean"
 
 
 class H50LipschitzArithmetic(unittest.TestCase):

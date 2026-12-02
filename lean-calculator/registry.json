@@ -167,14 +167,14 @@
     },
     "zeta23-h50-curvature-endpoint": {
       "source": "zeta23",
-      "probe_file": "lean-calculator/probes/zeta23-h50-curvature-endpoint.lean",
+      "probe_file": "lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean",
       "intent": "PRESERVE",
       "expected_observation": "ELABORATES",
       "issue": 50
     },
     "zeta23-h50-trapezoid-remainder": {
       "source": "zeta23",
-      "probe_file": "lean-calculator/probes/zeta23-h50-trapezoid-remainder.lean",
+      "probe_file": "lean-calculator/probes/digamma/TheseusDigamma/Remainder.lean",
       "intent": "PRESERVE",
       "expected_observation": "ELABORATES",
       "issue": 189

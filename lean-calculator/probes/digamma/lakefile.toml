@@ -1,0 +1,13 @@
+name = "TheseusDigamma"
+version = "0.1.0"
+defaultTargets = ["TheseusDigamma"]
+
+[[require]]
+name = "Zeta23"
+git = "https://github.com/anthropics/formal-math"
+rev = "fbdc36bbf17d20af3fd0447c6d1a8a02773c9844"
+subDir = "zeta23"
+
+[[lean_lib]]
+name = "TheseusDigamma"
+roots = ["TheseusDigamma.Curvature", "TheseusDigamma.Remainder"]

@@ -6,7 +6,7 @@ from pathlib import Path
 from fractions import Fraction as Q
 import unittest
 
-PROBE = Path(__file__).resolve().parents[1] / 'lean-calculator/probes/zeta23-h50-curvature-endpoint.lean'
+PROBE = Path(__file__).resolve().parents[1] / 'lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean'
 
 class CurvatureMajorants(unittest.TestCase):
     def test_lean_bound_contract(self):
