@@ -7,7 +7,7 @@ import pathlib
 import unittest
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-PROBE=ROOT/'lean-calculator/probes/zeta23-h50-curvature-endpoint.lean'
+PROBE=ROOT/'lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean'
 
 class OrdinateBridge(unittest.TestCase):
     def test_zero_in_corridor_source_monotonicity(self):

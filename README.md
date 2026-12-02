@@ -186,3 +186,10 @@ bounded question -> frozen probe -> tools/dev/check -> hosted scientific baselin
 ```
 
 GitHub CI deliberately does **not** install or execute Wolfram. The independent Wolfram route is runtime-scoped: in MarcoPolo, `tools/research/wolfram-witness` calls the existing pinned `mcporter` workbench and official Wolfram MCP. If that external route is unavailable, the state is degraded rather than silently treated as verified.
+
+## Licensed H50 Lean package
+
+The [Theseus Digamma package](lean-calculator/probes/digamma/README.md) contains
+the two original H50 formal developments under Apache-2.0. Its license is
+directory-scoped, not a license grant for the entire repository. The separate
+Zenodo preprint (DOI 10.5281/zenodo.24689436) remains CC BY 4.0.

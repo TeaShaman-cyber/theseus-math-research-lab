@@ -45,7 +45,7 @@ class HeadTailWitnesses(unittest.TestCase):
                 self.assertLess(r(Q(8),z), 0)
 
     def test_lean_interval_polynomial_sign_lemmas_are_present(self):
-        source=(ROOT / "lean-calculator/probes/zeta23-h50-curvature-endpoint.lean").read_text()
+        source=(ROOT / "lean-calculator/probes/digamma/TheseusDigamma/Curvature.lean").read_text()
         for name in (
             "tiny_first_poly_pos",
             "small_second_poly_pos",
