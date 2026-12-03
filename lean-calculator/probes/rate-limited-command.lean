@@ -281,4 +281,152 @@ theorem instantaneousBudgetCounterexample :
 #print axioms fractionalExample
 #print axioms instantaneousBudgetCounterexample
 
+-- Direction-tagged credit: a neutral observation preserves prior direction
+-- and remainder without adding elapsed allowance. Opposite demand resets it.
+-- An explicit reset event represents invalid evidence or mode boundaries,
+-- not the emergency actuator command itself.
+inductive Direction where
+  | up | down
+  deriving DecidableEq, Repr
+
+structure CreditState where
+  direction : Option Direction
+  carry : Nat
+  deriving DecidableEq, Repr
+
+inductive CreditEvent where
+  | neutral
+  | demand (dir : Direction) (allowance : Nat)
+  | reset
+  deriving DecidableEq, Repr
+
+def eligible (s : CreditState) (dir : Direction) : Nat :=
+  if s.direction = some dir then s.carry else 0
+
+def creditTick (d : Nat) (s : CreditState) (e : CreditEvent) : CreditState × Nat :=
+  match e with
+  | .neutral => (s, 0)
+  | .reset => (⟨none, 0⟩, 0)
+  | .demand dir a =>
+    let c := eligible s dir
+    (⟨some dir, remainder d c a⟩, issued d c a)
+
+theorem neutralPreserves (d : Nat) (s : CreditState) :
+    creditTick d s .neutral = (s, 0) := rfl
+
+theorem resetErases (d : Nat) (s : CreditState) :
+    creditTick d s .reset = (⟨none, 0⟩, 0) := rfl
+
+theorem oppositeCreditReset (d a : Nat) (s : CreditState) (dir : Direction)
+    (h : s.direction ≠ some dir) :
+    creditTick d s (.demand dir a) =
+      (⟨some dir, remainder d 0 a⟩, issued d 0 a) := by
+  simp [creditTick, eligible, h]
+
+theorem sameDirectionCredit (d a : Nat) (s : CreditState) (dir : Direction)
+    (h : s.direction = some dir) :
+    creditTick d s (.demand dir a) =
+      (⟨some dir, remainder d s.carry a⟩, issued d s.carry a) := by
+  simp [creditTick, eligible, h]
+
+def creditValid (d : Nat) (s : CreditState) : Prop :=
+  s.carry < d ∧ (s.direction = none → s.carry = 0)
+
+theorem creditTickValid (d : Nat) (s : CreditState) (e : CreditEvent)
+    (hd : 0 < d) (hs : creditValid d s) :
+    creditValid d (creditTick d s e).1 := by
+  cases e with
+  | neutral => exact hs
+  | reset => simp [creditTick, creditValid, hd]
+  | demand dir a =>
+    simp [creditTick, creditValid, creditRemainderBound _ _ _ hd]
+
+theorem directionalConservation (d a : Nat) (s : CreditState) (dir : Direction) :
+    (creditTick d s (.demand dir a)).1.carry +
+      d * (creditTick d s (.demand dir a)).2 = eligible s dir + a := by
+  exact creditConservation d (eligible s dir) a
+
+-- Credits discarded by a reset/reversal are never counted as issued steps.
+def discarded (s : CreditState) (e : CreditEvent) : Nat :=
+  match e with
+  | .neutral => 0
+  | .reset => s.carry
+  | .demand dir _ => if s.direction = some dir then 0 else s.carry
+
+def fresh (e : CreditEvent) : Nat :=
+  match e with
+  | .demand _ a => a
+  | _ => 0
+
+theorem creditAccounting (d : Nat) (s : CreditState) (e : CreditEvent) :
+    (creditTick d s e).1.carry + d * (creditTick d s e).2 + discarded s e =
+      s.carry + fresh e := by
+  cases e with
+  | neutral => simp [creditTick, discarded, fresh]
+  | reset => simp [creditTick, discarded, fresh]
+  | demand dir a =>
+    have h := directionalConservation d a s dir
+    by_cases hdir : s.direction = some dir
+    · simp [discarded, fresh, hdir]
+      simpa [eligible, hdir] using h
+    · simp [discarded, fresh, hdir]
+      have h' : (creditTick d s (.demand dir a)).1.carry +
+          d * (creditTick d s (.demand dir a)).2 = a := by
+        simpa [eligible, hdir] using h
+      omega
+
+def creditRun (d : Nat) (s : CreditState) : List CreditEvent → CreditState
+  | [] => s
+  | e :: es => creditRun d (creditTick d s e).1 es
+
+def issuedTotal (d : Nat) (s : CreditState) : List CreditEvent → Nat
+  | [] => 0
+  | e :: es => (creditTick d s e).2 + issuedTotal d (creditTick d s e).1 es
+
+def discardedTotal (d : Nat) (s : CreditState) : List CreditEvent → Nat
+  | [] => 0
+  | e :: es => discarded s e + discardedTotal d (creditTick d s e).1 es
+
+def freshTotal : List CreditEvent → Nat
+  | [] => 0
+  | e :: es => fresh e + freshTotal es
+
+theorem creditRunAccounting (d : Nat) (s : CreditState) (es : List CreditEvent) :
+    (creditRun d s es).carry + d * issuedTotal d s es + discardedTotal d s es =
+      s.carry + freshTotal es := by
+  induction es generalizing s with
+  | nil => simp [creditRun, issuedTotal, discardedTotal, freshTotal]
+  | cons e es ih =>
+    have h := creditAccounting d s e
+    have h' := ih (creditTick d s e).1
+    simp only [creditRun, issuedTotal, discardedTotal, freshTotal, Nat.mul_add]
+    omega
+
+theorem creditRunValid (d : Nat) (s : CreditState) (es : List CreditEvent)
+    (hd : 0 < d) (hs : creditValid d s) :
+    creditValid d (creditRun d s es) := by
+  induction es generalizing s with
+  | nil => exact hs
+  | cons e es ih => exact ih _ (creditTickValid d s e hd hs)
+
+-- Illustrate why neutral and opposite are different events.
+theorem neutralThenResume :
+    issuedTotal 2 ⟨none, 0⟩ [.demand .up 1, .neutral, .demand .up 1] = 1 := by decide
+
+theorem reversalDoesNotBorrow :
+    issuedTotal 2 ⟨none, 0⟩ [.demand .up 1, .demand .down 1] = 0 ∧
+    discardedTotal 2 ⟨none, 0⟩ [.demand .up 1, .demand .down 1] = 1 := by decide
+
+#print axioms neutralPreserves
+#print axioms resetErases
+#print axioms oppositeCreditReset
+#print axioms sameDirectionCredit
+#print axioms creditTickValid
+#print axioms directionalConservation
+#print axioms creditAccounting
+#print axioms creditRunAccounting
+#print axioms creditRunValid
+#print axioms neutralThenResume
+#print axioms reversalDoesNotBorrow
+
 end RateLimited
