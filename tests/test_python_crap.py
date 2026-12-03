@@ -44,6 +44,7 @@ class PythonCrapTests(unittest.TestCase):
     def test_exact_repository_inventory_and_dirty_state(self):
         import contextlib
         import hashlib
+        import io
         import json
         import subprocess
         import tempfile
@@ -59,18 +60,18 @@ class PythonCrapTests(unittest.TestCase):
                 git("add", "example.py")
                 git("-c", "user.name=QA", "-c", "user.email=qa@example.invalid",
                     "commit", "-qm", "fixture")
-                evidence = Path("coverage.json")
-                evidence.write_text(json.dumps({"files": {}}))
-                with patch("sys.argv", ["python_crap.py", "coverage.json", "crap.json"]):
-                    MOD.main()
-                    result = json.loads(Path("crap.json").read_text())
-                    self.assertTrue(result["tracked_clean"])
-                    self.assertEqual(result["summary"]["unknown"], 1)
-                    self.assertEqual(result["inventory"][0]["sha256"],
-                                     hashlib.sha256(p.read_bytes()).hexdigest())
-                    p.write_text(self.SOURCE + "\n")
-                    MOD.main()
-                    result = json.loads(Path("crap.json").read_text())
-                    self.assertFalse(result["tracked_clean"])
-                    self.assertEqual(result["inventory"][0]["sha256"],
-                                     hashlib.sha256(p.read_bytes()).hexdigest())
+                def report():
+                    stdout = io.StringIO()
+                    with patch("sys.stdin", io.StringIO(json.dumps({"files": {}}))), contextlib.redirect_stdout(stdout):
+                        MOD.main()
+                    return json.loads(stdout.getvalue())
+                result = report()
+                self.assertTrue(result["tracked_clean"])
+                self.assertEqual(result["summary"]["unknown"], 1)
+                self.assertEqual(result["inventory"][0]["sha256"],
+                                 hashlib.sha256(p.read_bytes()).hexdigest())
+                p.write_text(self.SOURCE + "\n")
+                result = report()
+                self.assertFalse(result["tracked_clean"])
+                self.assertEqual(result["inventory"][0]["sha256"],
+                                 hashlib.sha256(p.read_bytes()).hexdigest())

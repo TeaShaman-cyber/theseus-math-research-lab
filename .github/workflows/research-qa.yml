@@ -20,8 +20,10 @@ jobs:
           cache-dependency-path: |
             requirements/ci.txt
             requirements/qa.txt
+            requirements/qa.lock
             requirements/workflow-security.txt
-      - run: python -m pip install --disable-pip-version-check -r requirements/qa.txt
+      - run: |
+          python -m pip install --disable-pip-version-check --require-hashes --only-binary :all: -r requirements/qa.lock
       - run: ./tools/dev/bootstrap-linters
       - run: ./tools/dev/check
         env:

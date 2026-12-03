@@ -4,12 +4,12 @@ Exact tracked paths and function start lines bind metrics; missing or
 ambiguous coverage is UNKNOWN. Branch coverage is preferred, with an explicit
 line fallback only for functions with no recorded branch points.
 """
-import argparse
 import hashlib
 from importlib.metadata import version
 import json
 from pathlib import Path
 import subprocess
+import sys
 
 from radon.complexity import add_inner_blocks, cc_visit
 from radon.visitors import Function
@@ -54,11 +54,7 @@ def git(*args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("coverage_json", type=Path)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
-    files = json.loads(args.coverage_json.read_text())["files"]
+    files = json.load(sys.stdin)["files"]
     tracked = git("ls-files", "-z", "--", "*.py", "tools/research/wolfram-witness").split("\0")
     paths = sorted(p for p in tracked if p and not p.startswith("tests/")
                    and not Path(p).name.startswith("test_"))
@@ -84,10 +80,10 @@ def main():
                   head_tree=git("rev-parse", "HEAD^{tree}").strip(),
                   versions={p: version(p) for p in ("coverage", "radon", "ruff")},
                   summary=summary, inventory=inventory, rows=rows)
-    args.output.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
-    print("CRAP_ADVISORY", json.dumps(summary, sort_keys=True))
+    print(json.dumps(result, indent=2, allow_nan=False))
+    print("CRAP_ADVISORY", json.dumps(summary, sort_keys=True), file=sys.stderr)
     for row in rows[:8]:
-        print(row["path"], row["line"], row["function"], row["coverage_basis"], row["crap"])
+        print(row["path"], row["line"], row["function"], row["coverage_basis"], row["crap"], file=sys.stderr)
 
 
 if __name__ == "__main__":

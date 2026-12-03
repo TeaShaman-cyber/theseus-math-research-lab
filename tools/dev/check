@@ -33,7 +33,7 @@ echo '== advisory Python CRAP and coverage =='
 "${cov[@]}" combine --rcfile="$config"
 "${cov[@]}" json --rcfile="$config" -o "$out/python-coverage.json"
 "${cov[@]}" xml --rcfile="$config" -o "$out/python-coverage.xml"
-python3 tools/research/python_crap.py "$out/python-coverage.json" "$out/python-crap.json"
+python3 tools/research/python_crap.py < "$out/python-coverage.json" > "$out/python-crap.json"
 echo '== whitespace =='
 git diff --check
 git diff --cached --check

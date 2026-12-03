@@ -58,7 +58,7 @@ Precise Special Functions is directly verified as a ChatGPT capability, but its 
 Run on Python 3.12:
 
 ```sh
-python -m pip install -r requirements/qa.txt
+python -m pip install --require-hashes --only-binary :all: -r requirements/qa.lock
 ./tools/dev/bootstrap-linters
 ./tools/dev/check
 ```
@@ -67,6 +67,9 @@ This reuses the Session Search contour at
 `41c0c79c9e001eed588ee7520bdc2b98378f7818` (Ruff profile, shell/workflow
 auditor and archive/hash-pinned bootstrap), and the Chat Exporter Radon /
 coverage.py adapter at `d14bbd6dff86b630c4d907d01805b661b3569a07`.
+Both scientific and QA Python requirements have resolved hash-locked Linux
+x86_64/Python 3.12 wheels; the source requirement files are retained for
+reviewable lock regeneration.
 No Go, JS, SQL or runtime-client checks were imported because they do not
 measure this lab's Python/Lean implementation.
 
