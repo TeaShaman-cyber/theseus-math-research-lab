@@ -142,3 +142,25 @@ The existing automatic Sonar analysis is not changed. Before CI-scanner
 activation, verify project-scoped authentication, analysis mode and the
 actual scanner path/coverage scope (including the extensionless entrypoint);
 retain static checks for unmeasured sources. Do not run competing scanners.
+
+### CI-based Sonar coverage (#226)
+
+The scanner job reuses the already measured QA artifact, independently
+revalidates its Git tree and coverage points against the exact PR head
+(or main commit), then uses the pinned SonarSource OIDC authentication
+and scanner actions adopted by Session Search #380/#381. No stored token.
+External fork PRs do not get the OIDC scanner job.
+Unmeasured Python sources remain in static analysis; only coverage
+exclusions are derived from the verified inventory. The extensionless
+Wolfram entrypoint is measured locally but the current Sonar Python suffix
+setting is py; do not claim Sonar coverage for that entrypoint without
+scanner evidence.
+
+Operator cutover: with the CI workflow available, set only this project's
+sonar.autoscan.enabled=false via authenticated Sonar CLI, then set the
+repository variable SONAR_CI_ENABLED=true. Verify actual CI scan,
+project gate and coverage metrics. Do not run automatic and CI analyses
+concurrently. If scanner authentication or coverage import cannot be
+established, disable the repository variable before restoring automatic
+analysis. Do not modify organization-wide settings, permissions or gate
+thresholds. A successful preflight is not a successful scanner run.
