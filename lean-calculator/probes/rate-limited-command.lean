@@ -221,4 +221,64 @@ theorem runArrivalIff (r u : Int) (xs : List (Int × Int)) (h : valid xs) :
 #print axioms nearestFeasible
 #print axioms runArrivalIff
 
+-- Fractional allowance accounting in exact subunits; denominator is fixed.
+-- Credits are remainders only, not banked unused whole actuator steps.
+def issued (d c a : Nat) : Nat := (c+a)/d
+def remainder (d c a : Nat) : Nat := (c+a)%d
+
+theorem creditConservation (d c a : Nat) :
+    remainder d c a + d * issued d c a = c+a :=
+  Nat.mod_add_div _ _
+
+theorem creditRemainderBound (d c a : Nat) (hd : 0 < d) :
+    remainder d c a < d := Nat.mod_lt _ hd
+
+theorem creditIssuedCompose (d c a b : Nat) (hd : 0 < d) :
+    issued d c a + issued d (remainder d c a) b = issued d c (a+b) := by
+  unfold issued remainder
+  have h := Nat.mod_add_div (c+a) d
+  have he : c+(a+b) = ((c+a)%d+b)+d*((c+a)/d) := by omega
+  rw [he, Nat.add_mul_div_left _ _ hd]
+  omega
+
+theorem creditRemainderCompose (d c a b : Nat) :
+    remainder d (remainder d c a) b = remainder d c (a+b) := by
+  unfold remainder
+  have h := Nat.mod_add_div (c+a) d
+  have he : c+(a+b) = ((c+a)%d+b)+d*((c+a)/d) := by omega
+  rw [he, Nat.add_mul_mod_self_left]
+
+-- Separate up/down credits, shared fixed denominator. Constant target only.
+theorem fractionalCommandCompose (r u : Int) (d cu cd a b e f : Nat)
+    (hd : 0 < d) :
+    step r (step r u (issued d cu a : Int) (issued d cd b : Int))
+      (issued d (remainder d cu a) e : Int)
+      (issued d (remainder d cd b) f : Int) =
+    step r u (issued d cu (a+e) : Int) (issued d cd (b+f) : Int) := by
+  rw [compose r u _ _ _ _ (by omega) (by omega) (by omega) (by omega)]
+  have hu := creditIssuedCompose d cu a e hd
+  have hl := creditIssuedCompose d cd b f hd
+  have hu' : (issued d cu a : Int) + (issued d (remainder d cu a) e : Int) =
+      (issued d cu (a+e) : Int) := by omega
+  have hl' : (issued d cd b : Int) + (issued d (remainder d cd b) f : Int) =
+      (issued d cd (b+f) : Int) := by omega
+  rw [hu', hl']
+
+theorem fractionalExample :
+    issued 2 0 1 = 0 ∧ issued 2 (remainder 2 0 1) 1 = 1 ∧
+    issued 2 0 2 = 1 := by decide
+
+-- A carried allowance may exceed the current tick's fresh subunit budget.
+-- This refutes interpreting cumulative allowance as an instantaneous slew bound.
+theorem instantaneousBudgetCounterexample :
+    2 * issued 2 1 1 > 1 := by decide
+
+#print axioms creditConservation
+#print axioms creditRemainderBound
+#print axioms creditIssuedCompose
+#print axioms creditRemainderCompose
+#print axioms fractionalCommandCompose
+#print axioms fractionalExample
+#print axioms instantaneousBudgetCounterexample
+
 end RateLimited
