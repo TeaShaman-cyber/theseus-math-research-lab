@@ -106,5 +106,49 @@ class MCPWitnessTests(unittest.TestCase):
         self.assertEqual(MOD.classify_result(1, None), 'DEGRADED_EXTERNAL_WITNESS')
         self.assertEqual(MOD.classify_result(0, None), 'DEGRADED_EXTERNAL_WITNESS')
 
+
+    def test_local_witness_preserves_exit_and_receipt_contract(self):
+        cases = (
+            ('explicit_false', 'Out[1]= {"pass": false}', 0, 'FAIL_ASSERTION', 1, {'pass': False}),
+            ('non_boolean', 'Out[1]= {"pass": 1}', 0, 'DEGRADED_EXTERNAL_WITNESS', 2, {'pass': 1}),
+            ('malformed', 'Out[1]= not-json', 0, 'DEGRADED_EXTERNAL_WITNESS', 2, None),
+            ('bare_boolean_object', 'prefix {"pass": true}', 0, 'DEGRADED_EXTERNAL_WITNESS', 2, None),
+            ('bare_string_tail', 'prefix {"pass": true, "note": "ok"}', 0, 'VERIFIED', 0, {'pass': True, 'note': 'ok'}),
+            ('transport_failure', 'Out[1]= {"pass": true}', 1, 'DEGRADED_EXTERNAL_WITNESS', 2, {'pass': True}),
+            ('missing_client', None, 127, 'DEGRADED_EXTERNAL_WITNESS', 2, None),
+        )
+        for name, raw, rc, status, exit_code, payload in cases:
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
+                d = pathlib.Path(tmp)
+                fake = d / 'fake-mcporter'
+                if raw is not None:
+                    fake.write_text(
+                        '#!/usr/bin/env python3\nimport sys\n'
+                        f'print({raw!r})\nsys.exit({rc})\n', encoding='utf-8')
+                    fake.chmod(0o755)
+                out = d / 'receipt.json'
+                proc = subprocess.run(
+                    [str(ROOT / 'tools/research/wolfram-witness'), '--probe', 'graph-hodge',
+                     '--out', str(out), '--mcporter', str(fake)],
+                    cwd=ROOT, capture_output=True, text=True, check=False)
+                self.assertEqual(proc.returncode, exit_code, proc.stderr)
+                receipt = json.loads(out.read_text())
+                self.assertEqual(receipt['status'], status)
+                self.assertEqual(receipt['transport']['returncode'], rc)
+                self.assertEqual(receipt['payload'], payload)
+                self.assertEqual(receipt['witness_sha256'],
+                                 receipt['source_binding']['rendered_sha256'])
+                self.assertEqual(json.loads(proc.stdout), receipt)
+
+    def test_local_witness_rejects_unregistered_probe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = pathlib.Path(tmp) / 'receipt.json'
+            proc = subprocess.run(
+                [str(ROOT / 'tools/research/wolfram-witness'), '--probe', 'not-registered',
+                 '--out', str(out)], cwd=ROOT, capture_output=True, text=True, check=False)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn('unknown registered probe', proc.stderr)
+            self.assertFalse(out.exists())
+
 if __name__ == '__main__':
     unittest.main()
