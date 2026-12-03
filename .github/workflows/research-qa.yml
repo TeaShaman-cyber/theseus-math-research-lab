@@ -101,6 +101,9 @@ jobs:
         with:
           args: >-
             -Dsonar.organization=teashaman-cyber
+            -Dsonar.sources=.
+            -Dsonar.tests=.
+            -Dsonar.test.inclusions=tests/**,**/test_*.py
             -Dsonar.projectKey=TeaShaman-cyber_theseus-math-research-lab
             -Dsonar.scm.revision=${{ github.event.pull_request.head.sha || github.sha }}
             -Dsonar.python.coverage.reportPaths=${{ runner.temp }}/sonar-evidence/python-coverage.xml

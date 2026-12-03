@@ -152,9 +152,13 @@ and scanner actions adopted by Session Search #380/#381. No stored token.
 External fork PRs do not get the OIDC scanner job.
 Unmeasured Python sources remain in static analysis; only coverage
 exclusions are derived from the verified inventory. The extensionless
-Wolfram entrypoint is measured locally but the current Sonar Python suffix
-setting is py; do not claim Sonar coverage for that entrypoint without
-scanner evidence.
+Wolfram entrypoint is measured locally and the initial main scanner
+actually reported coverage for it despite the default Python suffix setting.
+Explicit test scope (`tests/**,**/test_*.py`) mirrors the coverage inventory:
+test files remain analyzed as tests, not counted as production coverage.
+The first main analysis incorrectly classified tests as sources (37.6%
+coverage across 2373 lines); #228 corrects classification, not the gate
+threshold. The six unmeasured research Python sources retain static analysis.
 
 Operator cutover: with the CI workflow available, set only this project's
 sonar.autoscan.enabled=false via authenticated Sonar CLI, then set the
