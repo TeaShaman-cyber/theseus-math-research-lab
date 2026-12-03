@@ -28,6 +28,19 @@ jobs:
       - run: ./tools/dev/check
         env:
           THESEUS_MATH_QA_OUT: ${{ runner.temp }}/math-quality
+      - name: Validate coverage evidence against the measured source tree
+        env:
+          EVIDENCE: ${{ runner.temp }}/math-quality
+          MEASURED_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -n --arg expected_sha "$MEASURED_SHA" \
+            --rawfile report_json "$EVIDENCE/python-crap.json" \
+            --rawfile coverage_json "$EVIDENCE/python-coverage.json" \
+            --rawfile xml "$EVIDENCE/python-coverage.xml" \
+            '{expected_sha:$expected_sha,report_json:$report_json,coverage_json:$coverage_json,xml:$xml}' \
+            | python tools/research/sonar_scope.py > "$EVIDENCE/sonar-scope.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -35,3 +48,61 @@ jobs:
           path: ${{ runner.temp }}/math-quality/
           if-no-files-found: warn
           retention-days: 14
+
+  sonar-coverage:
+    # Reuse the QA artifact; scan only an identical tested source tree.
+    if: >-
+      vars.SONAR_CI_ENABLED == 'true' &&
+      (github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name == github.repository)
+    needs: qa
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: math-quality-${{ github.sha }}
+          path: ${{ runner.temp }}/sonar-evidence
+      - name: Verify measured tree and coverage points
+        id: scope
+        env:
+          MEASURED_SHA: ${{ github.sha }}
+          SCAN_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EVIDENCE: ${{ runner.temp }}/sonar-evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SCAN_SHA"
+          git fetch --no-tags origin "$MEASURED_SHA"
+          jq -n --arg expected_sha "$MEASURED_SHA" \
+            --rawfile report_json "$EVIDENCE/python-crap.json" \
+            --rawfile coverage_json "$EVIDENCE/python-coverage.json" \
+            --rawfile xml "$EVIDENCE/python-coverage.xml" \
+            '{expected_sha:$expected_sha,report_json:$report_json,coverage_json:$coverage_json,xml:$xml}' \
+            | python3 tools/research/sonar_scope.py > "$EVIDENCE/scan-scope.json"
+          exclusions="$(jq -er '.unmeasured_python | join(",")' "$EVIDENCE/scan-scope.json")"
+          printf 'exclusions=%s\n' "$exclusions" >> "$GITHUB_OUTPUT"
+      - uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad
+        id: auth
+        with:
+          project-key: TeaShaman-cyber_theseus-math-research-lab
+          export-env: false
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        env:
+          SONAR_TOKEN: ${{ steps.auth.outputs.sonar-token }}
+        with:
+          args: >-
+            -Dsonar.organization=teashaman-cyber
+            -Dsonar.projectKey=TeaShaman-cyber_theseus-math-research-lab
+            -Dsonar.scm.revision=${{ github.event.pull_request.head.sha || github.sha }}
+            -Dsonar.python.coverage.reportPaths=${{ runner.temp }}/sonar-evidence/python-coverage.xml
+            -Dsonar.coverage.exclusions=${{ steps.scope.outputs.exclusions }}
+            -Dsonar.qualitygate.wait=false

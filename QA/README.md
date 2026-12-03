@@ -113,3 +113,54 @@ provider review on PR opening is a separate setting; this gate does not
 claim to enforce ordering of those automatic requests. Proof-only
 acceptance remains governed by AGENTS.md and #196, with exact Lean/axiom
 evidence rather than model approval.
+
+### Coverage import preflight (no scanner cutover)
+
+Hosted Research QA now validates the existing CRAP inventory, source SHA-256s,
+clean measured tree and Cobertura XML against coverage.py JSON (line hits and
+per-line branch counts) before publishing `sonar-scope.json`. This is a
+preflight receipt, not a Sonar analysis. It distinguishes measured Python
+paths, unmeasured Python paths and the extensionless Wolfram entrypoint;
+never treat absent evidence as 100% coverage. The original reports remain
+unchanged. To validate an artifact against a candidate scan checkout with
+its measured commit available in Git:
+
+```sh
+jq -n --arg expected_sha "$MEASURED_SHA" \
+  --rawfile report_json "$EVIDENCE/python-crap.json" \
+  --rawfile coverage_json "$EVIDENCE/python-coverage.json" \
+  --rawfile xml "$EVIDENCE/python-coverage.xml" \
+  '{expected_sha:$expected_sha,report_json:$report_json,coverage_json:$coverage_json,xml:$xml}' \
+  | python tools/research/sonar_scope.py
+```
+
+The expected SHA must come from the trusted CI event/artifact provenance, not
+from the report being checked. The verifier rejects different trees, dirty
+checkouts, mismatched source inventories and coverage point discrepancies;
+it does not authenticate a forged runner report or certify test adequacy.
+The existing automatic Sonar analysis is not changed. Before CI-scanner
+activation, verify project-scoped authentication, analysis mode and the
+actual scanner path/coverage scope (including the extensionless entrypoint);
+retain static checks for unmeasured sources. Do not run competing scanners.
+
+### CI-based Sonar coverage (#226)
+
+The scanner job reuses the already measured QA artifact, independently
+revalidates its Git tree and coverage points against the exact PR head
+(or main commit), then uses the pinned SonarSource OIDC authentication
+and scanner actions adopted by Session Search #380/#381. No stored token.
+External fork PRs do not get the OIDC scanner job.
+Unmeasured Python sources remain in static analysis; only coverage
+exclusions are derived from the verified inventory. The extensionless
+Wolfram entrypoint is measured locally but the current Sonar Python suffix
+setting is py; do not claim Sonar coverage for that entrypoint without
+scanner evidence.
+
+Operator cutover: with the CI workflow available, set only this project's
+sonar.autoscan.enabled=false via authenticated Sonar CLI, then set the
+repository variable SONAR_CI_ENABLED=true. Verify actual CI scan,
+project gate and coverage metrics. Do not run automatic and CI analyses
+concurrently. If scanner authentication or coverage import cannot be
+established, disable the repository variable before restoring automatic
+analysis. Do not modify organization-wide settings, permissions or gate
+thresholds. A successful preflight is not a successful scanner run.
