@@ -429,4 +429,47 @@ theorem reversalDoesNotBorrow :
 #print axioms neutralThenResume
 #print axioms reversalDoesNotBorrow
 
+-- Discrete arrival envelope, inspired by Network Calculus.
+-- These are bounds on issued allowances, not on observed physical RPM.
+theorem issuedWindowBound (d : Nat) (s : CreditState) (es : List CreditEvent)
+    (hd : 0 < d) (hs : creditValid d s) :
+    issuedTotal d s es ≤ (freshTotal es + d - 1) / d := by
+  apply (Nat.le_div_iff_mul_le hd).2
+  have h := creditRunAccounting d s es
+  have hc := hs.1
+  rw [Nat.mul_comm]
+  omega
+
+theorem issuedAfterPrefixBound (d : Nat) (s : CreditState)
+    (prefixEvents windowEvents : List CreditEvent)
+    (hd : 0 < d) (hs : creditValid d s) :
+    issuedTotal d (creditRun d s prefixEvents) windowEvents ≤
+      (freshTotal windowEvents + d - 1) / d :=
+  issuedWindowBound d _ windowEvents hd (creditRunValid d s prefixEvents hd hs)
+
+-- Time/allowance bridge is an explicit assumption on the scheduler.
+theorem issuedTimeEnvelope (d rate elapsed : Nat) (s : CreditState)
+    (es : List CreditEvent) (hd : 0 < d) (hs : creditValid d s)
+    (hbudget : freshTotal es ≤ rate * elapsed) :
+    issuedTotal d s es ≤ (rate * elapsed + d - 1) / d := by
+  have h := issuedWindowBound d s es hd hs
+  have h' : freshTotal es + d - 1 ≤ rate * elapsed + d - 1 := by omega
+  exact Nat.le_trans h (Nat.div_le_div_right h')
+
+-- The universal bound is attained by a valid maximal remainder and one demand.
+theorem issuedWindowTight (d a : Nat) (dir : Direction) (hd : 0 < d) :
+    creditValid d ⟨some dir, d-1⟩ ∧
+      issuedTotal d ⟨some dir, d-1⟩ [.demand dir a] = (a+d-1)/d := by
+  constructor
+  · simp [creditValid]
+    omega
+  · simp [issuedTotal, creditTick, eligible, issued]
+    have h : d - 1 + a = a + d - 1 := by omega
+    rw [h]
+
+#print axioms issuedWindowBound
+#print axioms issuedAfterPrefixBound
+#print axioms issuedTimeEnvelope
+#print axioms issuedWindowTight
+
 end RateLimited
