@@ -28,6 +28,19 @@ jobs:
       - run: ./tools/dev/check
         env:
           THESEUS_MATH_QA_OUT: ${{ runner.temp }}/math-quality
+      - name: Validate coverage evidence against the measured source tree
+        env:
+          EVIDENCE: ${{ runner.temp }}/math-quality
+          MEASURED_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -n --arg expected_sha "$MEASURED_SHA" \
+            --rawfile report_json "$EVIDENCE/python-crap.json" \
+            --rawfile coverage_json "$EVIDENCE/python-coverage.json" \
+            --rawfile xml "$EVIDENCE/python-coverage.xml" \
+            '{expected_sha:$expected_sha,report_json:$report_json,coverage_json:$coverage_json,xml:$xml}' \
+            | python tools/research/sonar_scope.py > "$EVIDENCE/sonar-scope.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

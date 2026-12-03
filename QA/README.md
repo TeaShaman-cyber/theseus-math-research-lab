@@ -113,3 +113,32 @@ provider review on PR opening is a separate setting; this gate does not
 claim to enforce ordering of those automatic requests. Proof-only
 acceptance remains governed by AGENTS.md and #196, with exact Lean/axiom
 evidence rather than model approval.
+
+### Coverage import preflight (no scanner cutover)
+
+Hosted Research QA now validates the existing CRAP inventory, source SHA-256s,
+clean measured tree and Cobertura XML against coverage.py JSON (line hits and
+per-line branch counts) before publishing `sonar-scope.json`. This is a
+preflight receipt, not a Sonar analysis. It distinguishes measured Python
+paths, unmeasured Python paths and the extensionless Wolfram entrypoint;
+never treat absent evidence as 100% coverage. The original reports remain
+unchanged. To validate an artifact against a candidate scan checkout with
+its measured commit available in Git:
+
+```sh
+jq -n --arg expected_sha "$MEASURED_SHA" \
+  --rawfile report_json "$EVIDENCE/python-crap.json" \
+  --rawfile coverage_json "$EVIDENCE/python-coverage.json" \
+  --rawfile xml "$EVIDENCE/python-coverage.xml" \
+  '{expected_sha:$expected_sha,report_json:$report_json,coverage_json:$coverage_json,xml:$xml}' \
+  | python tools/research/sonar_scope.py
+```
+
+The expected SHA must come from the trusted CI event/artifact provenance, not
+from the report being checked. The verifier rejects different trees, dirty
+checkouts, mismatched source inventories and coverage point discrepancies;
+it does not authenticate a forged runner report or certify test adequacy.
+The existing automatic Sonar analysis is not changed. Before CI-scanner
+activation, verify project-scoped authentication, analysis mode and the
+actual scanner path/coverage scope (including the extensionless entrypoint);
+retain static checks for unmeasured sources. Do not run competing scanners.
