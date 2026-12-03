@@ -52,3 +52,64 @@ The GitHub Actions step summary explicitly displays the receipt verdict.
 Changes to this acceptance policy are coordinated under [Issue #9](https://github.com/TeaShaman-cyber/theseus-math-research-lab/issues/9).
 
 Precise Special Functions is directly verified as a ChatGPT capability, but its public mcporter endpoint is currently unknown, so it is registered as non-CI-eligible until transport is confirmed. This distinction prevents capability in one runtime from being misreported as capability in another.
+
+## Pre-Codex engineering gate (#226)
+
+Run on Python 3.12:
+
+```sh
+python -m pip install --require-hashes --only-binary :all: -r requirements/qa.lock
+./tools/dev/bootstrap-linters
+./tools/dev/check
+```
+
+This reuses the Session Search contour at
+`41c0c79c9e001eed588ee7520bdc2b98378f7818` (Ruff profile, shell/workflow
+auditor and archive/hash-pinned bootstrap), and the Chat Exporter Radon /
+coverage.py adapter at `d14bbd6dff86b630c4d907d01805b661b3569a07`.
+Both scientific and QA Python requirements have resolved hash-locked Linux
+x86_64/Python 3.12 wheels; the source requirement files are retained for
+reviewable lock regeneration.
+No Go, JS, SQL or runtime-client checks were imported because they do not
+measure this lab's Python/Lean implementation.
+
+- Required: tracked shell syntax, ShellCheck 0.11.0, actionlint 1.7.12,
+  Zizmor 1.30.1 (offline, high findings block, lower findings advisory;
+  tool/invocation failures block), Ruff 0.16.8 correctness profile,
+  repository structure, existing unittest and all three deterministic
+  probes. Python lint includes the extensionless Wolfram entrypoint.
+  No auto-fixes, formatting churn, or removal of existing proof checks.
+- Advisory: CRAP, with Radon 6.0.1 and coverage.py 7.18.0. The canonical
+  test/probe execution generates branch coverage and XML/JSON reports
+  without a duplicate suite run. CRAP uses per-function regions matched
+  by source path, start line and function name, preferring branch
+  coverage and explicitly falling back to lines for zero branch points.
+  Missing or ambiguous function evidence is UNKNOWN; no score threshold
+  is a merge gate. Neither branch nor line coverage is basis-path coverage.
+- Scope: tracked executable Python outside tests, including research
+  scripts and the extensionless Wolfram entrypoint. Excluded tests still
+  undergo required lint and execution where registered. Research-specific
+  experiments and Lean runner paths not exercised by this suite may be
+  unmeasured; no claim of whole-repository coverage or Lean CRAP.
+- Set `THESEUS_MATH_QA_OUT` to a new directory outside the checkout to
+  retain reports; hosted QA uploads them. The CRAP report identifies HEAD,
+  HEAD tree, tracked-clean status, individual source SHA-256s and tool
+  versions. Dirty local reports are diagnostic, not exact-commit
+  acceptance. Hosted merge-tree reports must not be used as PR-head
+  Sonar coverage unless trees match.
+- Current SonarCloud analysis already exists; Quality Gate OK is distinct
+  from open code-scanning alerts and from coverage import. #226 baseline
+  found coverage metrics absent and 11 open main-branch alerts. XML is
+  generated but not yet imported into Sonar; qualify the project-scoped
+  OIDC/manual-scanner migration and coverage scope separately, avoiding a
+  duplicate automatic scanner or changes to organization settings.
+- Next: target the measured CRAP hotspots and verify previously unmeasured
+  paths with risk-proportional contract/property/mutation tests. Preserve
+  negative results. No global numeric threshold or blanket review of
+  mathematical proofs.
+
+The gate runs before requesting engineering model review. Existing automatic
+provider review on PR opening is a separate setting; this gate does not
+claim to enforce ordering of those automatic requests. Proof-only
+acceptance remains governed by AGENTS.md and #196, with exact Lean/axiom
+evidence rather than model approval.

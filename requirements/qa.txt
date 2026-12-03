@@ -1,0 +1,7 @@
+-r ci.txt
+ruff==0.16.8
+coverage==7.18.0
+radon==6.0.1
+mando==0.7.1
+colorama==0.4.6
+six==1.17.0

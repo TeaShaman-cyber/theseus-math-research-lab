@@ -2,16 +2,39 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export PYTHONDONTWRITEBYTECODE=1
+export PATH="${THESEUS_MATH_LINT_BIN:-$HOME/.local/theseus-math-research/bin}:$PATH"
+
+if [[ -n "${THESEUS_MATH_QA_OUT:-}" ]]; then
+    out=$(realpath -m "$THESEUS_MATH_QA_OUT")
+    test ! -e "$out"
+    mkdir -p "$out"
+else
+    out=$(mktemp -d)
+    trap 'rm -rf -- "$out"' EXIT
+fi
+export COVERAGE_FILE="$out/coverage-data"
+cov=(python3 -m coverage)
+config=QA/coverage.ini
+echo '== shell and workflow checks =='
+"${cov[@]}" run --rcfile="$config" tools/research/verify_shell_syntax.py --lint
+echo '== Python correctness =='
+test "$(python3 -m ruff --version)" = 'ruff 0.16.8'
+git ls-files -z -- '*.py' '*.pyi' tools/research/wolfram-witness | xargs -0 -r python3 -m ruff check --config ruff.toml --no-cache
 echo '== repository structure =='
-python3 tools/research/check_repo.py
+"${cov[@]}" run --rcfile="$config" tools/research/check_repo.py
+
 echo '== unit tests =='
-python3 -m unittest discover -s tests -v
+"${cov[@]}" run --rcfile="$config" -m unittest discover -s tests -v
 echo '== deterministic probes =='
-rm -rf .tmp-receipts && mkdir -p .tmp-receipts
-python3 tools/research/run_probe.py --probe graph-hodge --out .tmp-receipts/graph-hodge.json >/dev/null
-python3 tools/research/run_probe.py --probe semantic-mutation-filled-cell --out .tmp-receipts/semantic-mutation-filled-cell.json >/dev/null
-python3 tools/research/run_probe.py --probe filled-cell --out .tmp-receipts/filled-cell.json >/dev/null
+for probe in graph-hodge semantic-mutation-filled-cell filled-cell; do
+    "${cov[@]}" run --rcfile="$config" tools/research/run_probe.py --probe "$probe" --out "$out/$probe.json" >/dev/null
+done
+echo '== advisory Python CRAP and coverage =='
+"${cov[@]}" combine --rcfile="$config"
+"${cov[@]}" json --rcfile="$config" -o "$out/python-coverage.json"
+"${cov[@]}" xml --rcfile="$config" -o "$out/python-coverage.xml"
+python3 tools/research/python_crap.py < "$out/python-coverage.json" > "$out/python-crap.json"
 echo '== whitespace =='
 git diff --check
-rm -rf .tmp-receipts
+git diff --cached --check
 echo DEV_CHECK_PASS
