@@ -130,6 +130,7 @@ jq -n --arg expected_sha "$MEASURED_SHA" \
   --rawfile report_json "$EVIDENCE/python-crap.json" \
   --rawfile coverage_json "$EVIDENCE/python-coverage.json" \
   --rawfile xml "$EVIDENCE/python-coverage.xml" \
+  '{expected_sha:$expected_sha,report_json:$report_json,coverage_json:$coverage_json,xml:$xml}' \
   | python tools/research/sonar_scope.py
 ```
 
