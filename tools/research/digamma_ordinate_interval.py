@@ -38,7 +38,6 @@ def log_positive_bounds(x: Q) -> tuple[int,int]:
         r/=2;k+=1
     z=(r-1)/(r+1)
     assert 0<=z<=Q(1,3)
-    z2=z*z
     def one(r0:Q)->tuple[int,int]:
         z0=(r0-1)/(r0+1)
         zsq=z0*z0

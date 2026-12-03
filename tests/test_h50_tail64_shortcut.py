@@ -12,7 +12,7 @@ S=10**12
 
 class DigammaShortTail(unittest.TestCase):
     def test_exact_rational_margin_left_and_right(self):
-        a=Q(1,4); yl=Q(157,50); yr=Q(63,20)
+        a=Q(1,4); yl=Q(157,50)
         gl=Q(576716080366,S);gu=Q(577715582178,S)
         ll=Q(1144729885838,S);lu=Q(1144729885940,S)
         Bl=Q(1715334410495,S);Br=Q(1718513338407,S)

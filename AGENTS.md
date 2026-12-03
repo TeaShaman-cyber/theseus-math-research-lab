@@ -33,6 +33,11 @@ metaprogramming or changes to the proof checker as pure mathematics.
 
 ## Engineering and mixed route
 
+Run the canonical `./tools/dev/check` before requesting model review; see
+[QA/README.md](QA/README.md#pre-codex-engineering-gate-226) for pinned tool
+bootstrap, scope, coverage, advisory CRAP and workflow-security diagnostics.
+Resolve deterministic failures first; never equate advisory findings with PASS.
+
 Changes to tools, tests, workflows, dependency manifests, registry, governance,
 verification infrastructure or any non-proof behavior retain the existing
 engineering QA and exact-head independent Codex review before routine merge.

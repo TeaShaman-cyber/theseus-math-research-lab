@@ -11,10 +11,25 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements/ci.txt
-      - run: python -m pip install --disable-pip-version-check -r requirements/ci.txt
+          cache-dependency-path: |
+            requirements/ci.txt
+            requirements/qa.txt
+            requirements/workflow-security.txt
+      - run: python -m pip install --disable-pip-version-check -r requirements/qa.txt
+      - run: ./tools/dev/bootstrap-linters
       - run: ./tools/dev/check
+        env:
+          THESEUS_MATH_QA_OUT: ${{ runner.temp }}/math-quality
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: math-quality-${{ github.sha }}
+          path: ${{ runner.temp }}/math-quality/
+          if-no-files-found: warn
+          retention-days: 14
