@@ -1,0 +1,75 @@
+{
+  "calibration_n": 100000,
+  "exact_fixed_histogram_tail": "2983009114738994606509/6250000000000000000000",
+  "facts": {
+    "center": "999999",
+    "mirrored_equal": 0,
+    "palindromes": [
+      "141",
+      "535",
+      "979",
+      "323",
+      "626",
+      "383"
+    ],
+    "prefix_counts": [
+      0,
+      2,
+      3,
+      6,
+      3,
+      3,
+      3,
+      1,
+      3,
+      3
+    ],
+    "segment_sums": [
+      2262,
+      2301,
+      2341
+    ],
+    "sha256": "4dfce7b6ae4ffcd1580d6dfe67d01a79f24fba56ee02605123ecaff2b66577da",
+    "triple_blocks": [
+      26
+    ],
+    "triple_positions": [
+      154,
+      984
+    ]
+  },
+  "numpy": "2.4.3",
+  "python": "3.12.3",
+  "results": {
+    "adaptive": {
+      "exceedances": 470,
+      "marginal_tail": [
+        0.0015399846001539984,
+        0.4204657953420466
+      ],
+      "observed_features": [
+        -1.0,
+        7.110052730706
+      ],
+      "p_smoothed": 0.004709952900470995,
+      "score": 3.188752950129659
+    },
+    "fixed": {
+      "exceedances": 44,
+      "marginal_tail": [
+        0.00011999880001199988,
+        0.4801451985480145
+      ],
+      "observed_features": [
+        -1.0,
+        15.635214091771
+      ],
+      "p_smoothed": 0.00044999550004499957,
+      "score": 4.239450506598771
+    }
+  },
+  "scope": "exploratory two-feature model, not global historical search",
+  "seed": 239,
+  "sympy": "1.14.0",
+  "test_n": 100000
+}
