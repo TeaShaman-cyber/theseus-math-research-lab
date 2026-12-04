@@ -829,4 +829,101 @@ theorem harmonicListSubmultiple (lines : List Nat) (base scale lower : Nat)
 #print axioms harmonicSubmultiple
 #print axioms harmonicListSubmultiple
 
+-- Discrete, exact energy accounting (all quantities in one common
+-- nonnegative integer energy unit). This is not a calibrated RC plant.
+def energyBalance (stored input removed next : Nat) : Prop :=
+  next + removed = stored + input
+
+-- Candidate speed is not itself a cooling coefficient: removed heat
+-- can depend on additional hidden plant state and input history.
+def heatImage (speeds : Nat → Prop) (cooling : Nat → Nat → Prop) (q : Nat) : Prop :=
+  ∃ speed, speeds speed ∧ cooling speed q
+
+theorem heatImageSound (speeds : Nat → Prop) (cooling : Nat → Nat → Prop)
+    (speed q : Nat) (hs : speeds speed) (hc : cooling speed q) :
+    heatImage speeds cooling q := ⟨speed, hs, hc⟩
+
+theorem heatImageMono (a b : Nat → Prop) (cooling : Nat → Nat → Prop)
+    (h : ∀ s, a s → b s) (q : Nat) :
+    heatImage a cooling q → heatImage b cooling q := by
+  intro ⟨s, hs, hc⟩
+  exact ⟨s, h s hs, hc⟩
+
+theorem energyEnvelope (stored input removed next lo hi inLo inHi outLo outHi : Nat)
+    (hs : lo ≤ stored ∧ stored ≤ hi)
+    (hi' : inLo ≤ input ∧ input ≤ inHi)
+    (ho : outLo ≤ removed ∧ removed ≤ outHi)
+    (hb : energyBalance stored input removed next) :
+    lo + inLo - outHi ≤ next ∧ next ≤ hi + inHi - outLo := by
+  unfold energyBalance at hb
+  omega
+
+theorem energyUpperSharp (hi inHi outLo : Nat)
+    (h : outLo ≤ hi + inHi) :
+    energyBalance hi inHi outLo (hi + inHi - outLo) := by
+  unfold energyBalance
+  omega
+
+-- Sound bounds are required over every admissible cooling outcome,
+-- not only the most probable speed or a chosen nominal value.
+def coolingLowerBound (speeds : Nat → Prop) (cooling : Nat → Nat → Prop)
+    (lower : Nat) : Prop :=
+  ∀ q, heatImage speeds cooling q → lower ≤ q
+
+theorem coolingBoundNarrow (a b : Nat → Prop) (cooling : Nat → Nat → Prop)
+    (lower : Nat) (h : ∀ s, a s → b s)
+    (hb : coolingLowerBound b cooling lower) :
+    coolingLowerBound a cooling lower := by
+  intro q hq
+  exact hb q (heatImageMono a b cooling h q hq)
+
+-- An empty candidate set must not certify a thermal limit vacuously.
+def thermalCertificate (speeds : Nat → Prop) (cooling : Nat → Nat → Prop)
+    (hi inHi lower limit : Nat) : Prop :=
+  (∃ q, heatImage speeds cooling q) ∧
+  coolingLowerBound speeds cooling lower ∧ hi + inHi ≤ limit + lower
+
+theorem thermalCertificateSound (speeds : Nat → Prop) (cooling : Nat → Nat → Prop)
+    (hi inHi lower limit stored input removed next speed : Nat)
+    (cert : thermalCertificate speeds cooling hi inHi lower limit)
+    (hs : speeds speed) (hc : cooling speed removed)
+    (ht : stored ≤ hi) (hp : input ≤ inHi)
+    (hb : energyBalance stored input removed next) :
+    next ≤ limit := by
+  obtain ⟨_, hl, hg⟩ := cert
+  have hr := hl removed (heatImageSound speeds cooling speed removed hs hc)
+  unfold energyBalance at hb
+  omega
+
+theorem emptySpeedNoCertificate (cooling : Nat → Nat → Prop)
+    (hi inHi lower limit : Nat) :
+    ¬ thermalCertificate (fun _ => False) cooling hi inHi lower limit := by
+  intro h
+  obtain ⟨⟨q, s, hs, _⟩, _⟩ := h
+  exact hs
+
+-- Without a qualified positive cooling floor, use zero guaranteed
+-- removal, not a nominal heat loss inferred from stale RPM.
+theorem noCoolingGuarantee (stored input removed next : Nat)
+    (h : energyBalance stored input removed next) :
+    next ≤ stored + input := by
+  unfold energyBalance at h
+  omega
+
+-- Two possible cooling outcomes at the same reported speed. Synthetic
+-- energy units: a nominal-only certificate would miss the hotter state.
+theorem hiddenCoolingCounterexample :
+    energyBalance 70 20 15 75 ∧ energyBalance 70 20 0 90 ∧
+    75 ≤ 80 ∧ 80 < 90 := by unfold energyBalance; decide
+
+#print axioms heatImageSound
+#print axioms heatImageMono
+#print axioms energyEnvelope
+#print axioms energyUpperSharp
+#print axioms coolingBoundNarrow
+#print axioms thermalCertificateSound
+#print axioms emptySpeedNoCertificate
+#print axioms noCoolingGuarantee
+#print axioms hiddenCoolingCounterexample
+
 end RateLimited
