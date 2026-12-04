@@ -716,4 +716,117 @@ theorem historicalPairSensitivity :
 #print axioms endpointPeakUnbounded
 #print axioms historicalPairSensitivity
 
+-- Set-valued speed observer. Candidate predicates refer to the SAME
+-- physical state/time after qualification; this file does not establish
+-- any physical sensor error or acceleration bound.
+def restrictSpeed (prior measured : Nat → Prop) (qualified : Bool) (x : Nat) : Prop :=
+  prior x ∧ (qualified = true → measured x)
+
+theorem speedRestrictionSound (prior measured : Nat → Prop) (q : Bool) (x : Nat)
+    (hp : prior x) (hm : q = true → measured x) :
+    restrictSpeed prior measured q x := ⟨hp, hm⟩
+
+theorem speedMissingNeutral (prior measured : Nat → Prop) (x : Nat) :
+    restrictSpeed prior measured false x ↔ prior x := by
+  simp [restrictSpeed]
+
+theorem speedRestrictionCommutes (prior a b : Nat → Prop) (qa qb : Bool) (x : Nat) :
+    restrictSpeed (restrictSpeed prior a qa) b qb x ↔
+      restrictSpeed (restrictSpeed prior b qb) a qa x := by
+  unfold restrictSpeed
+  constructor
+  · intro ⟨⟨hp, ha⟩, hb⟩
+    exact ⟨⟨hp, hb⟩, ha⟩
+  · intro ⟨⟨hp, hb⟩, ha⟩
+    exact ⟨⟨hp, ha⟩, hb⟩
+
+-- Propagate a candidate through a separately justified finite motion
+-- budget. Missing measurements do not impose a new constraint.
+def speedReach (prior : Nat → Prop) (budget now : Nat) : Prop :=
+  ∃ old : Nat, prior old ∧ measurementFits old budget now
+
+theorem speedReachSound (prior : Nat → Prop) (budget old now : Nat)
+    (hp : prior old) (hm : measurementFits old budget now) :
+    speedReach prior budget now := ⟨old, hp, hm⟩
+
+theorem speedReachComposeBound (prior : Nat → Prop) (a b x : Nat) :
+    speedReach (speedReach prior a) b x → speedReach prior (a+b) x := by
+  intro ⟨mid, ⟨old, hp, ha⟩, hb⟩
+  refine ⟨old, hp, ?_⟩
+  unfold measurementFits at *
+  omega
+
+-- One arbitrary faulty constraint among THREE channel groups:
+-- pairwise intersections are UNIONED, not voted on point estimates.
+-- A group may carry a universal predicate (unknown); that contributes
+-- no information and is not corroboration. Two EC reads sharing a
+-- failure source must not be counted as two distinct fault groups.
+def pairSupport (a b c : Nat → Prop) (x : Nat) : Prop :=
+  (a x ∧ b x) ∨ (a x ∧ c x) ∨ (b x ∧ c x)
+
+def robustSpeed (prior a b c : Nat → Prop) (x : Nat) : Prop :=
+  prior x ∧ pairSupport a b c x
+
+theorem robustSpeedSound (prior a b c : Nat → Prop) (x : Nat)
+    (hp : prior x)
+    (h : (a x ∧ b x) ∨ (a x ∧ c x) ∨ (b x ∧ c x)) :
+    robustSpeed prior a b c x := ⟨hp, h⟩
+
+theorem robustSpeedContainsIntersection (prior a b c : Nat → Prop) (x : Nat)
+    (hp : prior x) (ha : a x) (hb : b x) (_hc : c x) :
+    robustSpeed prior a b c x := ⟨hp, Or.inl ⟨ha,hb⟩⟩
+
+theorem robustSpeedUnknownChannel (prior a b : Nat → Prop) (x : Nat) :
+    robustSpeed prior a b (fun _ => True) x ↔ prior x ∧ (a x ∨ b x) := by
+  unfold robustSpeed pairSupport
+  constructor
+  · intro ⟨hp, h⟩
+    rcases h with hab | hac | hbc
+    · exact ⟨hp, Or.inl hab.1⟩
+    · exact ⟨hp, Or.inl hac.1⟩
+    · exact ⟨hp, Or.inr hbc.1⟩
+  · intro ⟨hp, h⟩
+    rcases h with ha | hb
+    · exact ⟨hp, Or.inr (Or.inl ⟨ha, trivial⟩)⟩
+    · exact ⟨hp, Or.inr (Or.inr ⟨hb, trivial⟩)⟩
+
+-- Illustrative predicates, NOT calibrated L14 measurement intervals.
+-- Two copies of the same stale EC reading would falsely select 5289;
+-- grouping them as one constraint retains the alternative speed.
+theorem sharedFaultCounterexample :
+    pairSupport (fun x => x = 5289) (fun x => x = 5289) (fun x => x = 2500) 5289 ∧
+    ¬ pairSupport (fun x => x = 5289) (fun x => x = 5289) (fun x => x = 2500) 2500 ∧
+    robustSpeed (fun _ => True) (fun x => x = 5289) (fun x => x = 2500) (fun _ => True) 2500 := by
+  simp [pairSupport, robustSpeed]
+
+def harmonicMatches (line base : Nat) : Prop :=
+  ∃ order : Nat, 0 < order ∧ line = order * base
+
+-- Exact harmonic evidence cannot reject a submultiple of the base
+-- when orders are unrestricted; shared measurements do not remove it.
+theorem harmonicSubmultiple (line base scale lower : Nat)
+    (hs : 0 < scale) (hb : base = scale * lower)
+    (h : harmonicMatches line base) : harmonicMatches line lower := by
+  obtain ⟨k, hk, he⟩ := h
+  exact ⟨k*scale, Nat.mul_pos hk hs, by rw [he,hb,Nat.mul_assoc]⟩
+
+theorem harmonicListSubmultiple (lines : List Nat) (base scale lower : Nat)
+    (hs : 0 < scale) (hb : base = scale * lower)
+    (h : ∀ line ∈ lines, harmonicMatches line base) :
+    ∀ line ∈ lines, harmonicMatches line lower := by
+  intro line hm
+  exact harmonicSubmultiple line base scale lower hs hb (h line hm)
+
+#print axioms speedRestrictionSound
+#print axioms speedMissingNeutral
+#print axioms speedRestrictionCommutes
+#print axioms speedReachSound
+#print axioms speedReachComposeBound
+#print axioms robustSpeedSound
+#print axioms robustSpeedContainsIntersection
+#print axioms robustSpeedUnknownChannel
+#print axioms sharedFaultCounterexample
+#print axioms harmonicSubmultiple
+#print axioms harmonicListSubmultiple
+
 end RateLimited
