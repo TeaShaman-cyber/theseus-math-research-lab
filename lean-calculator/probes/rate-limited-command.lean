@@ -646,4 +646,74 @@ theorem robustRateValleyExample :
 #print axioms robustRateFloorSound
 #print axioms robustRateValleyExample
 
+-- Pairwise measurement feasibility: a finite sample can refute an
+-- asserted growth budget, but cannot certify its global sufficiency.
+def measurementFits (measured err actual : Nat) : Prop :=
+  actual ≤ measured + err ∧ measured ≤ actual + err
+
+def necessaryRiseBudget (m0 m1 e0 e1 : Nat) : Nat :=
+  m1 - (m0 + e0 + e1)
+
+theorem measuredRiseNecessary (m0 m1 e0 e1 actual0 actual1 budget : Nat)
+    (h0 : measurementFits m0 e0 actual0)
+    (h1 : measurementFits m1 e1 actual1)
+    (hg : actual1 ≤ actual0 + budget) :
+    necessaryRiseBudget m0 m1 e0 e1 ≤ budget := by
+  unfold measurementFits at h0 h1
+  unfold necessaryRiseBudget
+  omega
+
+-- Sharp for one pair alone: take the highest feasible first value
+-- and the lowest feasible second value. Not global trace feasibility.
+theorem measuredPairFeasibleIff (m0 m1 e0 e1 budget : Nat) :
+    (∃ actual0 actual1 : Nat,
+      measurementFits m0 e0 actual0 ∧ measurementFits m1 e1 actual1 ∧
+        actual1 ≤ actual0 + budget) ↔
+      necessaryRiseBudget m0 m1 e0 e1 ≤ budget := by
+  constructor
+  · rintro ⟨actual0, actual1, h0, h1, hg⟩
+    exact measuredRiseNecessary m0 m1 e0 e1 actual0 actual1 budget h0 h1 hg
+  · intro h
+    refine ⟨m0+e0, m1-e1, ?_, ?_, ?_⟩
+    · unfold measurementFits
+      omega
+    · unfold measurementFits
+      omega
+    · unfold necessaryRiseBudget at h
+      omega
+
+theorem measuredRateRejected (m0 m1 e0 e1 dt rate : Nat)
+    (h : rate*dt < necessaryRiseBudget m0 m1 e0 e1) :
+    ¬ (∃ actual0 actual1 : Nat,
+      measurementFits m0 e0 actual0 ∧ measurementFits m1 e1 actual1 ∧
+        actual1 ≤ actual0 + rate*dt) := by
+  intro hx
+  have hh := (measuredPairFeasibleIff m0 m1 e0 e1 (rate*dt)).mp hx
+  omega
+
+-- Without a regularity premise, equal endpoints do not bound an
+-- unobserved interior value, even on a three-tick discrete trace.
+theorem endpointPeakUnbounded (m cap : Nat) :
+    ∃ trace : Nat → Nat,
+      trace 0 = m ∧ trace 2 = m ∧ cap < trace 1 := by
+  refine ⟨fun t => if t = 1 then cap+1 else m, ?_⟩
+  simp
+
+-- Historical displayed selected-temperature endpoints: 82C to 85C
+-- in 14s. Millidegree units and integer seconds; exact timestamps
+-- and error assumptions are illustrative, not calibrated evidence.
+theorem historicalPairSensitivity :
+    necessaryRiseBudget 82000 85000 0 0 = 3000 ∧
+    necessaryRiseBudget 82000 85000 1000 1000 = 1000 ∧
+    214*14 < necessaryRiseBudget 82000 85000 0 0 ∧
+    necessaryRiseBudget 82000 85000 0 0 ≤ 215*14 ∧
+    71*14 < necessaryRiseBudget 82000 85000 1000 1000 ∧
+    necessaryRiseBudget 82000 85000 1000 1000 ≤ 72*14 := by decide
+
+#print axioms measuredRiseNecessary
+#print axioms measuredPairFeasibleIff
+#print axioms measuredRateRejected
+#print axioms endpointPeakUnbounded
+#print axioms historicalPairSensitivity
+
 end RateLimited
