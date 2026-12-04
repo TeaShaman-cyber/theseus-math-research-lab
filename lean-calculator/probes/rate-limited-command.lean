@@ -472,4 +472,77 @@ theorem issuedWindowTight (d a : Nat) (dir : Direction) (hd : 0 < d) :
 #print axioms issuedTimeEnvelope
 #print axioms issuedWindowTight
 
+-- Sampled thermal envelope inspired by the refined thermostat example in
+-- Hybrid-Verification/Hybrid_Programs/Verification_Examples/Temp_Controller.thy.
+-- All quantities use exact nonnegative units. The plant's growth bound is
+-- an assumption; this module does not establish a bound for Lenovo hardware.
+def observationGuard (sample now maxAge measured err rate delay limit : Nat) : Prop :=
+  sample ≤ now ∧ now - sample ≤ maxAge ∧
+    measured + err + rate * (now - sample + delay) ≤ limit
+
+theorem observationGuardEarlier
+    (sample earlier now maxAge measured err rate delay limit : Nat)
+    (hs : sample ≤ earlier) (ht : earlier ≤ now)
+    (h : observationGuard sample now maxAge measured err rate delay limit) :
+    observationGuard sample earlier maxAge measured err rate delay limit := by
+  obtain ⟨_, ha, hb⟩ := h
+  have ha' : earlier - sample ≤ now - sample := by omega
+  have hm := Nat.mul_le_mul_left rate (Nat.add_le_add_right ha' delay)
+  exact ⟨hs, Nat.le_trans ha' ha, by omega⟩
+
+theorem observationRejectFuture
+    (sample now maxAge measured err rate delay limit : Nat) (h : now < sample) :
+    ¬ observationGuard sample now maxAge measured err rate delay limit := by
+  intro hg
+  have hh := hg.1
+  omega
+
+theorem observationRejectStale
+    (sample now maxAge measured err rate delay limit : Nat)
+    (h : maxAge < now - sample) :
+    ¬ observationGuard sample now maxAge measured err rate delay limit := by
+  intro hg
+  have hh := hg.2.1
+  omega
+
+-- Exact safe horizon for a positive worst-case heating rate. The initial
+-- headroom hypothesis prevents truncated natural subtraction hiding a violation.
+theorem thermalHorizonIff (measured err rate elapsed limit : Nat)
+    (hr : 0 < rate) (hh : measured + err ≤ limit) :
+    measured + err + rate * elapsed ≤ limit ↔
+      elapsed ≤ (limit - (measured + err)) / rate := by
+  rw [Nat.le_div_iff_mul_le hr, Nat.mul_comm elapsed rate]
+  omega
+
+-- A conditional bound at every point through the proposed response horizon.
+-- actualAtSample may differ from measured; growth need not be monotone.
+theorem observationHorizonSound
+    (sample now maxAge measured err rate delay limit actualAtSample
+      actualAtFuture future : Nat)
+    (hg : observationGuard sample now maxAge measured err rate delay limit)
+    (hf : future ≤ now + delay) (hs : sample ≤ future)
+    (hm : actualAtSample ≤ measured + err)
+    (hplant : actualAtFuture ≤ actualAtSample + rate * (future - sample)) :
+    actualAtFuture ≤ limit := by
+  have htime : future - sample ≤ now - sample + delay := by omega
+  have hr := Nat.mul_le_mul_left rate htime
+  have hb := hg.2.2
+  omega
+
+-- Positive fixed dwell is not itself a safe thermal waiting horizon.
+-- Synthetic units, not machine thresholds.
+theorem fixedDwellNotThermalGuard :
+    observationGuard 0 0 10 9 0 2 0 10 ∧
+      ¬ observationGuard 0 0 10 9 0 2 2 10 ∧
+      (13 : Nat) ≤ 9 + 2 * 2 ∧ 10 < (13 : Nat) := by
+  unfold observationGuard
+  decide
+
+#print axioms observationGuardEarlier
+#print axioms observationRejectFuture
+#print axioms observationRejectStale
+#print axioms thermalHorizonIff
+#print axioms observationHorizonSound
+#print axioms fixedDwellNotThermalGuard
+
 end RateLimited
