@@ -545,4 +545,105 @@ theorem fixedDwellNotThermalGuard :
 #print axioms observationHorizonSound
 #print axioms fixedDwellNotThermalGuard
 
+-- Sampled weighted dwell, independently modeled from SmartLive's
+-- minimum-endpoint-rate rule. Integer subunits, not C++ floating point.
+-- Neither the endpoint minimum nor the sampled demand certifies the
+-- physical behavior of the plant between samples.
+def weightedInterval (dt r0 r1 : Nat) : Nat := dt * min r0 r1
+
+def dwellIncrement (qualified : Bool) (maxGap dt r0 r1 : Nat) : Nat :=
+  if qualified && (decide (0 < dt ∧ dt ≤ maxGap)) then
+    weightedInterval dt r0 r1
+  else 0
+
+theorem dwellUnqualified (maxGap dt r0 r1 : Nat) :
+    dwellIncrement false maxGap dt r0 r1 = 0 := by
+  simp [dwellIncrement]
+
+theorem dwellLate (qualified : Bool) (maxGap dt r0 r1 : Nat)
+    (h : maxGap < dt) : dwellIncrement qualified maxGap dt r0 r1 = 0 := by
+  have hn : ¬ (0 < dt ∧ dt ≤ maxGap) := by omega
+  simp [dwellIncrement, hn]
+
+theorem dwellZeroGap (qualified : Bool) (maxGap r0 r1 : Nat) :
+    dwellIncrement qualified maxGap 0 r0 r1 = 0 := by
+  simp [dwellIncrement]
+
+theorem dwellQualified (maxGap dt r0 r1 : Nat)
+    (hp : 0 < dt) (hg : dt ≤ maxGap) :
+    dwellIncrement true maxGap dt r0 r1 = weightedInterval dt r0 r1 := by
+  simp [dwellIncrement, hp, hg]
+
+theorem weightedEndpointBound (dt r0 r1 : Nat) :
+    weightedInterval dt r0 r1 ≤ dt * r0 ∧
+      weightedInterval dt r0 r1 ≤ dt * r1 := by
+  exact ⟨Nat.mul_le_mul_left dt (Nat.min_le_left _ _),
+         Nat.mul_le_mul_left dt (Nat.min_le_right _ _)⟩
+
+-- Refinement of a valid mathematical interval increases or preserves
+-- the estimate when the inserted rate does not fall below both endpoints.
+-- This statement is independent of the max-gap eligibility filter.
+theorem weightedRefinement (x y r0 mid r1 : Nat)
+    (h : min r0 r1 ≤ mid) :
+    weightedInterval (x+y) r0 r1 ≤
+      weightedInterval x r0 mid + weightedInterval y mid r1 := by
+  have hl : min r0 r1 ≤ min r0 mid :=
+    Nat.le_min.mpr ⟨Nat.min_le_left _ _, h⟩
+  have hr : min r0 r1 ≤ min mid r1 :=
+    Nat.le_min.mpr ⟨h, Nat.min_le_right _ _⟩
+  have hx := Nat.mul_le_mul_left x hl
+  have hy := Nat.mul_le_mul_left y hr
+  unfold weightedInterval
+  rw [Nat.add_mul]
+  omega
+
+-- A hidden valley invalidates unconditional partition invariance.
+theorem weightedHiddenValley :
+    weightedInterval 2 5 5 = 10 ∧
+      weightedInterval 1 5 1 + weightedInterval 1 1 5 = 2 := by decide
+
+-- One hot endpoint does not retroactively grant the larger rate.
+theorem weightedHotEndpoint :
+    weightedInterval 3 2 8 = 6 ∧ weightedInterval 3 2 8 < 3*8 := by decide
+
+-- Max-gap rejection may differ under refinement: qualification is
+-- an observation-evidence policy, not an integration identity.
+theorem dwellGapRefinementCounterexample :
+    dwellIncrement true 1 2 5 5 = 0 ∧
+      dwellIncrement true 1 1 5 5 + dwellIncrement true 1 1 5 5 = 10 := by decide
+
+#print axioms dwellUnqualified
+#print axioms dwellLate
+#print axioms dwellZeroGap
+#print axioms dwellQualified
+#print axioms weightedEndpointBound
+#print axioms weightedRefinement
+#print axioms weightedHiddenValley
+#print axioms weightedHotEndpoint
+#print axioms dwellGapRefinementCounterexample
+
+-- Under a separately established Lipschitz bound on the instantaneous
+-- evidence rate, both endpoint observations imply an interior lower bound.
+-- The two inequalities are explicit premises, not facts about Lenovo.
+def robustRateFloor (dt lipschitz r0 r1 : Nat) : Nat :=
+  (r0 + r1 - lipschitz * dt + 1) / 2
+
+theorem robustRateFloorSound (dt lipschitz r0 r1 atTime actual : Nat)
+    (ht : atTime ≤ dt)
+    (hleft : r0 ≤ actual + lipschitz * atTime)
+    (hright : r1 ≤ actual + lipschitz * (dt - atTime)) :
+    robustRateFloor dt lipschitz r0 r1 ≤ actual := by
+  have he : atTime + (dt - atTime) = dt := by omega
+  have hp := congrArg (fun t => lipschitz * t) he
+  change lipschitz * (atTime + (dt - atTime)) = lipschitz * dt at hp
+  rw [Nat.mul_add] at hp
+  unfold robustRateFloor
+  omega
+
+theorem robustRateValleyExample :
+    robustRateFloor 2 4 5 5 = 1 ∧ weightedInterval 2 5 5 = 10 := by decide
+
+#print axioms robustRateFloorSound
+#print axioms robustRateValleyExample
+
 end RateLimited
