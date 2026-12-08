@@ -3110,3 +3110,335 @@ def table64Max (_ : Nat) : Dyadic :=
 #guard (tableUlpRefine FloatFormat.binary64 overflowGate
   (fun _ => ⟨table64Max 0,0⟩) dyadicControlU (table64Eta overflowGate) table64Max 3 [(2,1)]).isNone
 end Pilot241IEEE
+
+namespace Pilot241CheckedDyadic
+def checkedDyadic (q : Rat) : Option Dyadic :=
+  let d := Dyadic.ofIntWithPrec q.num (Int.ofNat q.den.log2)
+  if d.toRat=q then some d else none
+
+theorem checkedDyadic_sound (q : Rat) (d : Dyadic)
+    (h : checkedDyadic q=some d) : d.toRat=q := by
+  unfold checkedDyadic at h
+  dsimp only at h
+  split at h
+  next he =>
+    have hd := Option.some.inj h
+    rw [←hd]
+    exact he
+  next => contradiction
+
+def checkedBox (c r : Rat) : Option (Dyadic × Dyadic) := do
+  let a ← checkedDyadic c
+  let b ← checkedDyadic r
+  return (a,b)
+theorem checkedBox_sound (c r : Rat) (d : Dyadic × Dyadic)
+    (h : checkedBox c r=some d) : d.1.toRat=c ∧ d.2.toRat=r := by
+  cases hc : checkedDyadic c with
+  | none => simp [checkedBox,hc] at h
+  | some a =>
+    cases hr : checkedDyadic r with
+    | none => simp [checkedBox,hc,hr] at h
+    | some b =>
+      have hd : (a,b)=d := by simpa [checkedBox,hc,hr] using h
+      rw [←hd]
+      exact ⟨checkedDyadic_sound c a hc,checkedDyadic_sound r b hr⟩
+
+def runExact (q : Rat) (ref : Rat → Rat) (fast : Dyadic → Rat) : Rat :=
+  match checkedDyadic q with
+  | some d => fast d
+  | none => ref q
+theorem runExact_eq (q : Rat) (ref : Rat → Rat) (fast : Dyadic → Rat)
+    (h : ∀ d, fast d=ref d.toRat) : runExact q ref fast=ref q := by
+  unfold runExact
+  split
+  next d hd => rw [h,checkedDyadic_sound q d hd]
+  next => rfl
+
+#guard (checkedDyadic (1/3:Rat)).isNone
+#guard (checkedDyadic (-1/7:Rat)).isNone
+#guard (checkedDyadic (0:Rat)).isSome
+#guard (checkedDyadic (-3/8:Rat)).isSome
+#guard (checkedDyadic (1/2^1075:Rat)).isSome
+#guard (checkedBox (1/2) (1/3)).isNone
+#guard (checkedBox (-3/2) (1/8)).isSome
+#print axioms checkedDyadic_sound
+#print axioms checkedBox_sound
+#print axioms runExact_eq
+end Pilot241CheckedDyadic
+
+namespace Pilot241CheckedDyadic
+def checkedVector (q : Nat → Rat) : Nat → Option (Array Dyadic)
+  | 0 => some #[]
+  | n+1 => do
+    let a ← checkedVector q n
+    let d ← checkedDyadic (q n)
+    return a.push d
+
+theorem checkedVector_sound (q : Nat → Rat) (n : Nat) (a : Array Dyadic)
+    (h : checkedVector q n = some a) :
+    a.size = n ∧ ∀ i, i < n → (a[i]?.getD 0).toRat = q i := by
+  induction n generalizing a with
+  | zero =>
+    have ha : (#[] : Array Dyadic) = a := by simpa [checkedVector] using h
+    subst a
+    exact ⟨rfl,fun i hi => by omega⟩
+  | succ n ih =>
+    cases hc : checkedVector q n with
+    | none => simp [checkedVector,hc] at h
+    | some b =>
+      cases hd : checkedDyadic (q n) with
+      | none => simp [checkedVector,hc,hd] at h
+      | some d =>
+        have ha : b.push d = a := by simpa [checkedVector,hc,hd] using h
+        subst a
+        obtain ⟨hs,hp⟩ := ih b hc
+        constructor
+        · simp [Array.size_push,hs]
+        · intro i hi
+          by_cases he : i = n
+          · subst i
+            simp only [Array.getElem?_push,hs,if_true,Option.getD_some]
+            exact checkedDyadic_sound (q n) d hd
+          · simp only [Array.getElem?_push,hs,if_neg he]
+            exact hp i (by omega)
+
+def runVector {α : Type} (q : Nat → Rat) (n : Nat)
+    (ref : (Nat → Rat) → α) (fast : (Nat → Dyadic) → α) : α :=
+  match checkedVector q n with
+  | none => ref q
+  | some a => fast (fun i => a[i]?.getD 0)
+
+theorem runVector_eq {α : Type} (q : Nat → Rat) (n : Nat)
+    (ref : (Nat → Rat) → α) (fast : (Nat → Dyadic) → α)
+    (hlocal : ∀ v w, (∀ i, i < n → v i = w i) → ref v = ref w)
+    (hfast : ∀ d, fast d = ref (fun i => (d i).toRat)) :
+    runVector q n ref fast = ref q := by
+  unfold runVector
+  split
+  next => rfl
+  next a ha =>
+    rw [hfast]
+    exact hlocal _ _ (checkedVector_sound q n a ha).2
+
+#guard (checkedVector (fun i => if i = 3 then 1/3 else 1/2) 3).isSome
+#guard (checkedVector (fun i => if i = 3 then 1/3 else 1/2) 4).isNone
+#guard (checkedVector (fun _ => 1/3) 0).isSome
+#print axioms checkedVector_sound
+#print axioms runVector_eq
+end Pilot241CheckedDyadic
+
+namespace Pilot241Dag
+open Pilot241CheckedDyadic
+
+theorem enclose_inputs_congr (g : Nat → ArithmeticGate) (A B : Nat → Ball)
+    (beta : Nat → Rat) (n : Nat) (h : ∀ i, i < n → A i = B i) :
+    enclose g A beta n = enclose g B beta n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have hh := ih (fun i hi => h i (by omega))
+    funext j
+    simp only [enclose,hh,h n (by omega)]
+
+theorem rounded_inputs_congr (g : Nat → ArithmeticGate) (A B : Nat → Ball)
+    (u eta : Nat → Rat) (n : Nat) (h : ∀ i, i < n → A i = B i) :
+    roundedEnclose g A u eta n = roundedEnclose g B u eta n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have hh := ih (fun i hi => h i (by omega))
+    funext j
+    simp only [roundedEnclose,hh,h n (by omega)]
+
+theorem range_inputs_congr (g : Nat → ArithmeticGate) (A B : Nat → Ball)
+    (u eta limit : Nat → Rat) (n : Nat) (h : ∀ i, i < n → A i = B i) :
+    rangeCheck g A u eta limit n = rangeCheck g B u eta limit n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have hh := ih (fun i hi => h i (by omega))
+    have hr := rounded_inputs_congr g A B u eta n (fun i hi => h i (by omega))
+    simp only [rangeCheck,hh,preBall,hr,h n (by omega)] <;> rfl
+
+theorem guarded_inputs_congr (g : Nat → ArithmeticGate) (A B : Nat → Ball)
+    (u eta limit : Nat → Rat) (n : Nat) (roots : Terms)
+    (h : ∀ i, i < n → A i = B i) :
+    guardedAnalyze g A u eta limit n roots = guardedAnalyze g B u eta limit n roots := by
+  have he := enclose_inputs_congr g A B (fun _ => 0) n h
+  have hr := rounded_inputs_congr g A B u eta n h
+  have hp : computedParents g A u eta n = computedParents g B u eta n := by
+    funext i
+    simp only [computedParents,he,hr]
+  have hb : computedBeta g A u eta n = computedBeta g B u eta n := by
+    funext i
+    simp only [computedBeta,hr]
+  simp only [guardedAnalyze,range_inputs_congr g A B u eta limit n h,analyze,hp,hb]
+
+def dispatchGuarded (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  let fallback := fun _ : Unit => guardedAnalyze g inputs (fun i => (u i).toRat)
+    (fun i => (eta i).toRat) (fun i => (limit i).toRat) n roots
+  match checkedVector (fun i => (inputs i).c) n, checkedVector (fun i => (inputs i).r) n with
+  | some c, some r =>
+    tableGuarded g (fun i => ⟨c[i]?.getD 0,r[i]?.getD 0⟩) u eta limit n roots
+  | _,_ => fallback ()
+
+theorem dispatchGuarded_exact (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i)) :
+    dispatchGuarded g inputs u eta limit n roots =
+      guardedAnalyze g inputs (fun i => (u i).toRat) (fun i => (eta i).toRat)
+        (fun i => (limit i).toRat) n roots := by
+  cases hc : checkedVector (fun i => (inputs i).c) n with
+  | none => simp [dispatchGuarded,hc]
+  | some c =>
+    cases hr : checkedVector (fun i => (inputs i).r) n with
+    | none => simp [dispatchGuarded,hc,hr]
+    | some r =>
+      simp only [dispatchGuarded,hc,hr,tableGuarded_exact _ _ _ _ _ _ _ hl]
+      apply guarded_inputs_congr
+      intro i hi
+      have h₁ := (checkedVector_sound (fun i => (inputs i).c) n c hc).2 i hi
+      have h₂ := (checkedVector_sound (fun i => (inputs i).r) n r hr).2 i hi
+      cases h : inputs i
+      simp only [h] at h₁ h₂
+      simp [DBall.toBall,h₁,h₂]
+
+#print axioms enclose_inputs_congr
+#print axioms rounded_inputs_congr
+#print axioms range_inputs_congr
+#print axioms guarded_inputs_congr
+#print axioms dispatchGuarded_exact
+
+#guard (dispatchGuarded dyadicControlGate (fun _ => ⟨3/2,1/8⟩)
+  dyadicControlU dyadicControlEta (fun _ => 16) 3 [(2,1)]).isSome
+#guard (dispatchGuarded dyadicControlGate (fun _ => ⟨3/2,1/8⟩)
+  dyadicControlU dyadicControlEta (fun _ => 2) 3 [(2,1)]).isNone
+#guard (dispatchGuarded dyadicControlGate (fun _ => ⟨1/3,1/7⟩)
+  dyadicControlU dyadicControlEta (fun _ => 16) 3 [(2,1)]) ==
+    guardedAnalyze dyadicControlGate (fun _ => ⟨1/3,1/7⟩)
+      (fun i => (dyadicControlU i).toRat) (fun i => (dyadicControlEta i).toRat)
+      (fun _ => 16) 3 [(2,1)]
+end Pilot241Dag
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open Pilot241CheckedDyadic
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+theorem ulpRefine_inputs_congr (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (A B : Nat → Ball) (n : Nat) (roots : Terms)
+    (h : ∀ i, i < n → A i = B i) :
+    ulpRefine fmt g A n roots = ulpRefine fmt g B n roots := by
+  let u := fun _ : Nat => unitQ fmt
+  let eta := etaAt fmt g
+  have hI := enclose_inputs_congr g A B (fun _ => 0) n h
+  have hF := rounded_inputs_congr g A B u eta n h
+  have hguard := range_inputs_congr g A B u eta (fun _ => maxQ fmt) n h
+  have hb : computedBeta g A u eta n = computedBeta g B u eta n := by
+    funext j
+    simp only [computedBeta,hF]
+  have hx : exactBeta fmt g A n = exactBeta fmt g B n := by
+    funext i
+    by_cases hi : i < n
+    · simp only [exactBeta,if_pos hi]
+      change min (computedBeta g A u eta n i)
+        (exactHint fmt g A (computedBeta g A u eta n) i) =
+        min (computedBeta g B u eta n i)
+          (exactHint fmt g B (computedBeta g B u eta n) i)
+      rw [hb]
+      cases hg : g i <;> simp only [exactHint,hg,h i hi]
+    · simp only [exactBeta,if_neg hi]
+  have hβ : ulpBeta fmt g A n = ulpBeta fmt g B n := by
+    funext i
+    by_cases hi : i < n
+    · have hp : preBall g A u eta i = preBall g B u eta i := by
+        have hh := rounded_inputs_congr g A B u eta i (fun j hj => h j (by omega))
+        simp only [preBall,hh,h i hi]
+      simp only [ulpBeta,if_pos hi,ulpHint,hx]
+      change (match upperBinade (cap (preBall g A u eta i)) with
+        | none => exactBeta fmt g B n i
+        | some k => min (exactBeta fmt g B n i) (binadeBudget fmt k)) =
+        (match upperBinade (cap (preBall g B u eta i)) with
+        | none => exactBeta fmt g B n i
+        | some k => min (exactBeta fmt g B n i) (binadeBudget fmt k))
+      rw [hp]
+    · simp only [ulpBeta,if_neg hi]
+  unfold ulpRefine
+  change (if rangeCheck g A u eta (fun _ => maxQ fmt) n then
+    some (fixedAnalyze g (enclose g A (fun _ => 0) n)
+      (fun j => (roundedEnclose g A u eta n j).1) (ulpBeta fmt g A n) n roots)
+    else none) = _
+  rw [hguard,hI,hF,hβ]
+
+def formatScalars (fmt : FloatFormat) : Nat → Rat
+  | 0 => unitQ fmt
+  | 1 => underQ fmt
+  | _ => maxQ fmt
+
+def vectorEta (g : Nat → ArithmeticGate) (p : Array Dyadic) (i : Nat) : Dyadic :=
+  match g i with
+  | .input | .mul _ _ => p[1]?.getD 0
+  | _ => 0
+
+def dispatchUlpRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  match checkedVector (formatScalars fmt) 3,
+      checkedVector (fun i => (inputs i).c) n,
+      checkedVector (fun i => (inputs i).r) n with
+  | some p, some c, some r =>
+    tableUlpRefine fmt g (fun i => ⟨c[i]?.getD 0,r[i]?.getD 0⟩)
+      (fun _ => p[0]?.getD 0) (vectorEta g p) (fun _ => p[2]?.getD 0) n roots
+  | _,_,_ => ulpRefine fmt g inputs n roots
+
+theorem dispatchUlpRefine_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i)) :
+    dispatchUlpRefine fmt g inputs n roots = ulpRefine fmt g inputs n roots := by
+  cases hp : checkedVector (formatScalars fmt) 3 with
+  | none => simp [dispatchUlpRefine,hp]
+  | some p =>
+    cases hc : checkedVector (fun i => (inputs i).c) n with
+    | none => simp [dispatchUlpRefine,hp,hc]
+    | some c =>
+      cases hr : checkedVector (fun i => (inputs i).r) n with
+      | none => simp [dispatchUlpRefine,hp,hc,hr]
+      | some r =>
+        have hs := (checkedVector_sound (formatScalars fmt) 3 p hp).2
+        have hu : (fun _ : Nat => (p[0]?.getD 0).toRat) = (fun _ => unitQ fmt) := by
+          funext i
+          exact hs 0 (by omega)
+        have hη : (p[1]?.getD 0).toRat = underQ fmt := hs 1 (by omega)
+        have he : (fun i => (vectorEta g p i).toRat) = etaAt fmt g := by
+          funext i
+          cases hg : g i <;> simp only [vectorEta,etaAt,hg,hη,Dyadic.toRat_zero]
+        have hm : (fun _ : Nat => (p[2]?.getD 0).toRat) = (fun _ => maxQ fmt) := by
+          funext i
+          exact hs 2 (by omega)
+        simp only [dispatchUlpRefine,hp,hc,hr]
+        rw [tableUlpRefine_eq _ _ _ _ _ _ _ _ hl hu he hm]
+        apply ulpRefine_inputs_congr
+        intro i hi
+        have h₁ := (checkedVector_sound (fun i => (inputs i).c) n c hc).2 i hi
+        have h₂ := (checkedVector_sound (fun i => (inputs i).r) n r hr).2 i hi
+        cases hh : inputs i
+        simp only [hh] at h₁ h₂
+        simp [DBall.toBall,h₁,h₂]
+
+#print axioms ulpRefine_inputs_congr
+#print axioms dispatchUlpRefine_eq
+
+#guard (checkedVector (formatScalars FloatFormat.binary64) 3).isSome
+#guard (dispatchUlpRefine FloatFormat.binary64 dyadicControlGate
+    (fun _ => ⟨3/2,1/8⟩) 3 [(2,1)]) ==
+    ulpRefine FloatFormat.binary64 dyadicControlGate (fun _ => ⟨3/2,1/8⟩) 3 [(2,1)]
+#guard (dispatchUlpRefine FloatFormat.binary64 dyadicControlGate
+    (fun _ => ⟨1/3,1/7⟩) 3 [(2,1)]) ==
+    ulpRefine FloatFormat.binary64 dyadicControlGate (fun _ => ⟨1/3,1/7⟩) 3 [(2,1)]
+#guard (dispatchUlpRefine FloatFormat.binary64 aliasGate
+    (fun _ => ⟨1,0⟩) 2 [(1,1)]) == some (0,0)
+#guard (dispatchUlpRefine FloatFormat.binary64 overflowGate
+    (fun _ => ⟨maxQ FloatFormat.binary64,0⟩) 3 [(2,1)]).isNone
+end Pilot241IEEE
