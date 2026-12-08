@@ -4327,3 +4327,376 @@ theorem selectiveRefine_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
 #guard (selectiveRefine FloatFormat.binary64 overflowGate
   (fun _ => ⟨maxQ FloatFormat.binary64,0⟩) 3 [(2,1)]).isNone
 end Pilot241IEEE
+
+namespace Pilot241Closure
+def maskRead (a : Array Bool) (i : Nat) : Bool := a[i]?.getD false
+def setParents : Array Bool → List Nat → Array Bool
+  | a, [] => a
+  | a, p::ps => setParents (a.setIfInBounds p true) ps
+theorem setParents_size (a : Array Bool) (ps : List Nat) :
+    (setParents a ps).size = a.size := by
+  induction ps generalizing a with
+  | nil => rfl
+  | cons p ps ih => simp only [setParents,ih,Array.size_setIfInBounds]
+theorem setParents_read (a : Array Bool) (ps : List Nat) (j : Nat) (hj : j < a.size) :
+    maskRead (setParents a ps) j = (maskRead a j || decide (j ∈ ps)) := by
+  induction ps generalizing a with
+  | nil => simp [setParents]
+  | cons p ps ih =>
+    rw [setParents,ih (a.setIfInBounds p true) (by simpa only [Array.size_setIfInBounds] using hj)]
+    by_cases h : p = j
+    · subst p
+      simp [maskRead,Array.getElem?_setIfInBounds,hj]
+    · have h' : j ≠ p := Ne.symm h
+      simp [maskRead,Array.getElem?_setIfInBounds,h,h',Bool.or_assoc]
+
+def listDep (parents : Nat → List Nat) (i j : Nat) : Bool := decide (j ∈ parents i)
+def maskClose (parents : Nat → List Nat) : Nat → Array Bool → Array Bool
+  | 0,a => a
+  | n+1,a => maskClose parents n (if maskRead a n then setParents a (parents n) else a)
+theorem maskClose_size (parents : Nat → List Nat) (n : Nat) (a : Array Bool) :
+    (maskClose parents n a).size = a.size := by
+  induction n generalizing a with
+  | zero => rfl
+  | succ n ih =>
+    simp only [maskClose,ih]
+    split <;> simp [setParents_size]
+theorem maskClose_eq (parents : Nat → List Nat) (n : Nat) (a : Array Bool)
+    (s : Nat → Bool) (hn : n ≤ a.size)
+    (hs : ∀ j, j < a.size → maskRead a j = s j) (i : Nat) (hi : i < a.size) :
+    maskRead (maskClose parents n a) i = close (listDep parents) n s i := by
+  induction n generalizing a s with
+  | zero => exact hs i hi
+  | succ n ih =>
+    have hsn := hs n (by omega)
+    simp only [maskClose,close]
+    by_cases h : maskRead a n = true
+    · have hst : s n = true := hsn.symm.trans h
+      simp only [h,if_true]
+      have hsize := setParents_size a (parents n)
+      apply ih _ _ (by omega) _ (by omega)
+      intro j hj
+      rw [setParents_read a (parents n) j (by omega),hs j (by omega)]
+      simp [mark,listDep,hst]
+    · have hst : s n = false := by
+        cases hh : s n
+        · rfl
+        · exact False.elim (h (hsn.trans hh))
+      simp only [h,if_false]
+      apply ih _ _ (by omega) _ hi
+      intro j hj
+      simp [mark,listDep,hst,hs j hj]
+
+def maskInit (n : Nat) (targets : Nat → Bool) : Array Bool :=
+  Array.ofFn (fun j : Fin n => targets j.val)
+def closureMask (parents : Nat → List Nat) (n : Nat) (targets : Nat → Bool) : Array Bool :=
+  maskClose parents n (maskInit n targets)
+theorem closureMask_eq (parents : Nat → List Nat) (n : Nat) (targets : Nat → Bool)
+    (i : Nat) (hi : i < n) :
+    maskRead (closureMask parents n targets) i = close (listDep parents) n targets i := by
+  unfold closureMask
+  apply maskClose_eq parents n _ targets
+  · simp [maskInit]
+  · intro j hj
+    have h : j < n := by simpa [maskInit] using hj
+    simp [maskRead,maskInit,Array.getElem?_ofFn,h]
+  · simpa [maskInit] using hi
+
+def selectedTable {α : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (s : Nat → Bool) (n : Nat) : Array α :=
+  Pilot241Materialize.tab z (fun v j => if s j then step v j else z) n
+theorem selected_ref {α : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (s : Nat → Bool) (n i : Nat) :
+    Pilot241Materialize.ref z (fun v j => if s j then step v j else z) n i =
+      selected z step s n i := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    have hh := funext ih
+    simp only [Pilot241Materialize.ref,selected,hh]
+theorem selectedTable_eq {α : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (s : Nat → Bool) (n i : Nat) :
+    (selectedTable z step s n)[i]?.getD z = selected z step s n i := by
+  rw [selectedTable,Pilot241Materialize.tab_ref,selected_ref]
+
+def chainParents (i : Nat) : List Nat := if i=0 then [] else [i-1]
+#guard (closureMask chainParents 6 (fun i => i == 3)) == #[true,true,true,true,false,false]
+#guard (selectedTable 0 stepEx (maskRead (closureMask chainParents 6 (fun i => i == 3))) 6) ==
+  #[1,2,3,4,0,0]
+#guard closureMask chainParents 0 (fun _ => true) == #[]
+#print axioms setParents_read
+#print axioms maskClose_eq
+#print axioms closureMask_eq
+#print axioms selectedTable_eq
+end Pilot241Closure
+
+namespace Pilot241Closure
+theorem selected_mask_congr {α : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (s t : Nat → Bool) (n i : Nat)
+    (h : ∀ j, j < n → s j = t j) :
+    selected z step s n i = selected z step t n i := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    have hh : selected z step s n = selected z step t n :=
+      funext (fun j => ih j (fun k hk => h k (by omega)))
+    simp only [selected,hh,h n (by omega)]
+
+def maskOutput {α β : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (parents : Nat → List Nat) (targets : Nat → Bool)
+    (proj : α → β) (old : Nat → β) (n : Nat) : Nat → β :=
+  let a := closureMask parents n targets
+  let v := selectedTable z step (maskRead a) n
+  fun i => if maskRead a i then proj (v[i]?.getD z) else old i
+
+theorem maskOutput_eq {α β : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (parents : Nat → List Nat) (targets : Nat → Bool) (proj : α → β)
+    (old : Nat → β) (n i : Nat) (hi : i < n) :
+    maskOutput z step parents targets proj old n i =
+      selectedOutput z step (close (listDep parents) n targets) proj old n i := by
+  have hh (j : Nat) (hj : j < n) := closureMask_eq parents n targets j hj
+  simp only [maskOutput,selectedOutput,selectedTable_eq,hh i hi,
+    selected_mask_congr z step _ _ n i hh]
+#print axioms selected_mask_congr
+#print axioms maskOutput_eq
+end Pilot241Closure
+
+namespace Pilot241Dag
+def gateParentIds (g : Nat → ArithmeticGate) (i : Nat) : List Nat :=
+  match g i with
+  | .input => []
+  | .add k l | .sub k l | .mul k l => [k,l]
+  | .cast k => [k]
+theorem gateParentIds_dep (g : Nat → ArithmeticGate) :
+    Pilot241Closure.listDep (gateParentIds g) = gateDep g := by
+  have hd (a b : Nat) : decide (a = b) = (a == b) := by
+    by_cases h : a = b <;> simp [h]
+  funext i j
+  cases hg : g i <;> simp [Pilot241Closure.listDep,gateParentIds,gateDep,hg,hd]
+
+def thresholdArray (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n : Nat) : Nat → Rat :=
+  Pilot241Closure.maskOutput thresholdZero (thresholdStep g inputs old low t)
+    (gateParentIds g) (thresholdTargets g inputs old low t) Prod.snd old n
+theorem thresholdArray_eq (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat) (hi : i < n) :
+    thresholdArray g inputs old low t n i = thresholdSelective g inputs old low t n i := by
+  unfold thresholdArray thresholdSelective
+  rw [Pilot241Closure.maskOutput_eq _ _ _ _ _ _ _ _ hi,gateParentIds_dep]
+theorem thresholdArray_refined_eq (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat) (hi : i < n)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ j, 0 ≤ old j) (hb : ∀ j, 0 ≤ low j) :
+    thresholdArray g inputs old low t n i =
+      (refinedEnclose g inputs old (thresholdOracle old low t) n i).2 := by
+  rw [thresholdArray_eq g inputs old low t n i hi,
+      thresholdSelective_refined_eq g inputs old low t n i hi hl hin ho hb]
+#print axioms gateParentIds_dep
+#print axioms thresholdArray_eq
+#print axioms thresholdArray_refined_eq
+end Pilot241Dag
+
+namespace Pilot241Closure
+theorem maskInit_congr (n : Nat) (s t : Nat → Bool)
+    (h : ∀ i, i < n → s i = t i) :
+    maskInit n s = maskInit n t := by
+  unfold maskInit
+  congr 1
+  funext j
+  exact h j.val j.isLt
+
+theorem maskOutput_targets_congr {α β : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (parents : Nat → List Nat) (s t : Nat → Bool)
+    (proj : α → β) (old : Nat → β) (n : Nat)
+    (h : ∀ i, i < n → s i = t i) :
+    maskOutput z step parents s proj old n = maskOutput z step parents t proj old n := by
+  simp only [maskOutput,closureMask,maskInit_congr n s t h] <;> rfl
+end Pilot241Closure
+
+namespace Pilot241Dag
+open Pilot241Threshold
+
+theorem enclose_node_stable (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (beta : Nat → Rat) (n i : Nat) (hi : i < n) :
+    enclose g inputs beta n i = enclose g inputs beta (i+1) i := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    by_cases h : i = n
+    · subst i; rfl
+    · calc
+        enclose g inputs beta (n+1) i = enclose g inputs beta n i := by
+          simp only [enclose,if_neg h]
+        _ = enclose g inputs beta (i+1) i := ih (by omega)
+
+theorem ideal_pre_eq (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (n i : Nat) (hi : i < n) :
+    enclose g inputs (fun _ => 0) n i =
+      evalBall (enclose g inputs (fun _ => 0) i) (inputs i) (g i) := by
+  rw [enclose_node_stable _ _ _ _ _ hi]
+  simp only [enclose,if_true]
+  generalize evalBall (enclose g inputs (fun _ => 0) i) (inputs i) (g i) = A
+  cases A
+  simp <;> grind
+
+def preparedTargets (ideal : Nat → Ball) (old low t : Nat → Rat) (i : Nat) : Bool :=
+  target (old i) (low i) (t i) (cap (ideal i))
+
+def thresholdPrepared (g : Nat → ArithmeticGate) (inputs ideal : Nat → Ball)
+    (old low t : Nat → Rat) (n : Nat) : Nat → Rat :=
+  Pilot241Closure.maskOutput thresholdZero (thresholdStep g inputs old low t)
+    (gateParentIds g) (preparedTargets ideal old low t) Prod.snd old n
+
+theorem thresholdPrepared_eq (g : Nat → ArithmeticGate) (inputs ideal : Nat → Ball)
+    (old low t : Nat → Rat) (n : Nat)
+    (hI : ∀ i, i < n → ideal i = enclose g inputs (fun _ => 0) n i) :
+    thresholdPrepared g inputs ideal old low t n = thresholdArray g inputs old low t n := by
+  unfold thresholdPrepared thresholdArray
+  apply Pilot241Closure.maskOutput_targets_congr
+  intro i hi
+  simp only [preparedTargets,thresholdTargets,hI i hi,ideal_pre_eq g inputs n i hi]
+
+theorem thresholdPrepared_refined_eq (g : Nat → ArithmeticGate) (inputs ideal : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat) (hi : i < n)
+    (hI : ∀ j, j < n → ideal j = enclose g inputs (fun _ => 0) n j)
+    (hl : ∀ j, gateLower j (g j))
+    (hin : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ j, 0 ≤ old j) (hb : ∀ j, 0 ≤ low j) :
+    thresholdPrepared g inputs ideal old low t n i =
+      (refinedEnclose g inputs old (thresholdOracle old low t) n i).2 := by
+  rw [thresholdPrepared_eq g inputs ideal old low t n hI,
+      thresholdArray_refined_eq g inputs old low t n i hi hl hin ho hb]
+
+#print axioms Pilot241Closure.maskOutput_targets_congr
+#print axioms ideal_pre_eq
+#print axioms thresholdPrepared_refined_eq
+end Pilot241Dag
+
+namespace Pilot241Materialize
+-- Materialize exactly the finite prefix, retaining the original function
+-- outside that prefix. No rounding and no eager fallback for in-range reads.
+def memoPrefix {α : Type} (z : α) (f : Nat → α) (n : Nat) : Nat → α :=
+  let a := Array.ofFn (fun j : Fin n => f j.val)
+  fun i => if i < n then a[i]?.getD z else f i
+
+theorem memoPrefix_eq {α : Type} (z : α) (f : Nat → α) (n : Nat) :
+    memoPrefix z f n = f := by
+  funext i
+  by_cases h : i < n <;> simp [memoPrefix,h,Array.getElem?_ofFn]
+#print axioms memoPrefix_eq
+end Pilot241Materialize
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open Pilot241Materialize
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+def tableOneBinade (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (f : Array (DBall × Dyadic)) (n i : Nat) : Option Int :=
+  if i < n then
+    (upperBinade (dcap (tablePre g inputs f i)).toRat).map (fun k => k-1)
+  else oneBinade fmt g (fun j => (inputs j).toBall) i
+
+theorem tableOneBinade_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (u eta : Nat → Dyadic) (n : Nat)
+    (hl : ∀ j, gateLower j (g j))
+    (hu : (fun j => (u j).toRat) = (fun _ => unitQ fmt))
+    (he : (fun j => (eta j).toRat) = etaAt fmt g) :
+    tableOneBinade fmt g inputs (droundTable g inputs u eta n) n =
+      oneBinade fmt g (fun j => (inputs j).toBall) := by
+  funext i
+  by_cases hi : i < n
+  · simp only [tableOneBinade,if_pos hi,dcap_toRat,
+      tablePre_exact g inputs u eta n i (by omega) (hl i),hu,he,oneBinade]
+  · simp only [tableOneBinade,if_neg hi]
+
+def preparedTableBeta (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (a f : Array (DBall × Dyadic)) (n : Nat) : Nat → Rat :=
+  let old := memoPrefix 0 (tableUlpBeta fmt g inputs f n) n
+  let k := memoPrefix none (tableOneBinade fmt g inputs f n) n
+  let low := memoPrefix 0 (fun i => match k i with
+    | none => old i
+    | some j => binadeBudget fmt j) n
+  let t := memoPrefix 0 (fun i => match k i with
+    | none => 0
+    | some j => (2:Rat)^j) n
+  let beta := thresholdPrepared g (fun j => (inputs j).toBall)
+    (fun j => (a[j]?.getD dZero).1.toBall) old low t n
+  fun i => if i < n then beta i else 0
+
+theorem preparedTableBeta_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (u eta : Nat → Dyadic) (n : Nat)
+    (hl : ∀ j, gateLower j (g j))
+    (hu : (fun j => (u j).toRat) = (fun _ => unitQ fmt))
+    (he : (fun j => (eta j).toRat) = etaAt fmt g)
+    (hinr : ∀ j, 0 ≤ ((inputs j).toBall).r)
+    (ho : ∀ i, 0 ≤ ulpBeta fmt g (fun j => (inputs j).toBall) n i) :
+    preparedTableBeta fmt g inputs (dtableIdeal g inputs n)
+      (droundTable g inputs u eta n) n =
+      adaptiveBeta true fmt g (fun j => (inputs j).toBall) n := by
+  have hb : tableUlpBeta fmt g inputs (droundTable g inputs u eta n) n =
+      ulpBeta fmt g (fun j => (inputs j).toBall) n :=
+    funext (fun i => tableUlpBeta_exact fmt g inputs u eta n i hl hu he)
+  have hk := tableOneBinade_eq fmt g inputs u eta n hl hu he
+  funext i
+  by_cases hi : i < n
+  · simp only [preparedTableBeta,memoPrefix_eq,hb,hk,if_pos hi]
+    change thresholdPrepared g (fun j => (inputs j).toBall)
+      (fun j => ((dtableIdeal g inputs n)[j]?.getD dZero).1.toBall)
+      (ulpBeta fmt g (fun j => (inputs j).toBall) n)
+      (oneLow fmt g (fun j => (inputs j).toBall) n)
+      (oneThreshold fmt g (fun j => (inputs j).toBall)) n i = _
+    rw [thresholdPrepared_refined_eq g _ _ _ _ _ n i hi
+      (fun j _ => dtableIdeal_exact g inputs n j) hl hinr ho
+      (oneLow_nonneg fmt g _ n ho),oneOracle_eq] <;> rfl
+  · simp only [preparedTableBeta,if_neg hi,adaptiveBeta,
+      refinedEnclose_outside _ _ _ _ _ _ (by omega : n ≤ i)]
+
+def preparedTableRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms) :
+    Option (Rat × Rat) :=
+  let f := droundTable g inputs u eta n
+  if tableGuard g inputs f limit n then
+    let a := dtableIdeal g inputs n
+    some (fixedAnalyze g (fun j => (a[j]?.getD dZero).1.toBall)
+      (fun j => (f[j]?.getD dZero).1.toBall)
+      (preparedTableBeta fmt g inputs a f n) n roots)
+  else none
+
+theorem preparedTableRefine_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms)
+    (hl : ∀ j, gateLower j (g j))
+    (hu : (fun j => (u j).toRat) = (fun _ => unitQ fmt))
+    (he : (fun j => (eta j).toRat) = etaAt fmt g)
+    (hm : (fun j => (limit j).toRat) = (fun _ => maxQ fmt))
+    (hinr : ∀ j, 0 ≤ ((inputs j).toBall).r)
+    (ho : ∀ i, 0 ≤ ulpBeta fmt g (fun j => (inputs j).toBall) n i) :
+    preparedTableRefine fmt g inputs u eta limit n roots =
+      adaptiveRefine true fmt g (fun j => (inputs j).toBall) n roots := by
+  have hf (j : Nat) : ((droundTable g inputs u eta n)[j]?.getD dZero).1.toBall =
+      (roundedEnclose g (fun j => (inputs j).toBall) (fun _ => unitQ fmt)
+        (etaAt fmt g) n j).1 := by
+    have hh := congrArg Prod.fst (droundTable_exact g inputs u eta n j)
+    simpa only [projectRounded,hu,he] using hh
+  have hb := preparedTableBeta_eq fmt g inputs u eta n hl hu he hinr ho
+  have hc := tableGuard_exact g inputs u eta limit n n (by omega) hl
+  simp only [hu,he,hm] at hc
+  simp only [preparedTableRefine,adaptiveRefine,hc,dtableIdeal_exact,hf,hb]
+
+#print axioms tableOneBinade_eq
+#print axioms preparedTableBeta_eq
+#print axioms preparedTableRefine_eq
+
+#guard preparedTableRefine FloatFormat.binary64 aliasGate (fun _ => ⟨1,0⟩)
+  dyadicControlU (table64Eta aliasGate) table64Max 2 [(1,1)] == some (0,0)
+#guard (preparedTableRefine FloatFormat.binary64 overflowGate
+  (fun _ => ⟨table64Max 0,0⟩) dyadicControlU (table64Eta overflowGate)
+  table64Max 3 [(2,1)]).isNone
+#guard preparedTableRefine FloatFormat.binary64 dyadicControlGate dyadicControlBox
+  dyadicControlU (table64Eta dyadicControlGate) table64Max 3 [(2,1)] ==
+  adaptiveRefine true FloatFormat.binary64 dyadicControlGate
+    (fun j => (dyadicControlBox j).toBall) 3 [(2,1)]
+end Pilot241IEEE
