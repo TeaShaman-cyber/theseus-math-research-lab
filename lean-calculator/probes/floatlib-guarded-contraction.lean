@@ -2356,8 +2356,8 @@ theorem word_halfUlp (fmt : FloatFormat) (g : Nat → ArithmeticGate)
   have ht : |(t:ℝ)| < (2:ℝ)^k := by
     change mag t < (2:Rat)^k at hr
     rw [mag_abs] at hr
-    have hc : ((|t| : Rat) : ℝ) < (((2:Rat)^k : Rat) : ℝ) := by
-      exact_mod_cast hr
+    have hc : ((|t| : Rat) : ℝ) < (((2:Rat)^k : Rat) : ℝ) :=
+      Rat.cast_lt.mpr hr
     simpa only [Rat.cast_abs, Rat.cast_zpow, Rat.cast_ofNat] using hc
   have hb := halfUlp_binade fmt (t:ℝ) k ht
   have hround : |(decodeQ (w i):ℝ)-(t:ℝ)| ≤ halfUlpAt fmt (t:ℝ) := by
