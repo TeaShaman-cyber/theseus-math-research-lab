@@ -2280,3 +2280,300 @@ def aliasGate (i : Nat) : ArithmeticGate := if i=1 then .cast 0 else .input
       (fun _ => unitQ FloatFormat.binary64) (etaAt FloatFormat.binary64 complexPilotGate) 42 [(30,1),(40,-1)]).1)
   | none => false
 end Pilot241IEEE
+
+namespace Pilot241Dag
+
+-- Exponent estimator is untrusted: the strict rational bound is checked.
+-- A fallback never assumes anything about Nat.log2 accuracy.
+def upperBinade (q : Rat) : Option Int :=
+  let e : Int := Int.ofNat q.num.natAbs.log2 - Int.ofNat q.den.log2
+  let k := if q < (2:Rat)^e then e else e+1
+  if q < (2:Rat)^k then some k else none
+
+theorem upperBinade_sound (q : Rat) (k : Int)
+    (h : upperBinade q=some k) : q < (2:Rat)^k := by
+  let e : Int := Int.ofNat q.num.natAbs.log2 - Int.ofNat q.den.log2
+  let j := if q < (2:Rat)^e then e else e+1
+  change (if q < (2:Rat)^j then some j else none)=some k at h
+  by_cases hp : q < (2:Rat)^j
+  · have hk := Option.some.inj (show some j=some k by simpa only [if_pos hp] using h)
+    rw [←hk]
+    exact hp
+  · simp only [if_neg hp] at h
+    contradiction
+
+#guard upperBinade (0:Rat) == some 0
+#guard upperBinade (1:Rat) == some 1
+#guard upperBinade (1/2:Rat) == some 0
+#guard upperBinade (3/2:Rat) == some 1
+#guard upperBinade (1/3:Rat) == some (-1)
+#guard upperBinade ((2:Rat)^(-1074:Int)) == some (-1073)
+#print axioms upperBinade_sound
+end Pilot241Dag
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+open FloatLib.Floats.Formats.Flocq
+open FloatLib.Numerics (binaryRadix)
+
+def binadeBudget (fmt : FloatFormat) (k : Int) : Rat :=
+  (2:Rat)^(max (k-Int.ofNat (fmt.fracWidth+1)) fmt.minSubnormalExponent) / 2
+
+theorem halfUlp_binade (fmt : FloatFormat) (t : ℝ) (k : Int)
+    (ht : |t| < (2:ℝ)^k) : halfUlpAt fmt t ≤ (binadeBudget fmt k : ℝ) := by
+  let e := max (k-Int.ofNat (fmt.fracWidth+1)) fmt.minSubnormalExponent
+  have he : (binadeBudget fmt k : ℝ)=bpow binaryRadix e / 2 := by
+    simp [binadeBudget,e,Rat.cast_zpow,bpow,binaryRadix,FloatLib.Numerics.Radix.toReal]
+  rw [he]
+  change ulpAt fmt t / 2 ≤ bpow binaryRadix e / 2
+  apply div_le_div_of_nonneg_right _ (by norm_num)
+  by_cases hz : t=0
+  · subst t
+    have hprec : (0:ℤ) < Int.ofNat (fmt.fracWidth+1) :=
+      Int.natCast_pos.mpr (Nat.succ_pos fmt.fracWidth)
+    rw [ulpAt,ulp_zero_flt (β := binaryRadix) fmt.minSubnormalExponent
+      (Int.ofNat (fmt.fracWidth+1)) hprec]
+    exact (bpow_le_bpow_iff _ _ _).mpr (le_max_right _ _)
+  · have hm := magnitude_le_of_abs_lt_bpow binaryRadix t k hz (by
+      simpa [bpow,binaryRadix,FloatLib.Numerics.Radix.toReal] using ht)
+    rw [ulpAt,ulp.of_ne_zero _ _ t hz]
+    apply (bpow_le_bpow_iff _ _ _).mpr
+    simp only [cexp,fexpOf,fltExp,e]
+    exact max_le_max (by omega) (le_refl _)
+
+theorem word_halfUlp (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (x : Nat → Rat) (w : Nat → Model fmt) (i : Nat)
+    (hf : fmt.isIEEE=true) (hw : w i=wordStep fmt w (x i) (g i))
+    (hfinite : isFinite (w i)=true) (k : Int)
+    (hr : mag (gateValue (fun j => decodeQ (w j)) (x i) (g i)) < (2:Rat)^k) :
+    mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤ binadeBudget fmt k := by
+  let t := gateValue (fun j => decodeQ (w j)) (x i) (g i)
+  have ht : |(t:ℝ)| < (2:ℝ)^k := by
+    rw [mag_abs] at hr
+    exact_mod_cast hr
+  have hb := halfUlp_binade fmt (t:ℝ) k ht
+  have hround : |(decodeQ (w i):ℝ)-(t:ℝ)| ≤ halfUlpAt fmt (t:ℝ) := by
+    cases hg : g i with
+    | input =>
+      have hw' : w i=ofRat fmt (x i) := by simpa only [hg,wordStep] using hw
+      have hfin : isFinite (ofRat fmt (x i))=true := hw' ▸ hfinite
+      simpa only [t,hg,gateValue,hw',decode_real,toReal_ofRat_eq_roundAt (x i) hf hfin]
+        using abs_roundAt_sub_le fmt (x i:ℝ)
+    | add j l =>
+      have hw' : w i=add (w j) (w l) := by simpa only [hg,wordStep] using hw
+      have hfin : isFinite (add (w j) (w l))=true := hw' ▸ hfinite
+      simpa only [t,hg,gateValue,hw',Rat.cast_add,decode_real]
+        using abs_toReal_add_sub_le (w j) (w l) hf hfin
+    | sub j l =>
+      have hw' : w i=sub (w j) (w l) := by simpa only [hg,wordStep] using hw
+      have hfin : isFinite (sub (w j) (w l))=true := hw' ▸ hfinite
+      simpa only [t,hg,gateValue,hw',Rat.cast_sub,decode_real]
+        using abs_toReal_sub_sub_le (w j) (w l) hf hfin
+    | mul j l =>
+      have hw' : w i=mul (w j) (w l) := by simpa only [hg,wordStep] using hw
+      have hfin : isFinite (mul (w j) (w l))=true := hw' ▸ hfinite
+      simpa only [t,hg,gateValue,hw',Rat.cast_mul,decode_real]
+        using abs_toReal_mul_sub_le (w j) (w l) hf hfin
+    | cast j =>
+      have hw' : w i=w j := by simpa only [hg,wordStep] using hw
+      simp only [t,hg,gateValue,hw',sub_self,abs_zero]
+      exact (abs_nonneg _).trans (abs_roundAt_sub_le fmt (decodeQ (w j):ℝ))
+  rw [mag_abs,arithmeticResidual]
+  change |decodeQ (w i)-t| ≤ binadeBudget fmt k
+  exact_mod_cast (hround.trans hb)
+
+#print axioms halfUlp_binade
+#print axioms word_halfUlp
+
+def ulpHint (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n i : Nat) : Rat :=
+  let old := exactBeta fmt g inputs n i
+  match upperBinade (cap (preBall g inputs (fun _ => unitQ fmt) (etaAt fmt g) i)) with
+  | none => old
+  | some k => min old (binadeBudget fmt k)
+
+theorem ulpHint_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (x : Nat → Rat) (w : Nat → Model fmt) (n i : Nat)
+    (hf : fmt.isIEEE=true) (hw : w i=wordStep fmt w (x i) (g i))
+    (hfinite : isFinite (w i)=true)
+    (hpre : encl (preBall g inputs (fun _ => unitQ fmt) (etaAt fmt g) i)
+      (gateValue (fun j => decodeQ (w j)) (x i) (g i)))
+    (hb : mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤ exactBeta fmt g inputs n i) :
+    mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤ ulpHint fmt g inputs n i := by
+  unfold ulpHint
+  split
+  next => exact hb
+  next k hk =>
+    apply le_min hb
+    apply word_halfUlp fmt g x w i hf hw hfinite k
+    exact lt_of_le_of_lt (encl_cap _ _ hpre) (upperBinade_sound _ k hk)
+
+#print axioms ulpHint_sound
+end Pilot241IEEE
+
+namespace Pilot241Dag
+theorem rangeCheck_prefix (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit : Nat → Rat) (n i : Nat) (hi : i ≤ n)
+    (h : rangeCheck g inputs u eta limit n=true) :
+    rangeCheck g inputs u eta limit i=true := by
+  induction n with
+  | zero => have he : i=0 := by omega
+            subst i
+            exact h
+  | succ n ih =>
+    by_cases he : i=n+1
+    · subst i
+      exact h
+    · have h' : rangeCheck g inputs u eta limit n=true := by
+        simp only [rangeCheck,Bool.and_eq_true] at h
+        exact h.1
+      exact ih (by omega) h'
+#print axioms rangeCheck_prefix
+end Pilot241Dag
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+def ulpBeta (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n i : Nat) : Rat :=
+  if i < n then ulpHint fmt g inputs n i else 0
+
+theorem ulpBeta_le_exact (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n i : Nat) :
+    ulpBeta fmt g inputs n i ≤ exactBeta fmt g inputs n i := by
+  by_cases h : i < n
+  · simp only [ulpBeta,if_pos h,ulpHint]
+    split
+    · exact Rat.le_refl
+    · exact min_le_left _ _
+  · simp only [ulpBeta,exactBeta,if_neg h]
+    exact Rat.le_refl
+
+def ulpRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  if rangeCheck g inputs (fun _ => unitQ fmt) (etaAt fmt g) (fun _ => maxQ fmt) n then
+    some (fixedAnalyze g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs (fun _ => unitQ fmt) (etaAt fmt g) n i).1)
+      (ulpBeta fmt g inputs n) n roots)
+  else none
+end Pilot241IEEE
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+theorem ulpRefine_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (q : Nat → Rat) (n : Nat) (roots : Terms)
+    (hf : fmt.isIEEE = true) (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (q i))
+    (hlo : below n roots) (B C : Rat)
+    (h : ulpRefine fmt g inputs n roots=some (B,C)) :
+    let w := wordEval fmt g q n
+    let x := idealEval g q n
+    let base := fixedAnalyze g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs (fun _ => unitQ fmt) (etaAt fmt g) n i).1)
+      (exactBeta fmt g inputs n) n roots
+    (∀ i, i < n → isFinite (w i)=true) ∧
+      -B ≤ dot (fun j => decodeQ (w j)-x j) roots ∧
+      dot (fun j => decodeQ (w j)-x j) roots ≤ B ∧
+      B ≤ C ∧ B ≤ base.1 ∧ C ≤ base.2 := by
+  dsimp only
+  unfold ulpRefine at h
+  split at h
+  next hc =>
+    let x := idealEval g q n
+    let w := wordEval fmt g q n
+    let X := fun j => decodeQ (w j)
+    let u := fun _ : Nat => unitQ fmt
+    let eta := etaAt fmt g
+    let old := computedBeta g inputs u eta n
+    have hi : ∀ i, i < n → g i = .input → encl (inputs i) (x i) := by
+      intro i hi hg
+      simpa only [x,idealEval_literal g q hl n i hi hg] using hin i hi hg
+    have hid := idealEval_semantics g q hl n
+    have hword := wordEval_semantics fmt g q hl n
+    have hu : ∀ i, 0 ≤ u i := fun _ => unit_nonneg fmt
+    have heta : ∀ i, 0 ≤ eta i := by
+      intro i
+      unfold eta etaAt
+      cases g i <;> simp [under_nonneg]
+    have hstep : ∀ i, i < n → (∀ j, j < i → isFinite (w j)=true) →
+        mag (gateValue X (x i) (g i)) ≤ maxQ fmt →
+        isFinite (w i)=true ∧ mag (arithmeticResidual g x X i) ≤
+          u i*mag (gateValue X (x i) (g i))+eta i :=
+      fun i hi hp hr => word_contract fmt g x w i hf (hl i) (hword i hi) hp hr
+    have hguard := guardedEnclose_sound g inputs u eta (fun _ => maxQ fmt)
+      x X (fun i => isFinite (w i)=true) n hl hi hu hstep hc
+    have hround := roundedEnclose_sound g inputs u eta x X n hl hi hu heta
+      (fun i hi => (hguard i hi).2.2)
+    have hI : ∀ i, i < n → encl (enclose g inputs (fun _ => 0) n i) (x i) := by
+      apply enclose_sound g inputs (fun _ => 0) x x n hl hi
+      intro i hi
+      have he : x i=gateValue x (x i) (g i) := hid i hi
+      rw [← he]
+      simp [mag]
+    have hbeta : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤ ulpBeta fmt g inputs n i := by
+      intro i hi'
+      have hbase : mag (arithmeticResidual g x X i) ≤ old i := by
+        simpa only [old,computedBeta,if_pos hi'] using (hround i hi').2.2
+      have hex : mag (arithmeticResidual g x X i) ≤ exactBeta fmt g inputs n i := by
+        simp only [exactBeta,if_pos hi']
+        exact le_min hbase (exactHint_sound fmt g inputs x w old i (hword i hi') (hi i hi') hbase)
+      have hprefix := guardedEnclose_sound g inputs u eta (fun _ => maxQ fmt)
+        x X (fun j => isFinite (w j)=true) i hl
+        (fun j hj => hi j (by omega)) hu (fun j hj => hstep j (by omega))
+        (rangeCheck_prefix g inputs u eta (fun _ => maxQ fmt) n i (by omega) hc)
+      have hpre : encl (preBall g inputs u eta i) (gateValue X (x i) (g i)) :=
+        evalBall_sound _ X i (g i) (inputs i) (x i) (hl i)
+          (fun j hj => (hprefix j hj).2.1) (hi i hi')
+      simp only [ulpBeta,if_pos hi']
+      exact ulpHint_sound fmt g inputs x w n i hf (hword i hi') (hguard i hi').1 hpre hex
+    have hnonneg : ∀ i, 0 ≤ ulpBeta fmt g inputs n i := by
+      intro i
+      by_cases hi' : i < n
+      · exact Rat.le_trans (mag_nonneg _) (hbeta i hi')
+      · simp only [ulpBeta,if_neg hi']
+        exact Rat.le_refl
+    have hm := fixedAnalyze_sound_mono g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs u eta n i).1) x X
+      (ulpBeta fmt g inputs n) (exactBeta fmt g inputs n) n roots hl hI
+      (fun i hi => (hguard i hi).2.1) hid hnonneg hbeta
+      (ulpBeta_le_exact fmt g inputs n) hlo
+    have heq := Option.some.inj h
+    dsimp only at hm
+    rw [heq] at hm
+    exact ⟨fun i hi => (hguard i hi).1,hm⟩
+  next hc => contradiction
+
+
+#print axioms ulpRefine_sound
+end Pilot241IEEE
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+#guard binadeBudget FloatFormat.binary64 1 == (1/2^53:Rat)
+#guard binadeBudget FloatFormat.binary64 2 == (1/2^52:Rat)
+#guard binadeBudget FloatFormat.binary64 (-1073) == underQ FloatFormat.binary64
+#guard binadeBudget tinyFmt (-3) == (1/32:Rat)
+#guard match ulpRefine tinyFmt tinyGate (fun i => pt (tinyQ i)) 2 [(1,1)] with
+  | none => false
+  | some (B,C) => decide (1/256 ≤ B ∧ B ≤ C)
+#guard (ulpRefine FloatFormat.binary64 overflowGate (fun i => pt (overflowQ i)) 3 [(2,1)]).isNone
+#guard match ulpRefine FloatFormat.binary64 aliasGate (fun _ => pt 1) 2 [(1,1)] with
+  | none => false
+  | some (B,C) => decide (B=0 ∧ C=0)
+#guard match ulpRefine FloatFormat.binary64 complexPilotGate complexControlInput 42 [(30,1),(40,-1)],
+    exactRefine FloatFormat.binary64 complexPilotGate complexControlInput 42 [(30,1),(40,-1)] with
+  | some (B,C),some (D,E) => decide (2 ≤ B ∧ B ≤ C ∧ B < D ∧ C ≤ E)
+  | _,_ => false
+end Pilot241IEEE
