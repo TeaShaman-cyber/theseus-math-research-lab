@@ -3442,3 +3442,83 @@ theorem dispatchUlpRefine_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
 #guard (dispatchUlpRefine FloatFormat.binary64 overflowGate
     (fun _ => ⟨maxQ FloatFormat.binary64,0⟩) 3 [(2,1)]).isNone
 end Pilot241IEEE
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+def timingRatZero : Ball × Rat := (⟨0,0⟩,0)
+def timingRatStep (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (v : Nat → Ball × Rat) (i : Nat) : Ball × Rat :=
+  let A := evalBall (fun j => (v j).1) (inputs i) (g i)
+  let b := u i*cap A+eta i
+  (⟨A.c,A.r+b⟩,b)
+def timingRatTable (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n : Nat) : Array (Ball × Rat) :=
+  Pilot241Materialize.tab timingRatZero (timingRatStep g inputs u eta) n
+
+def timingRatGuard (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (f : Array (Ball × Rat)) : Nat → Bool
+  | 0 => true
+  | i+1 => timingRatGuard fmt g inputs f i &&
+      decide (cap (evalBall (fun j => (f[j]?.getD timingRatZero).1) (inputs i) (g i)) ≤ maxQ fmt)
+
+def timingRatUlp (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  let f := timingRatTable g inputs (fun _ => unitQ fmt) (etaAt fmt g) n
+  let F := fun j => (f[j]?.getD timingRatZero).1
+  if timingRatGuard fmt g inputs f n then
+    let a := timingRatTable g inputs (fun _ => 0) (fun _ => 0) n
+    let old := fun j => if j < n then (f[j]?.getD timingRatZero).2 else 0
+    let beta := fun i => if i < n then
+      let b := min (old i) (exactHint fmt g inputs old i)
+      match upperBinade (cap (evalBall F (inputs i) (g i))) with
+      | none => b
+      | some k => min b (binadeBudget fmt k)
+      else 0
+    some (fixedAnalyze g (fun j => (a[j]?.getD timingRatZero).1) F beta n roots)
+  else none
+
+def timingInput (s i : Nat) : Ball :=
+  if i < 10 then
+    let a := Int.ofNat (((s+1)*6364136223846793005 + (i+1)*1442695040888963407) % (2^53)) - Int.ofNat (2^52)
+    let r : Rat := if s%3=0 then 0 else if s%3=1 then 1/64 else 1
+    ⟨(a:Rat)/2^50,r⟩
+  else ⟨0,0⟩
+def timingRoots : Terms := [(30,1),(40,-1)]
+def timingCase (mode s : Nat) : Option (Rat × Rat) :=
+  if mode=0 then timingRatUlp FloatFormat.binary64 complexPilotGate (timingInput s) 42 timingRoots
+  else dispatchUlpRefine FloatFormat.binary64 complexPilotGate (timingInput s) 42 timingRoots
+
+def timingPass (mode : Nat) : IO (Nat × Int) := do
+  let t ← IO.monoNanosNow
+  let mut chk : Int := 0
+  for s in [:120] do
+    match timingCase mode s with
+    | none => throw (IO.userError "unexpected reject")
+    | some (b,c) => chk := chk + b.num % 1009 + c.num % 1009
+  let t2 ← IO.monoNanosNow
+  return (t2-t,chk)
+
+-- All equality controls are deterministic; elapsed time is advisory only.
+#eval do
+  for s in [:120] do
+    let a := timingCase 0 s
+    let b := timingCase 1 s
+    unless a.isSome && a==b do throw (IO.userError s!"IEEE mismatch {s}")
+  for s in [:6] do
+    unless timingCase 0 s == ulpRefine FloatFormat.binary64 complexPilotGate (timingInput s) 42 timingRoots do
+      throw (IO.userError s!"IEEE reference mismatch {s}")
+  let q := fun i => if i=0 then (⟨1/3,1/7⟩ : Ball) else timingInput 0 i
+  unless timingRatUlp FloatFormat.binary64 complexPilotGate q 42 timingRoots ==
+      dispatchUlpRefine FloatFormat.binary64 complexPilotGate q 42 timingRoots do
+    throw (IO.userError "IEEE rational fallback mismatch")
+  IO.println "IEEE_TIMING_EQUALITY 120 dyadic graphs, 6 reference controls, 1 fallback"
+  for i in [:7] do
+    let modes := if i%2=0 then [0,1] else [1,0]
+    for m in modes do
+      let (t,c) ← timingPass m
+      IO.println s!"IEEE_TIMING mode={m} ns={t} checksum={c}"
+end Pilot241IEEE
