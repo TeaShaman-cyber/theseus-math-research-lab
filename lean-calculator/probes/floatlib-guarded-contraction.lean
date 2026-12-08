@@ -2325,24 +2325,26 @@ def binadeBudget (fmt : FloatFormat) (k : Int) : Rat :=
 theorem halfUlp_binade (fmt : FloatFormat) (t : ℝ) (k : Int)
     (ht : |t| < (2:ℝ)^k) : halfUlpAt fmt t ≤ (binadeBudget fmt k : ℝ) := by
   let e := max (k-Int.ofNat (fmt.fracWidth+1)) fmt.minSubnormalExponent
-  have he : (binadeBudget fmt k : ℝ)=bpow binaryRadix e / 2 := by
-    simp [binadeBudget,e,Rat.cast_zpow,bpow,binaryRadix,FloatLib.Numerics.Radix.toReal]
+  have he : (binadeBudget fmt k : ℝ)=FloatLib.Floats.Formats.Flocq.bpow binaryRadix e / 2 := by
+    rw [FloatLib.Floats.Formats.Flocq.bpow_binaryRadix]
+    simp [binadeBudget,e,Rat.cast_zpow]
   rw [he]
-  change ulpAt fmt t / 2 ≤ bpow binaryRadix e / 2
+  change ulpAt fmt t / 2 ≤ FloatLib.Floats.Formats.Flocq.bpow binaryRadix e / 2
   apply div_le_div_of_nonneg_right _ (by norm_num)
   by_cases hz : t=0
   · subst t
-    have hprec : (0:ℤ) < Int.ofNat (fmt.fracWidth+1) :=
-      Int.natCast_pos.mpr (Nat.succ_pos fmt.fracWidth)
-    rw [ulpAt,ulp_zero_flt (β := binaryRadix) fmt.minSubnormalExponent
-      (Int.ofNat (fmt.fracWidth+1)) hprec]
+    have hzero : ulpAt fmt 0 = FloatLib.Floats.Formats.Flocq.bpow binaryRadix fmt.minSubnormalExponent :=
+      ulpAt_eq_of_abs_lt_minNormalAt fmt (by
+        simpa only [abs_zero,minNormalAt] using
+          FloatLib.Floats.Formats.Flocq.bpow.pos binaryRadix fmt.minNormalExponent)
+    rw [hzero]
     exact (bpow_le_bpow_iff _ _ _).mpr (le_max_right _ _)
   · have hm := magnitude_le_of_abs_lt_bpow binaryRadix t k hz (by
-      simpa [bpow,binaryRadix,FloatLib.Numerics.Radix.toReal] using ht)
+      simpa only [FloatLib.Floats.Formats.Flocq.bpow_binaryRadix] using ht)
     rw [ulpAt,ulp.of_ne_zero _ _ t hz]
     apply (bpow_le_bpow_iff _ _ _).mpr
-    simp only [cexp,fexpOf,fltExp,e]
-    exact max_le_max (by omega) (le_refl _)
+    simp only [cexp,fexpOf,fltExp,e,Int.ofNat_eq_natCast,Nat.cast_add,Nat.cast_one]
+    exact max_le_max (sub_le_sub_right hm _) (le_refl _)
 
 theorem word_halfUlp (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     (x : Nat → Rat) (w : Nat → Model fmt) (i : Nat)
@@ -2352,6 +2354,7 @@ theorem word_halfUlp (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤ binadeBudget fmt k := by
   let t := gateValue (fun j => decodeQ (w j)) (x i) (g i)
   have ht : |(t:ℝ)| < (2:ℝ)^k := by
+    change mag t < (2:Rat)^k at hr
     rw [mag_abs] at hr
     exact_mod_cast hr
   have hb := halfUlp_binade fmt (t:ℝ) k ht
