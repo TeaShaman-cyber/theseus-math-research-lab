@@ -1989,3 +1989,287 @@ def complexControlInput (i : Nat) : Ball := pt (complexControlQ i)
   | _,_ => false
 
 end Pilot241IEEE
+
+namespace Pilot241Dag
+
+def sterbenzPositive (A B : Ball) : Bool :=
+  decide (0 ≤ A.c-A.r ∧ 0 ≤ B.c-B.r ∧
+    A.c+A.r ≤ 2*(B.c-B.r) ∧ B.c+B.r ≤ 2*(A.c-A.r))
+
+def sterbenzCheck (A B : Ball) : Bool :=
+  sterbenzPositive A B || sterbenzPositive (bneg A) (bneg B)
+
+theorem encl_endpoints (A : Ball) (x : Rat) (h : encl A x) :
+    A.c-A.r ≤ x ∧ x ≤ A.c+A.r := by
+  unfold encl mag at h
+  split at h <;> grind
+
+theorem sterbenzPositive_sound (A B : Ball) (x y : Rat)
+    (hx : encl A x) (hy : encl B y) (h : sterbenzPositive A B = true) :
+    0 ≤ x ∧ 0 ≤ y ∧ x ≤ 2*y ∧ y ≤ 2*x := by
+  have hh : 0 ≤ A.c-A.r ∧ 0 ≤ B.c-B.r ∧
+      A.c+A.r ≤ 2*(B.c-B.r) ∧ B.c+B.r ≤ 2*(A.c-A.r) :=
+    of_decide_eq_true h
+  have ha := encl_endpoints A x hx
+  have hb := encl_endpoints B y hy
+  grind
+
+theorem sterbenzCheck_sound (A B : Ball) (x y : Rat)
+    (hx : encl A x) (hy : encl B y) (h : sterbenzCheck A B = true) :
+    0 ≤ x*y ∧ mag x ≤ 2*mag y ∧ mag y ≤ 2*mag x := by
+  simp only [sterbenzCheck,Bool.or_eq_true] at h
+  rcases h with hp | hn
+  · have hh := sterbenzPositive_sound A B x y hx hy hp
+    have hm := Rat.mul_nonneg hh.1 hh.2.1
+    simp only [mag,if_pos hh.1,if_pos hh.2.1]
+    exact ⟨hm,hh.2.2.1,hh.2.2.2⟩
+  · have hh := sterbenzPositive_sound (bneg A) (bneg B) (-x) (-y)
+      (encl_neg A x hx) (encl_neg B y hy) hn
+    have hm := Rat.mul_nonneg hh.1 hh.2.1
+    unfold mag
+    split <;> split <;> grind
+
+#print axioms encl_endpoints
+#print axioms sterbenzCheck_sound
+#guard sterbenzCheck ⟨3/2,1/8⟩ ⟨3/2,1/8⟩
+#guard sterbenzCheck ⟨-3/2,1/8⟩ ⟨-3/2,1/8⟩
+#guard !(sterbenzCheck ⟨1,0⟩ ⟨3,0⟩)
+#guard !(sterbenzCheck ⟨1,0⟩ ⟨-1,0⟩)
+#guard !(sterbenzCheck ⟨1,1⟩ ⟨1,1⟩)
+end Pilot241Dag
+
+namespace Pilot241Dag
+
+theorem matched_budget_mono (r t : Nat → Rat) (xs : Terms) (ys : BTerms)
+    (hm : Matches xs ys) (h : ∀ i, r i ≤ t i) :
+    bBudget r ys ≤ bBudget t ys := by
+  induction hm with
+  | nil => exact Rat.le_refl
+  | cons i w A xs ys hw hm ih =>
+    have hc : 0 ≤ cap A := Rat.le_trans (mag_nonneg w) (encl_cap A w hw)
+    have hmul := Rat.mul_le_mul_of_nonneg_left (h i) hc
+    simp only [bBudget]
+    grind
+
+theorem budget_mono (r t : Nat → Rat) (xs : Terms) (h : ∀ i, r i ≤ t i) :
+    budget r xs ≤ budget t xs := by
+  induction xs with
+  | nil => exact Rat.le_refl
+  | cons p xs ih =>
+    obtain ⟨i,w⟩ := p
+    have hh := Rat.mul_le_mul_of_nonneg_left (h i) (mag_nonneg w)
+    simp only [budget]
+    grind
+
+theorem forwardRad_mono (G : RankedContract) (r t : Nat → Rat)
+    (h : ∀ i, r i ≤ t i) (n : Nat) :
+    ∀ i, forwardRad G r n i ≤ forwardRad G t n i := by
+  induction n with
+  | zero => intro i; exact Rat.le_refl
+  | succ n ih =>
+    intro i
+    by_cases he : i=n
+    · subst i
+      simp only [forwardRad,if_true]
+      have hh := matched_budget_mono _ _ _ _ (G.paired n) ih
+      have ht := h n
+      grind
+    · simp only [forwardRad,if_neg he]
+      exact ih i
+
+def fixedAnalyze (g : Nat → ArithmeticGate) (I F : Nat → Ball)
+    (beta : Nat → Rat) (n : Nat) (roots : Terms) : Rat × Rat :=
+  let parents := fun i => if i < n then gateBalls I F (g i) else []
+  let S := reverseBalls parents n ⟨pointBalls roots,[]⟩
+  (bBudget beta S.done,budget (independentRad parents beta n) roots)
+
+-- A new local-contract oracle may tighten beta without changing the existing
+-- enclosing coefficient balls. No proof of a tighter forward pass is needed.
+theorem fixedAnalyze_sound_mono (g : Nat → ArithmeticGate) (I F : Nat → Ball)
+    (x X beta old : Nat → Rat) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hi : ∀ i, i < n → encl (I i) (x i))
+    (hf : ∀ i, i < n → encl (F i) (X i))
+    (hideal : ∀ i, i < n → x i=gateValue x (x i) (g i))
+    (hb : ∀ i, 0 ≤ beta i)
+    (he : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤ beta i)
+    (ht : ∀ i, beta i ≤ old i)
+    (hlo : below n roots) :
+    let a := fixedAnalyze g I F beta n roots
+    let b := fixedAnalyze g I F old n roots
+    (-a.1 ≤ dot (fun j => X j-x j) roots ∧
+    dot (fun j => X j-x j) roots ≤ a.1 ∧ a.1 ≤ a.2 ∧
+    a.1 ≤ b.1 ∧ a.2 ≤ b.2) := by
+  let G := prefixContract g n x X I F hl hi hf
+  let e := fun i => if i < n then arithmeticResidual g x X i else 0
+  let d := fun j => X j-x j
+  have hr : ∀ i, -beta i ≤ e i ∧ e i ≤ beta i := by
+    intro i
+    by_cases h : i < n
+    · have hmag := he i h
+      simp only [e,if_pos h]
+      unfold mag at hmag
+      split at hmag <;> grind
+    · simp [e,h] <;> grind
+  have hlocal : ∀ i, i < n → d i=dot d (G.parents i)+e i := by
+    intro i h
+    simpa only [d,G,prefixContract,e,if_pos h] using gate_local_eq g x X i (hideal i h)
+  have hh := ranked_contraction_computed G n d e beta roots hlo hlocal hb hr
+  have hs := sweep_sound G n d e (forwardRad G beta n) beta
+    ⟨roots,[]⟩ ⟨pointBalls roots,[]⟩ ⟨pointBalls_match roots,Matches.nil⟩
+    hlo hlocal (fun i hi => by rw [forwardRad_local G beta n i hi] <;> exact Rat.le_refl)
+    (forwardRad_nonneg G beta hb n) hb
+  have hB := matched_budget_mono beta old _ _ hs.2.2.1.2 ht
+  have hC := budget_mono (forwardRad G beta n) (forwardRad G old n) roots
+    (forwardRad_mono G beta old ht n)
+  have hp : (fun i => if i < n then gateBalls I F (g i) else [])=G.balls := rfl
+  have hrad (b : Nat → Rat) : independentRad G.balls b n=forwardRad G b n :=
+    funext (independentRad_eq G b n)
+  simp only [fixedAnalyze,hp,reverseBalls_eq,hrad]
+  exact ⟨hh.2.2.2.1,hh.2.2.2.2.1,hh.2.2.2.2.2,hB,hC⟩
+
+#print axioms matched_budget_mono
+#print axioms forwardRad_mono
+#print axioms fixedAnalyze_sound_mono
+end Pilot241Dag
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+-- Concrete first refinement: point literals can be rounded exactly once
+-- in the software Model; aliases never round. Use the existing forward
+-- enclosure for everything else. No new imported rules.
+def exactHint (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (old : Nat → Rat) (i : Nat) : Rat :=
+  match g i with
+  | .input => if (inputs i).r=0 then
+      mag (decodeQ (ofRat fmt (inputs i).c)-(inputs i).c) else old i
+  | .cast _ => 0
+  | _ => old i
+
+def exactBeta (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n i : Nat) : Rat :=
+  let old := computedBeta g inputs (fun _ => unitQ fmt) (etaAt fmt g) n
+  min (old i) (exactHint fmt g inputs old i)
+
+def exactRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  if rangeCheck g inputs (fun _ => unitQ fmt) (etaAt fmt g) (fun _ => maxQ fmt) n then
+    some (fixedAnalyze g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs (fun _ => unitQ fmt) (etaAt fmt g) n i).1)
+      (exactBeta fmt g inputs n) n roots)
+  else none
+
+theorem exactHint_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (x : Nat → Rat) (w : Nat → Model fmt) (old : Nat → Rat)
+    (i : Nat) (hw : w i=wordStep fmt w (x i) (g i))
+    (hin : g i = .input → encl (inputs i) (x i))
+    (hb : mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤ old i) :
+    mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤ exactHint fmt g inputs old i := by
+  cases hg : g i with
+  | input =>
+    by_cases hz : (inputs i).r=0
+    · have he := encl_endpoints (inputs i) (x i) (hin hg)
+      have hx : x i=(inputs i).c := by grind
+      have hw' : w i=ofRat fmt (x i) := by simpa only [hg,wordStep] using hw
+      simp only [exactHint,hg,if_pos hz,arithmeticResidual,gateValue,hw',hx] <;> exact Rat.le_refl
+    · simpa only [exactHint,hg,if_neg hz] using hb
+  | cast j =>
+    have hw' : w i=w j := by simpa only [hg,wordStep] using hw
+    simp [exactHint,hg,arithmeticResidual,gateValue,hw',mag]
+  | add j k => simpa only [exactHint,hg] using hb
+  | sub j k => simpa only [exactHint,hg] using hb
+  | mul j k => simpa only [exactHint,hg] using hb
+
+theorem exactRefine_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (q : Nat → Rat) (n : Nat) (roots : Terms)
+    (hf : fmt.isIEEE = true) (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (q i))
+    (hlo : below n roots) (B C : Rat)
+    (h : exactRefine fmt g inputs n roots=some (B,C)) :
+    let w := wordEval fmt g q n
+    let x := idealEval g q n
+    let base := analyze g inputs (fun _ => unitQ fmt) (etaAt fmt g) n roots
+    (∀ i, i < n → isFinite (w i)=true) ∧
+      -B ≤ dot (fun j => decodeQ (w j)-x j) roots ∧
+      dot (fun j => decodeQ (w j)-x j) roots ≤ B ∧
+      B ≤ C ∧ B ≤ base.1 ∧ C ≤ base.2 := by
+  dsimp only
+  unfold exactRefine at h
+  split at h
+  next hc =>
+    let x := idealEval g q n
+    let w := wordEval fmt g q n
+    let X := fun j => decodeQ (w j)
+    let u := fun _ : Nat => unitQ fmt
+    let eta := etaAt fmt g
+    let old := computedBeta g inputs u eta n
+    have hi : ∀ i, i < n → g i = .input → encl (inputs i) (x i) := by
+      intro i hi hg
+      simpa only [x,idealEval_literal g q hl n i hi hg] using hin i hi hg
+    have hid := idealEval_semantics g q hl n
+    have hword := wordEval_semantics fmt g q hl n
+    have hu : ∀ i, 0 ≤ u i := fun _ => unit_nonneg fmt
+    have heta : ∀ i, 0 ≤ eta i := by
+      intro i
+      unfold eta etaAt
+      cases g i <;> simp [under_nonneg]
+    have hstep : ∀ i, i < n → (∀ j, j < i → isFinite (w j)=true) →
+        mag (gateValue X (x i) (g i)) ≤ maxQ fmt →
+        isFinite (w i)=true ∧ mag (arithmeticResidual g x X i) ≤
+          u i*mag (gateValue X (x i) (g i))+eta i :=
+      fun i hi hp hr => word_contract fmt g x w i hf (hl i) (hword i hi) hp hr
+    have hguard := guardedEnclose_sound g inputs u eta (fun _ => maxQ fmt)
+      x X (fun i => isFinite (w i)=true) n hl hi hu hstep hc
+    have hround := roundedEnclose_sound g inputs u eta x X n hl hi hu heta
+      (fun i hi => (hguard i hi).2.2)
+    have hI : ∀ i, i < n → encl (enclose g inputs (fun _ => 0) n i) (x i) := by
+      apply enclose_sound g inputs (fun _ => 0) x x n hl hi
+      intro i hi
+      rw [← hid i hi]
+      simp [mag]
+    have hbeta : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤ exactBeta fmt g inputs n i := by
+      intro i hi'
+      have hbase : mag (arithmeticResidual g x X i) ≤ old i := by
+        simpa only [old,computedBeta,if_pos hi'] using (hround i hi').2.2
+      exact le_min hbase (exactHint_sound fmt g inputs x w old i (hword i hi') (hi i hi') hbase)
+    have hnonneg : ∀ i, 0 ≤ exactBeta fmt g inputs n i := by
+      intro i
+      by_cases hi' : i < n
+      · exact Rat.le_trans (mag_nonneg _) (hbeta i hi')
+      · unfold exactBeta
+        have hzero : old i=0 := by simp [old,computedBeta,hi']
+        have hnon : 0 ≤ exactHint fmt g inputs old i := by
+          unfold exactHint
+          split <;> simp_all only [hzero] <;> try split <;> simp_all [mag_nonneg]
+        exact le_min (by simpa only [old,computedBeta,if_neg hi'] using (Rat.le_refl : (0:Rat) ≤ 0)) hnon
+    have hm := fixedAnalyze_sound_mono g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs u eta n i).1) x X
+      (exactBeta fmt g inputs n) old n roots hl hI
+      (fun i hi => (hguard i hi).2.1) hid hnonneg hbeta
+      (fun i => min_le_left _ _) hlo
+    have hbase : fixedAnalyze g (enclose g inputs (fun _ => 0) n)
+        (fun i => (roundedEnclose g inputs u eta n i).1) old n roots =
+        analyze g inputs u eta n roots := rfl
+    have heq := Option.some.inj h
+    dsimp only at hm
+    rw [heq,hbase] at hm
+    exact ⟨fun i hi => (hguard i hi).1,hm⟩
+  next hc => contradiction
+
+#print axioms exactHint_sound
+#print axioms exactRefine_sound
+
+-- One literal (exactly representable) followed by a same-word alias.
+def aliasGate (i : Nat) : ArithmeticGate := if i=1 then .cast 0 else .input
+#guard match exactRefine FloatFormat.binary64 aliasGate (fun _ => pt 1) 2 [(1,1)] with
+  | some (B,C) => decide (B=0 ∧ C=0)
+  | none => false
+#guard match exactRefine FloatFormat.binary64 complexPilotGate complexControlInput 42 [(30,1),(40,-1)] with
+  | some (B,C) => decide (2 ≤ B ∧ B ≤ C ∧ B < (analyze complexPilotGate complexControlInput
+      (fun _ => unitQ FloatFormat.binary64) (etaAt FloatFormat.binary64 complexPilotGate) 42 [(30,1),(40,-1)]).1)
+  | none => false
+end Pilot241IEEE
