@@ -1039,4 +1039,291 @@ theorem arithmetic_contraction (g : Nat → ArithmeticGate) (n : Nat)
 
 #print axioms gate_local_eq
 #print axioms arithmetic_contraction
+
+def bneg (A : Ball) : Ball := ⟨-A.c,A.r⟩
+theorem encl_neg (A : Ball) (x : Rat) (h : encl A x) : encl (bneg A) (-x) := by
+  have he : -x - -A.c = -(x-A.c) := by grind
+  simp only [encl,bneg] at *
+  rw [he]
+  have hn : mag (-(x-A.c))=mag (x-A.c) := by unfold mag; split <;> split <;> grind
+  rw [hn]
+  exact h
+
+def evalBall (v : Nat → Ball) (input : Ball) : ArithmeticGate → Ball
+  | .input => input
+  | .add j k => badd (v j) (v k)
+  | .sub j k => badd (v j) (bneg (v k))
+  | .mul j k => bmul (v j) (v k)
+  | .cast j => v j
+
+theorem evalBall_sound (v : Nat → Ball) (x : Nat → Rat) (i : Nat)
+    (a : ArithmeticGate) (B : Ball) (b : Rat)
+    (h : gateLower i a) (hv : ∀ j, j<i → encl (v j) (x j))
+    (hb : a = .input → encl B b) : encl (evalBall v B a) (gateValue x b a) := by
+  cases a with
+  | input => exact hb rfl
+  | add j k => exact encl_add _ _ _ _ (hv j h.1) (hv k h.2)
+  | sub j k =>
+    have hh := encl_add _ _ _ _ (hv j h.1) (encl_neg _ _ (hv k h.2))
+    have he : x j-x k=x j+(-x k) := by grind
+    simp only [evalBall,gateValue,he]
+    exact hh
+  | mul j k => exact encl_mul _ _ _ _ (hv j h.1) (hv k h.2)
+  | cast j => exact hv j h
+
+-- Inputs describe the exact ideal input domain, not the realized rounded input.
+-- Local input conversion is included in beta, just as for every other gate.
+def enclose (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (beta : Nat → Rat) : Nat → Nat → Ball
+  | 0,_ => ⟨0,0⟩
+  | n+1,i => if i=n then
+      let A := evalBall (enclose g inputs beta n) (inputs n) (g n)
+      ⟨A.c,A.r+beta n⟩
+    else enclose g inputs beta n i
+
+theorem enclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (beta x X : Nat → Rat) (n : Nat)
+    (hl : ∀ i, gateLower i (g i))
+    (hi : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (he : ∀ i, i<n → mag (X i-gateValue X (x i) (g i))≤beta i) :
+    ∀ i, i<n → encl (enclose g inputs beta n i) (X i) := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    intro i hit
+    have hh := ih (fun j hj => hi j (by omega)) (fun j hj => he j (by omega))
+    by_cases h : i=n
+    · subst i
+      have ha := evalBall_sound (enclose g inputs beta n) X n (g n)
+        (inputs n) (x n) (hl n) hh (hi n (by omega))
+      have hc := encl_inflate _ _ _ _ ha (he n (by omega))
+      have eq : gateValue X (x n) (g n)+(X n-gateValue X (x n) (g n))=X n := by grind
+      rw [eq] at hc
+      simpa only [enclose,if_true] using hc
+    · have hlt : i<n := by omega
+      simpa only [enclose,if_neg h] using hh i hlt
+
+#print axioms enclose_sound
+
+def roundedEnclose (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) : Nat → Nat → Ball × Rat
+  | 0,_ => (⟨0,0⟩,0)
+  | n+1,i => if i=n then
+      let A := evalBall (fun j => (roundedEnclose g inputs u eta n j).1) (inputs n) (g n)
+      let b := u n*cap A+eta n
+      (⟨A.c,A.r+b⟩,b)
+    else roundedEnclose g inputs u eta n i
+
+theorem roundedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta x X : Nat → Rat) (n : Nat)
+    (hl : ∀ i, gateLower i (g i))
+    (hi : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
+    (he : ∀ i, i<n → mag (arithmeticResidual g x X i) ≤
+      u i*mag (gateValue X (x i) (g i))+eta i) :
+    ∀ i, i<n →
+      encl (roundedEnclose g inputs u eta n i).1 (X i) ∧
+      0≤(roundedEnclose g inputs u eta n i).2 ∧
+      mag (arithmeticResidual g x X i)≤(roundedEnclose g inputs u eta n i).2 := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    intro i hit
+    have hh := ih (fun j hj => hi j (by omega)) (fun j hj => he j (by omega))
+    by_cases h : i=n
+    · subst i
+      let A := evalBall (fun j => (roundedEnclose g inputs u eta n j).1) (inputs n) (g n)
+      let b := u n*cap A+eta n
+      have ha : encl A (gateValue X (x n) (g n)) :=
+        evalBall_sound _ X n (g n) (inputs n) (x n) (hl n) (fun j hj => (hh j hj).1) (hi n (by omega))
+      have hc := encl_cap _ _ ha
+      have hm := Rat.mul_le_mul_of_nonneg_left hc (hu n)
+      have hr : mag (arithmeticResidual g x X n)≤b := by
+        have h := he n (by omega)
+        dsimp [b]
+        grind
+      have hn : 0≤b := Rat.le_trans (mag_nonneg _) hr
+      have hball := encl_inflate _ _ _ _ ha hr
+      have eq : gateValue X (x n) (g n)+arithmeticResidual g x X n=X n := by
+        unfold arithmeticResidual
+        grind
+      rw [eq] at hball
+      simpa only [roundedEnclose,if_true] using And.intro hball (And.intro hn hr)
+    · have hlt : i<n := by omega
+      simpa only [roundedEnclose,if_neg h] using hh i hlt
+
+#print axioms roundedEnclose_sound
+
+-- Prefix-only contract: unused off-prefix nodes are empty, rather than
+-- requiring enclosures of arbitrary off-prefix semantic values.
+def prefixContract (g : Nat → ArithmeticGate) (n : Nat)
+    (x X : Nat → Rat) (I F : Nat → Ball)
+    (hl : ∀ i, gateLower i (g i))
+    (hi : ∀ i, i<n → encl (I i) (x i))
+    (hf : ∀ i, i<n → encl (F i) (X i)) : RankedContract where
+  parents i := if i<n then gateParents x X (g i) else []
+  balls i := if i<n then gateBalls I F (g i) else []
+  lower i := by
+    by_cases h : i<n
+    · simp only [if_pos h]
+      exact gate_parents_lower x X i (g i) (hl i)
+    · simp [if_neg h,below]
+  paired i := by
+    by_cases h : i<n
+    · simp only [if_pos h]
+      cases he : g i with
+      | input => exact Matches.nil
+      | add j k => exact Matches.cons j 1 _ _ _ (pt_encl 1) (Matches.cons k 1 _ _ _ (pt_encl 1) Matches.nil)
+      | sub j k => exact Matches.cons j 1 _ _ _ (pt_encl 1) (Matches.cons k (-1) _ _ _ (pt_encl (-1)) Matches.nil)
+      | cast j => exact Matches.cons j 1 _ _ _ (pt_encl 1) Matches.nil
+      | mul j k =>
+        have hh := hl i
+        rw [he] at hh
+        have hj : j<i := hh.1
+        have hk : k<i := hh.2
+        exact Matches.cons j _ _ _ _ (midpoint_encl _ _ _ _ (hf k (by omega)) (hi k (by omega)))
+          (Matches.cons k _ _ _ _ (midpoint_encl _ _ _ _ (hf j (by omega)) (hi j (by omega))) Matches.nil)
+    · simp only [if_neg h]
+      exact Matches.nil
+
+theorem computed_enclosure_contraction (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta x X : Nat → Rat) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
+    (he : ∀ i, i<n → mag (arithmeticResidual g x X i) ≤
+      u i*mag (gateValue X (x i) (g i))+eta i)
+    (hlo : below n roots) :
+    let I := enclose g inputs (fun _ => 0) n
+    let F := fun i => (roundedEnclose g inputs u eta n i).1
+    let beta := fun i => if i<n then (roundedEnclose g inputs u eta n i).2 else 0
+    ∃ G : RankedContract,
+      (∀ i, i<n → G.balls i=gateBalls I F (g i)) ∧
+      let S := bsweep G n ⟨pointBalls roots,[]⟩
+      S.live=[] ∧
+      -bBudget beta S.done ≤ dot (fun j => X j-x j) roots ∧
+      dot (fun j => X j-x j) roots ≤ bBudget beta S.done ∧
+      bBudget beta S.done ≤ budget (forwardRad G beta n) roots := by
+  dsimp only
+  let I := enclose g inputs (fun _ => 0) n
+  let F := fun i => (roundedEnclose g inputs u eta n i).1
+  let beta := fun i => if i<n then (roundedEnclose g inputs u eta n i).2 else 0
+  have hi : ∀ i, i<n → encl (I i) (x i) := by
+    apply enclose_sound g inputs (fun _ => 0) x x n hl hin
+    intro i hi
+    rw [←hideal i hi]
+    simp [mag] <;> grind
+  have hf := roundedEnclose_sound g inputs u eta x X n hl hin hu heta he
+  let G := prefixContract g n x X I F hl hi (fun i hi => (hf i hi).1)
+  have hb : ∀ i, 0≤beta i := by
+    intro i
+    by_cases h : i<n
+    · simpa only [beta,if_pos h] using (hf i h).2.1
+    · simp [beta,h] <;> grind
+  let e := fun i => if i<n then arithmeticResidual g x X i else 0
+  have hr : ∀ i, -beta i≤e i ∧ e i≤beta i := by
+    intro i
+    by_cases h : i<n
+    · have hmag := (hf i h).2.2
+      simp only [beta,e,if_pos h]
+      unfold mag at hmag
+      split at hmag <;> grind
+    · simp [beta,e,h] <;> grind
+  have hlocal : ∀ i, i<n → X i-x i=dot (fun j => X j-x j) (G.parents i)+e i := by
+    intro i h
+    simpa only [G,prefixContract,e,if_pos h] using gate_local_eq g x X i (hideal i h)
+  have hh := ranked_contraction_computed G n (fun j => X j-x j) e beta roots hlo hlocal hb hr
+  refine ⟨G,?_,hh.2.1,hh.2.2.2.1,hh.2.2.2.2.1,hh.2.2.2.2.2⟩
+  intro i h
+  simp only [G,prefixContract,if_pos h]
+  rfl
+
+#print axioms computed_enclosure_contraction
+
+-- The executable analyzer does not take x, X or any proof witness.
+def reverseBalls (parents : Nat → BTerms) : Nat → BState → BState
+  | 0,s => s
+  | n+1,s =>
+    let (A,rest) := takeB n s.live
+    reverseBalls parents n ⟨bInject A (parents n) rest,bInsert n A s.done⟩
+def independentRad (parents : Nat → BTerms) (beta : Nat → Rat) : Nat → Nat → Rat
+  | 0,_ => 0
+  | n+1,i => if i=n then bBudget (independentRad parents beta n) (parents n)+beta n
+    else independentRad parents beta n i
+theorem reverseBalls_eq (G : RankedContract) (n : Nat) (s : BState) :
+    reverseBalls G.balls n s=bsweep G n s := by
+  induction n generalizing s with
+  | zero => rfl
+  | succ n ih => simp only [reverseBalls,bsweep,bsweepStep,ih]
+theorem independentRad_eq (G : RankedContract) (beta : Nat → Rat) (n i : Nat) :
+    independentRad G.balls beta n i=forwardRad G beta n i := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    have hh : independentRad G.balls beta n=forwardRad G beta n := funext ih
+    simp only [independentRad,forwardRad,hh]
+
+def computedParents (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n : Nat) (i : Nat) : BTerms :=
+  if i<n then gateBalls (enclose g inputs (fun _ => 0) n)
+    (fun j => (roundedEnclose g inputs u eta n j).1) (g i) else []
+
+def computedBeta (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n : Nat) (i : Nat) : Rat :=
+  if i<n then (roundedEnclose g inputs u eta n i).2 else 0
+
+def analyze (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n : Nat) (roots : Terms) : Rat × Rat :=
+  let parents := computedParents g inputs u eta n
+  let beta := computedBeta g inputs u eta n
+  let S := reverseBalls parents n ⟨pointBalls roots,[]⟩
+  (bBudget beta S.done,budget (independentRad parents beta n) roots)
+
+theorem analyze_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta x X : Nat → Rat) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
+    (he : ∀ i, i<n → mag (arithmeticResidual g x X i) ≤
+      u i*mag (gateValue X (x i) (g i))+eta i)
+    (hlo : below n roots) :
+    -(analyze g inputs u eta n roots).1 ≤ dot (fun j => X j-x j) roots ∧
+    dot (fun j => X j-x j) roots ≤ (analyze g inputs u eta n roots).1 ∧
+    (analyze g inputs u eta n roots).1 ≤ (analyze g inputs u eta n roots).2 := by
+  let I := enclose g inputs (fun _ => 0) n
+  let F := fun i => (roundedEnclose g inputs u eta n i).1
+  let beta := computedBeta g inputs u eta n
+  have hi : ∀ i, i<n → encl (I i) (x i) := by
+    apply enclose_sound g inputs (fun _ => 0) x x n hl hin
+    intro i hi
+    rw [←hideal i hi]
+    simp [mag] <;> grind
+  have hf := roundedEnclose_sound g inputs u eta x X n hl hin hu heta he
+  let G := prefixContract g n x X I F hl hi (fun i hi => (hf i hi).1)
+  have hp : computedParents g inputs u eta n=G.balls := rfl
+  have hb : ∀ i, 0≤beta i := by
+    intro i
+    by_cases h : i<n
+    · simpa only [beta,computedBeta,if_pos h] using (hf i h).2.1
+    · simp [beta,computedBeta,h] <;> grind
+  let e := fun i => if i<n then arithmeticResidual g x X i else 0
+  have hr : ∀ i, -beta i≤e i ∧ e i≤beta i := by
+    intro i
+    by_cases h : i<n
+    · have hmag := (hf i h).2.2
+      simp only [beta,computedBeta,e,if_pos h]
+      unfold mag at hmag
+      split at hmag <;> grind
+    · simp [beta,computedBeta,e,h] <;> grind
+  have hlocal : ∀ i, i<n → X i-x i=dot (fun j => X j-x j) (G.parents i)+e i := by
+    intro i h
+    simpa only [G,prefixContract,e,if_pos h] using gate_local_eq g x X i (hideal i h)
+  have hh := ranked_contraction_computed G n (fun j => X j-x j) e beta roots hlo hlocal hb hr
+  have hrad : independentRad G.balls beta n=forwardRad G beta n := funext (independentRad_eq G beta n)
+  simp only [analyze,hp,← show beta=computedBeta g inputs u eta n from rfl,reverseBalls_eq,hrad]
+  exact ⟨hh.2.2.2.1,hh.2.2.2.2.1,hh.2.2.2.2.2⟩
+
+#print axioms analyze_sound
 end Pilot241Dag
