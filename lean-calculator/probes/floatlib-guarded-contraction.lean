@@ -4766,6 +4766,25 @@ open FloatLib.Floats
 open FloatLib.Floats.Formats.BinaryInterchange
 open FloatLib.Floats.Formats.BinaryInterchange.Model
 
+-- Isolate the point hint from the recursive old budget.
+set_option maxHeartbeats 2000000 in
+theorem exactHint_nonneg_aux (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (old : Nat → Rat) (i : Nat)
+    (h0 : 0 ≤ old i) : 0 ≤ exactHint fmt g inputs old i := by
+  cases hg : g i with
+  | input =>
+    simp only [exactHint,hg]
+    split
+    · exact mag_nonneg _
+    · exact h0
+  | add j k => simpa only [exactHint,hg] using h0
+  | sub j k => simpa only [exactHint,hg] using h0
+  | mul j k => simpa only [exactHint,hg] using h0
+  | cast j =>
+    simp only [exactHint,hg]
+    exact Rat.le_refl
+
+set_option maxHeartbeats 2000000 in
 theorem ieeeBeta_nonneg (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     (inputs : Nat → Ball) (n i : Nat)
     (hin : ∀ j, j < n → 0 ≤ (inputs j).r) :
@@ -4775,17 +4794,8 @@ theorem ieeeBeta_nonneg (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     cases hg : g j <;> simp [etaAt,hg,under_nonneg]
   have h0 : 0 ≤ old i := computedBeta_nonneg g inputs _ _ n i hin
     (fun _ => unit_nonneg fmt) he
-  have hh : 0 ≤ exactHint fmt g inputs old i := by
-    cases hg : g i with
-    | input =>
-      rw [exactHint,hg]
-      split
-      · exact mag_nonneg _
-      · exact h0
-    | add j k => simpa only [exactHint,hg] using h0
-    | sub j k => simpa only [exactHint,hg] using h0
-    | mul j k => simpa only [exactHint,hg] using h0
-    | cast j => simp only [exactHint,hg]; exact Rat.le_refl
+  have hh : 0 ≤ exactHint fmt g inputs old i :=
+    exactHint_nonneg_aux fmt g inputs old i h0
   have hx : 0 ≤ exactBeta fmt g inputs n i := by
     by_cases hi : i < n
     · simp only [exactBeta,if_pos hi]
