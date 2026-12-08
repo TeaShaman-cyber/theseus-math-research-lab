@@ -3522,3 +3522,397 @@ def timingPass (mode : Nat) : IO (Nat × Int) := do
       let (t,c) ← timingPass m
       IO.println s!"IEEE_TIMING mode={m} ns={t} checksum={c}"
 end Pilot241IEEE
+
+namespace Pilot241Dag
+def nestedBall (A B : Ball) : Prop :=
+  A.c = B.c ∧ 0 ≤ A.r ∧ A.r ≤ B.r
+
+theorem nestedBall_refl (A : Ball) (h : 0 ≤ A.r) : nestedBall A A :=
+  ⟨rfl,h,Rat.le_refl⟩
+
+theorem nestedBall_cap (A B : Ball) (h : nestedBall A B) : cap A ≤ cap B := by
+  rcases h with ⟨hc,_,hr⟩
+  unfold cap
+  rw [hc]
+  grind
+
+theorem nestedBall_add (A A' B B' : Ball)
+    (ha : nestedBall A A') (hb : nestedBall B B') :
+    nestedBall (badd A B) (badd A' B') := by
+  rcases ha with ⟨hc,ha,hr⟩
+  rcases hb with ⟨hd,hb,hs⟩
+  refine ⟨?_,Rat.add_nonneg ha hb,?_⟩
+  · simp only [badd,hc,hd]
+  · change A.r+B.r ≤ A'.r+B'.r
+    grind
+
+theorem nestedBall_neg (A B : Ball) (h : nestedBall A B) :
+    nestedBall (bneg A) (bneg B) := by
+  rcases h with ⟨hc,h0,hr⟩
+  exact ⟨by simp only [bneg,hc],h0,hr⟩
+
+theorem nestedBall_mul (A A' B B' : Ball)
+    (ha : nestedBall A A') (hb : nestedBall B B') :
+    nestedBall (bmul A B) (bmul A' B') := by
+  rcases ha with ⟨hc,ha,hr⟩
+  rcases hb with ⟨hd,hb,hs⟩
+  have ha' : 0 ≤ A'.r := Rat.le_trans ha hr
+  have h1 := Rat.mul_le_mul_of_nonneg_left hs (mag_nonneg A'.c)
+  have h2 := Rat.mul_le_mul_of_nonneg_left hr (mag_nonneg B'.c)
+  have h3 := Rat.mul_le_mul_of_nonneg_right hr hb
+  have h4 := Rat.mul_le_mul_of_nonneg_left hs ha'
+  refine ⟨?_,?_,?_⟩
+  · simp only [bmul,hc,hd]
+  · exact Rat.add_nonneg (Rat.add_nonneg (Rat.mul_nonneg (mag_nonneg _) hb)
+      (Rat.mul_nonneg (mag_nonneg _) ha)) (Rat.mul_nonneg ha hb)
+  · simp only [bmul,hc,hd]
+    grind
+
+theorem nestedBall_inflate (A B : Ball) (a b : Rat)
+    (h : nestedBall A B) (ha : 0 ≤ a) (hab : a ≤ b) :
+    nestedBall ⟨A.c,A.r+a⟩ ⟨B.c,B.r+b⟩ := by
+  rcases h with ⟨hc,h0,hr⟩
+  exact ⟨hc,Rat.add_nonneg h0 ha,by grind⟩
+
+theorem nestedBall_eval (v w : Nat → Ball) (A B : Ball)
+    (g : ArithmeticGate) (h : ∀ j, nestedBall (v j) (w j))
+    (hAB : nestedBall A B) : nestedBall (evalBall v A g) (evalBall w B g) := by
+  cases g with
+  | input => exact hAB
+  | add j k => exact nestedBall_add _ _ _ _ (h j) (h k)
+  | sub j k => exact nestedBall_add _ _ _ _ (h j) (nestedBall_neg _ _ (h k))
+  | mul j k => exact nestedBall_mul _ _ _ _ (h j) (h k)
+  | cast j => exact h j
+
+theorem enclose_nested (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (a b : Nat → Rat) (n i : Nat)
+    (hinput : ∀ j, 0 ≤ (inputs j).r)
+    (h0 : ∀ j, 0 ≤ a j) (hab : ∀ j, a j ≤ b j) :
+    nestedBall (enclose g inputs a n i) (enclose g inputs b n i) := by
+  induction n generalizing i with
+  | zero => exact ⟨rfl,Rat.le_refl,Rat.le_refl⟩
+  | succ n ih =>
+    by_cases h : i = n
+    · subst i
+      simp only [enclose,if_true]
+      exact nestedBall_inflate _ _ _ _ (nestedBall_eval _ _ _ _ _ ih
+        (nestedBall_refl _ (hinput n))) (h0 n) (hab n)
+    · simp only [enclose,if_neg h]
+      exact ih i
+
+#print axioms nestedBall_cap
+#print axioms nestedBall_mul
+#print axioms nestedBall_eval
+#print axioms enclose_nested
+end Pilot241Dag
+
+namespace Pilot241Dag
+-- The old budget is an independently valid cap; the new oracle may use
+-- the smaller pre-round ball. No monotonicity of the oracle is assumed.
+def refinedEnclose (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old : Nat → Rat) (oracle : Nat → Ball → Rat) : Nat → Nat → Ball × Rat
+  | 0,_ => (⟨0,0⟩,0)
+  | n+1,i => if i = n then
+      let A := evalBall (fun j => (refinedEnclose g inputs old oracle n j).1) (inputs n) (g n)
+      let b := min (old n) (oracle n A)
+      (⟨A.c,A.r+b⟩,b)
+    else refinedEnclose g inputs old oracle n i
+
+theorem refinedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old : Nat → Rat) (oracle : Nat → Ball → Rat) (x X : Nat → Rat) (n : Nat)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (x i))
+    (hold : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤ old i)
+    (hnew : ∀ i, i < n → ∀ A, encl A (gateValue X (x i) (g i)) →
+      mag (arithmeticResidual g x X i) ≤ oracle i A) :
+    ∀ i, i < n → encl (refinedEnclose g inputs old oracle n i).1 (X i) ∧
+      mag (arithmeticResidual g x X i) ≤ (refinedEnclose g inputs old oracle n i).2 ∧
+      (refinedEnclose g inputs old oracle n i).2 ≤ old i := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    have hh := ih (fun i hi => hin i (by omega)) (fun i hi => hold i (by omega))
+      (fun i hi => hnew i (by omega))
+    intro i hi
+    by_cases h : i = n
+    · subst i
+      let A := evalBall (fun j => (refinedEnclose g inputs old oracle n j).1) (inputs n) (g n)
+      have ha : encl A (gateValue X (x n) (g n)) :=
+        evalBall_sound _ X n (g n) (inputs n) (x n) (hl n)
+          (fun j hj => (hh j hj).1) (hin n (by omega))
+      have hb : mag (arithmeticResidual g x X n) ≤ min (old n) (oracle n A) := by
+        have h1 := hold n (by omega)
+        have h2 := hnew n (by omega) A ha
+        grind
+      have hc := encl_inflate _ _ _ _ ha hb
+      have eq : gateValue X (x n) (g n)+arithmeticResidual g x X n = X n := by
+        simp only [arithmeticResidual]
+        grind
+      rw [eq] at hc
+      simp only [refinedEnclose,if_true]
+      exact ⟨hc,hb,by grind⟩
+    · simp only [refinedEnclose,if_neg h]
+      exact hh i (by omega)
+
+theorem refinedEnclose_nested (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old : Nat → Rat) (oracle : Nat → Ball → Rat) (n i : Nat)
+    (hin : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ j, 0 ≤ old j)
+    (hn : ∀ j A, 0 ≤ oracle j A) :
+    nestedBall (refinedEnclose g inputs old oracle n i).1 (enclose g inputs old n i) := by
+  induction n generalizing i with
+  | zero => exact ⟨rfl,Rat.le_refl,Rat.le_refl⟩
+  | succ n ih =>
+    by_cases h : i = n
+    · subst i
+      simp only [refinedEnclose,enclose,if_true]
+      apply nestedBall_inflate
+      · exact nestedBall_eval _ _ _ _ _ ih (nestedBall_refl _ (hin n))
+      · have h1 := ho n
+        have h2 := hn n (evalBall (fun j => (refinedEnclose g inputs old oracle n j).1)
+          (inputs n) (g n))
+        grind
+      · grind
+    · simp only [refinedEnclose,enclose,if_neg h]
+      exact ih i
+
+#print axioms refinedEnclose_sound
+#print axioms refinedEnclose_nested
+end Pilot241Dag
+
+namespace Pilot241Threshold
+def refine (old low t q : Rat) : Rat :=
+  if q < t then min old low else old
+
+theorem refine_le_old (old low t q : Rat) : refine old low t q ≤ old := by
+  unfold refine
+  split <;> grind
+theorem refine_nonneg (old low t q : Rat) (ho : 0 ≤ old) (hl : 0 ≤ low) :
+    0 ≤ refine old low t q := by
+  unfold refine
+  split <;> grind
+theorem refine_mono (old low t a b : Rat) (hab : a ≤ b) :
+    refine old low t a ≤ refine old low t b := by
+  by_cases hb : b < t
+  · have ha : a < t := by grind
+    simp [refine,ha,hb]
+  · simp only [refine,if_neg hb]
+    exact refine_le_old old low t a
+theorem refine_sound (old low t q e : Rat) (ho : e ≤ old)
+    (hl : q < t → e ≤ low) : e ≤ refine old low t q := by
+  by_cases h : q < t
+  · have h' := hl h
+    simp only [refine,if_pos h]
+    grind
+  · simpa only [refine,if_neg h] using ho
+
+def target (old low t ideal : Rat) : Bool := decide (ideal < t ∧ low < old)
+
+theorem skip_exact (old low t ideal q : Rat) (hq : ideal ≤ q)
+    (hs : target old low t ideal = false) :
+    refine old low t q = old := by
+  by_cases h : q < t
+  · have hi : ideal < t := by grind
+    have hl : old ≤ low := by
+      by_cases hh : low < old
+      · simp [target,hi,hh] at hs
+      · grind
+    simp only [refine,if_pos h]
+    grind
+  · simp [refine,h]
+
+#guard refine 1 (1/2) 1 (1-1/1024) == (1/2:Rat)
+#guard refine 1 (1/2) 1 1 == (1:Rat)
+#guard refine 1 (1/2) 1 (1+1/1024) == (1:Rat)
+#guard target 1 (1/2) 1 1 == false
+#guard target 1 (1/2) 1 (1-1/1024) == true
+#print axioms refine_le_old
+#print axioms refine_nonneg
+#print axioms refine_mono
+#print axioms refine_sound
+#print axioms skip_exact
+end Pilot241Threshold
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+-- The old beta remains an independently valid cap. Both policies
+-- use a checked strict threshold, so no binade-search completeness is needed.
+def adaptiveBinade (single : Bool) (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (i : Nat) (A : Ball) : Option Int :=
+  if single then
+    (upperBinade (cap (preBall g inputs (fun _ => unitQ fmt) (etaAt fmt g) i))).map (fun k => k-1)
+  else upperBinade (cap A)
+
+def adaptiveOracle (single : Bool) (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n i : Nat) (A : Ball) : Rat :=
+  let old := ulpBeta fmt g inputs n i
+  match adaptiveBinade single fmt g inputs i A with
+  | none => old
+  | some k => if cap A < (2:Rat)^k then binadeBudget fmt k else old
+
+theorem adaptiveOracle_sound (single : Bool) (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (x : Nat → Rat) (w : Nat → Model fmt) (n i : Nat)
+    (hf : fmt.isIEEE=true) (hw : w i=wordStep fmt w (x i) (g i))
+    (hfinite : isFinite (w i)=true)
+    (hold : mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤ ulpBeta fmt g inputs n i)
+    (A : Ball) (hA : encl A (gateValue (fun j => decodeQ (w j)) (x i) (g i))) :
+    mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤
+      adaptiveOracle single fmt g inputs n i A := by
+  unfold adaptiveOracle
+  split
+  next => exact hold
+  next k hk =>
+    split
+    next ht =>
+      exact word_halfUlp fmt g x w i hf hw hfinite k
+        (lt_of_le_of_lt (encl_cap _ _ hA) ht)
+    next => exact hold
+
+def adaptiveBeta (single : Bool) (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n i : Nat) : Rat :=
+  (refinedEnclose g inputs (ulpBeta fmt g inputs n)
+    (adaptiveOracle single fmt g inputs n) n i).2
+
+def adaptiveRefine (single : Bool) (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  if rangeCheck g inputs (fun _ => unitQ fmt) (etaAt fmt g) (fun _ => maxQ fmt) n then
+    some (fixedAnalyze g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs (fun _ => unitQ fmt) (etaAt fmt g) n i).1)
+      (adaptiveBeta single fmt g inputs n) n roots)
+  else none
+
+theorem refinedEnclose_outside (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old : Nat → Rat) (oracle : Nat → Ball → Rat) (n i : Nat) (hi : n ≤ i) :
+    refinedEnclose g inputs old oracle n i = (⟨0,0⟩,0) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have hne : i ≠ n := by omega
+    simp only [refinedEnclose,if_neg hne]
+    exact ih (by omega)
+
+theorem adaptiveRefine_sound (single : Bool) (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (q : Nat → Rat) (n : Nat) (roots : Terms)
+    (hf : fmt.isIEEE = true) (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (q i))
+    (hlo : below n roots) (B C : Rat)
+    (h : adaptiveRefine single fmt g inputs n roots=some (B,C)) :
+    let w := wordEval fmt g q n
+    let x := idealEval g q n
+    let base := fixedAnalyze g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs (fun _ => unitQ fmt) (etaAt fmt g) n i).1)
+      (ulpBeta fmt g inputs n) n roots
+    (∀ i, i < n → isFinite (w i)=true) ∧
+      -B ≤ dot (fun j => decodeQ (w j)-x j) roots ∧
+      dot (fun j => decodeQ (w j)-x j) roots ≤ B ∧
+      B ≤ C ∧ B ≤ base.1 ∧ C ≤ base.2 := by
+  dsimp only
+  unfold adaptiveRefine at h
+  split at h
+  next hc =>
+    let x := idealEval g q n
+    let base := fixedAnalyze g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs (fun _ => unitQ fmt) (etaAt fmt g) n i).1)
+      (exactBeta fmt g inputs n) n roots
+    (∀ i, i < n → isFinite (w i)=true) ∧
+      -B ≤ dot (fun j => decodeQ (w j)-x j) roots ∧
+      dot (fun j => decodeQ (w j)-x j) roots ≤ B ∧
+      B ≤ C ∧ B ≤ base.1 ∧ C ≤ base.2 := by
+  dsimp only
+  unfold ulpRefine at h
+  split at h
+  next hc =>
+    let x := idealEval g q n
+    let w := wordEval fmt g q n
+    let X := fun j => decodeQ (w j)
+    let u := fun _ : Nat => unitQ fmt
+    let eta := etaAt fmt g
+    let old := computedBeta g inputs u eta n
+    have hi : ∀ i, i < n → g i = .input → encl (inputs i) (x i) := by
+      intro i hi hg
+      simpa only [x,idealEval_literal g q hl n i hi hg] using hin i hi hg
+    have hid := idealEval_semantics g q hl n
+    have hword := wordEval_semantics fmt g q hl n
+    have hu : ∀ i, 0 ≤ u i := fun _ => unit_nonneg fmt
+    have heta : ∀ i, 0 ≤ eta i := by
+      intro i
+      unfold eta etaAt
+      cases g i <;> simp [under_nonneg]
+    have hstep : ∀ i, i < n → (∀ j, j < i → isFinite (w j)=true) →
+        mag (gateValue X (x i) (g i)) ≤ maxQ fmt →
+        isFinite (w i)=true ∧ mag (arithmeticResidual g x X i) ≤
+          u i*mag (gateValue X (x i) (g i))+eta i :=
+      fun i hi hp hr => word_contract fmt g x w i hf (hl i) (hword i hi) hp hr
+    have hguard := guardedEnclose_sound g inputs u eta (fun _ => maxQ fmt)
+      x X (fun i => isFinite (w i)=true) n hl hi hu hstep hc
+    have hround := roundedEnclose_sound g inputs u eta x X n hl hi hu heta
+      (fun i hi => (hguard i hi).2.2)
+    have hI : ∀ i, i < n → encl (enclose g inputs (fun _ => 0) n i) (x i) := by
+      apply enclose_sound g inputs (fun _ => 0) x x n hl hi
+      intro i hi
+      have he : x i=gateValue x (x i) (g i) := hid i hi
+      rw [← he]
+      simp [mag]
+    have hbeta : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤ ulpBeta fmt g inputs n i := by
+      intro i hi'
+      have hbase : mag (arithmeticResidual g x X i) ≤ old i := by
+        simpa only [old,computedBeta,if_pos hi'] using (hround i hi').2.2
+      have hex : mag (arithmeticResidual g x X i) ≤ exactBeta fmt g inputs n i := by
+        simp only [exactBeta,if_pos hi']
+        exact le_min hbase (exactHint_sound fmt g inputs x w old i (hword i hi') (hi i hi') hbase)
+      have hprefix := guardedEnclose_sound g inputs u eta (fun _ => maxQ fmt)
+        x X (fun j => isFinite (w j)=true) i hl
+        (fun j hj => hi j (by omega)) hu (fun j hj => hstep j (by omega))
+        (rangeCheck_prefix g inputs u eta (fun _ => maxQ fmt) n i (by omega) hc)
+      have hpre : encl (preBall g inputs u eta i) (gateValue X (x i) (g i)) :=
+        evalBall_sound _ X i (g i) (inputs i) (x i) (hl i)
+          (fun j hj => (hprefix j hj).2.1) (hi i hi')
+      simp only [ulpBeta,if_pos hi']
+      exact ulpHint_sound fmt g inputs x w n i hf (hword i hi') (hguard i hi').1 hpre hex
+
+    have hnew : ∀ i, i < n → ∀ A, encl A (gateValue X (x i) (g i)) →
+        mag (arithmeticResidual g x X i) ≤ adaptiveOracle single fmt g inputs n i A := by
+      intro i hi' A hA
+      exact adaptiveOracle_sound single fmt g inputs x w n i hf (hword i hi')
+        (hguard i hi').1 (hbeta i hi') A hA
+    have hr := refinedEnclose_sound g inputs (ulpBeta fmt g inputs n)
+      (adaptiveOracle single fmt g inputs n) x X n hl hi hbeta hnew
+    have he : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤
+        adaptiveBeta single fmt g inputs n i := fun i hi' => (hr i hi').2.1
+    have hnonneg : ∀ i, 0 ≤ adaptiveBeta single fmt g inputs n i := by
+      intro i
+      by_cases hi' : i < n
+      · exact Rat.le_trans (mag_nonneg _) (he i hi')
+      · simp only [adaptiveBeta,refinedEnclose_outside _ _ _ _ _ _ (by omega : n ≤ i)] <;> exact Rat.le_refl
+    have hle : ∀ i, adaptiveBeta single fmt g inputs n i ≤ ulpBeta fmt g inputs n i := by
+      intro i
+      by_cases hi' : i < n
+      · exact (hr i hi').2.2
+      · simp only [adaptiveBeta,refinedEnclose_outside _ _ _ _ _ _ (by omega : n ≤ i),
+          ulpBeta,if_neg hi'] <;> exact Rat.le_refl
+    have hm := fixedAnalyze_sound_mono g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs u eta n i).1) x X
+      (adaptiveBeta single fmt g inputs n) (ulpBeta fmt g inputs n) n roots hl hI
+      (fun i hi => (hguard i hi).2.1) hid hnonneg he hle hlo
+    have heq := Option.some.inj h
+    dsimp only at hm
+    rw [heq] at hm
+    exact ⟨fun i hi => (hguard i hi).1,hm⟩
+  next hc => contradiction
+
+#print axioms adaptiveOracle_sound
+#print axioms refinedEnclose_outside
+#print axioms adaptiveRefine_sound
+
+-- Keep the overflow guard and alias zero behavior.
+#guard (adaptiveRefine false FloatFormat.binary64 aliasGate
+  (fun _ => ⟨1,0⟩) 2 [(1,1)]) == some (0,0)
+#guard (adaptiveRefine true FloatFormat.binary64 aliasGate
+  (fun _ => ⟨1,0⟩) 2 [(1,1)]) == some (0,0)
+#guard (adaptiveRefine false FloatFormat.binary64 overflowGate
+  (fun _ => ⟨maxQ FloatFormat.binary64,0⟩) 3 [(2,1)]).isNone
+end Pilot241IEEE
