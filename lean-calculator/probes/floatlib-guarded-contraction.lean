@@ -1827,3 +1827,165 @@ def tinyQ (_ : Nat) : Rat := 1/16
   | some (B,C) => decide (1/256 ≤ B ∧ B ≤ C)
 
 end Pilot241IEEE
+
+namespace Pilot241Dag
+-- Inputs 0..9: a,b,c,z,s (real,imaginary). Common p=b*c at 14,15.
+-- Unfused complex multiplication uses four scalar products and two sums.
+def complexPilotGate : Nat → ArithmeticGate
+  | 10 => .mul 2 4
+  | 11 => .mul 3 5
+  | 12 => .mul 2 5
+  | 13 => .mul 3 4
+  | 14 => .sub 10 11
+  | 15 => .add 12 13
+  | 16 => .mul 14 8
+  | 17 => .mul 15 9
+  | 18 => .mul 14 9
+  | 19 => .mul 15 8
+  | 20 => .sub 16 17
+  | 21 => .add 18 19
+  | 22 => .mul 6 8
+  | 23 => .mul 7 9
+  | 24 => .mul 6 9
+  | 25 => .mul 7 8
+  | 26 => .sub 22 23
+  | 27 => .add 24 25
+  | 28 => .add 0 20
+  | 29 => .add 1 21
+  | 30 => .add 28 26
+  | 31 => .add 29 27
+  | 32 => .add 6 14
+  | 33 => .add 7 15
+  | 34 => .mul 32 8
+  | 35 => .mul 33 9
+  | 36 => .mul 32 9
+  | 37 => .mul 33 8
+  | 38 => .sub 34 35
+  | 39 => .add 36 37
+  | 40 => .add 0 38
+  | 41 => .add 1 39
+  | _ => .input
+
+theorem complexPilot_rank (i : Nat) : gateLower i (complexPilotGate i) := by
+  unfold complexPilotGate
+  split <;> simp_all [gateLower] <;> omega
+
+theorem complex_distrib_real (a pr pi zr zi sr si : Rat) :
+    (a+(pr*sr-pi*si))+(zr*sr-zi*si)=a+((zr+pr)*sr-(zi+pi)*si) := by grind
+
+theorem complex_distrib_imag (a pr pi zr zi sr si : Rat) :
+    (a+(pr*si+pi*sr))+(zr*si+zi*sr)=a+((zr+pr)*si+(zi+pi)*sr) := by grind
+
+theorem complexPilot_ideal (q : Nat → Rat) :
+    idealEval complexPilotGate q 42 30 = idealEval complexPilotGate q 42 40 ∧
+    idealEval complexPilotGate q 42 31 = idealEval complexPilotGate q 42 41 := by
+  have h16 := idealEval_semantics complexPilotGate q complexPilot_rank 42 16 (by decide)
+  simp only [complexPilotGate,gateValue] at h16
+  have h17 := idealEval_semantics complexPilotGate q complexPilot_rank 42 17 (by decide)
+  simp only [complexPilotGate,gateValue] at h17
+  have h18 := idealEval_semantics complexPilotGate q complexPilot_rank 42 18 (by decide)
+  simp only [complexPilotGate,gateValue] at h18
+  have h19 := idealEval_semantics complexPilotGate q complexPilot_rank 42 19 (by decide)
+  simp only [complexPilotGate,gateValue] at h19
+  have h20 := idealEval_semantics complexPilotGate q complexPilot_rank 42 20 (by decide)
+  simp only [complexPilotGate,gateValue] at h20
+  have h21 := idealEval_semantics complexPilotGate q complexPilot_rank 42 21 (by decide)
+  simp only [complexPilotGate,gateValue] at h21
+  have h22 := idealEval_semantics complexPilotGate q complexPilot_rank 42 22 (by decide)
+  simp only [complexPilotGate,gateValue] at h22
+  have h23 := idealEval_semantics complexPilotGate q complexPilot_rank 42 23 (by decide)
+  simp only [complexPilotGate,gateValue] at h23
+  have h24 := idealEval_semantics complexPilotGate q complexPilot_rank 42 24 (by decide)
+  simp only [complexPilotGate,gateValue] at h24
+  have h25 := idealEval_semantics complexPilotGate q complexPilot_rank 42 25 (by decide)
+  simp only [complexPilotGate,gateValue] at h25
+  have h26 := idealEval_semantics complexPilotGate q complexPilot_rank 42 26 (by decide)
+  simp only [complexPilotGate,gateValue] at h26
+  have h27 := idealEval_semantics complexPilotGate q complexPilot_rank 42 27 (by decide)
+  simp only [complexPilotGate,gateValue] at h27
+  have h28 := idealEval_semantics complexPilotGate q complexPilot_rank 42 28 (by decide)
+  simp only [complexPilotGate,gateValue] at h28
+  have h29 := idealEval_semantics complexPilotGate q complexPilot_rank 42 29 (by decide)
+  simp only [complexPilotGate,gateValue] at h29
+  have h30 := idealEval_semantics complexPilotGate q complexPilot_rank 42 30 (by decide)
+  simp only [complexPilotGate,gateValue] at h30
+  have h31 := idealEval_semantics complexPilotGate q complexPilot_rank 42 31 (by decide)
+  simp only [complexPilotGate,gateValue] at h31
+  have h32 := idealEval_semantics complexPilotGate q complexPilot_rank 42 32 (by decide)
+  simp only [complexPilotGate,gateValue] at h32
+  have h33 := idealEval_semantics complexPilotGate q complexPilot_rank 42 33 (by decide)
+  simp only [complexPilotGate,gateValue] at h33
+  have h34 := idealEval_semantics complexPilotGate q complexPilot_rank 42 34 (by decide)
+  simp only [complexPilotGate,gateValue] at h34
+  have h35 := idealEval_semantics complexPilotGate q complexPilot_rank 42 35 (by decide)
+  simp only [complexPilotGate,gateValue] at h35
+  have h36 := idealEval_semantics complexPilotGate q complexPilot_rank 42 36 (by decide)
+  simp only [complexPilotGate,gateValue] at h36
+  have h37 := idealEval_semantics complexPilotGate q complexPilot_rank 42 37 (by decide)
+  simp only [complexPilotGate,gateValue] at h37
+  have h38 := idealEval_semantics complexPilotGate q complexPilot_rank 42 38 (by decide)
+  simp only [complexPilotGate,gateValue] at h38
+  have h39 := idealEval_semantics complexPilotGate q complexPilot_rank 42 39 (by decide)
+  simp only [complexPilotGate,gateValue] at h39
+  have h40 := idealEval_semantics complexPilotGate q complexPilot_rank 42 40 (by decide)
+  simp only [complexPilotGate,gateValue] at h40
+  have h41 := idealEval_semantics complexPilotGate q complexPilot_rank 42 41 (by decide)
+  simp only [complexPilotGate,gateValue] at h41
+  constructor
+  · simp only [h16,h17,h18,h19,h20,h21,h22,h23,h24,h25,h26,h27,h28,h29,h30,h31,h32,h33,h34,h35,h36,h37,h38,h39,h40,h41]
+    exact complex_distrib_real _ _ _ _ _ _ _
+  · simp only [h16,h17,h18,h19,h20,h21,h22,h23,h24,h25,h26,h27,h28,h29,h30,h31,h32,h33,h34,h35,h36,h37,h38,h39,h40,h41]
+    exact complex_distrib_imag _ _ _ _ _ _ _
+
+#print axioms complexPilot_rank
+#print axioms complexPilot_ideal
+end Pilot241Dag
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+def complexCert (fmt : FloatFormat) (inputs : Nat → Ball) (roots : Terms) :=
+  guardedAnalyze complexPilotGate inputs (fun _ => unitQ fmt)
+    (etaAt fmt complexPilotGate) (fun _ => maxQ fmt) 42 roots
+
+-- The original unfused complex rewrite, componentwise and in complex L1 norm.
+theorem complexPilot_ieee (fmt : FloatFormat) (inputs : Nat → Ball)
+    (q : Nat → Rat) (hf : fmt.isIEEE = true)
+    (hin : ∀ i, i < 42 → complexPilotGate i = .input → encl (inputs i) (q i))
+    (Br Cr Bi Ci : Rat)
+    (hr : complexCert fmt inputs [(30,1),(40,-1)] = some (Br,Cr))
+    (hi : complexCert fmt inputs [(31,1),(41,-1)] = some (Bi,Ci)) :
+    let w := wordEval fmt complexPilotGate q 42
+    (∀ i, i < 42 → isFinite (w i)=true) ∧
+    mag (decodeQ (w 30)-decodeQ (w 40)) ≤ Br ∧
+    mag (decodeQ (w 31)-decodeQ (w 41)) ≤ Bi ∧
+    mag (decodeQ (w 30)-decodeQ (w 40))+
+      mag (decodeQ (w 31)-decodeQ (w 41)) ≤ Br+Bi ∧ Br+Bi ≤ Cr+Ci := by
+  dsimp only
+  have he := complexPilot_ideal q
+  have hR := rewrite_eval_sound fmt complexPilotGate inputs q 42 30 40 hf
+    complexPilot_rank hin (by decide) (by decide) he.1 Br Cr hr
+  have hI := rewrite_eval_sound fmt complexPilotGate inputs q 42 31 41 hf
+    complexPilot_rank hin (by decide) (by decide) he.2 Bi Ci hi
+  exact ⟨hR.1,hR.2.1,hI.2.1,add_le_add hR.2.1 hI.2.1,add_le_add hR.2.2 hI.2.2⟩
+
+#print axioms complexPilot_ieee
+
+-- Nontrivial real-axis witness: L=(2^53+1)+1 rounds to 2^53,
+-- R=2^53+(1+1) rounds to 2^53+2. Imaginary inputs are zero.
+def complexControlQ (i : Nat) : Rat :=
+  if i=0 then 9007199254740992 else if i=2 ∨ i=4 ∨ i=6 ∨ i=8 then 1 else 0
+def complexControlInput (i : Nat) : Ball := pt (complexControlQ i)
+#guard idealEval complexPilotGate complexControlQ 42 30 ==
+    idealEval complexPilotGate complexControlQ 42 40
+#guard decodeQ (wordEval FloatFormat.binary64 complexPilotGate complexControlQ 42 30) -
+    decodeQ (wordEval FloatFormat.binary64 complexPilotGate complexControlQ 42 40) == (-2:Rat)
+#guard match complexCert FloatFormat.binary64 complexControlInput [(30,1),(40,-1)],
+    complexCert FloatFormat.binary64 complexControlInput [(31,1),(41,-1)] with
+  | some (Br,Cr),some (Bi,Ci) => decide (2 ≤ Br ∧ Br ≤ Cr ∧ Bi ≤ Ci ∧ Br+Bi < Cr+Ci)
+  | _,_ => false
+
+end Pilot241IEEE
