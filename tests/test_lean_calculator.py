@@ -36,6 +36,7 @@ class LeanCalculatorContractTests(unittest.TestCase):
                 "session-search-event-factorization",
                 "session-search-blob-key-collision-canary",
                 "ranked-arithmetic-contraction",
+                "floatlib-guarded-contraction",
             },
         )
         for pid, probe in reg["probes"].items():
@@ -79,6 +80,29 @@ class LeanCalculatorContractTests(unittest.TestCase):
         for name in ("lean-calculator.yml", "lean-calculator-seed.yml"):
             text = (ROOT / ".github/workflows" / name).read_text()
             self.assertIn("- zeta23-h50-trapezoid-remainder", text)
+
+    def test_floatlib_probe_pins_exact_source_and_math_prefix(self):
+        import hashlib
+        reg = MOD.load_registry()
+        src = reg["sources"]["floatlib"]
+        probe = reg["probes"]["floatlib-guarded-contraction"]
+        self.assertEqual(src["repo"], "lean-dojo/FloatLib")
+        self.assertEqual(src["commit"], "cae852a3ad458573386ec4574c0a46960fb5ac30")
+        self.assertEqual(src["lean_toolchain"], "leanprover/lean4:v4.36.0")
+        self.assertEqual(src["build_target"], "FloatLib.Floats.Formats.BinaryInterchange.Analysis.ExactRational")
+        self.assertEqual(src["identity_sha256"], "9cff467aa53c00ab4032c58b4aaa8d9c8741a82d570c374f00179b0dab50f982")
+        self.assertEqual(probe["source"], "floatlib")
+        self.assertEqual(probe["issue"], 241)
+        self.assertEqual(probe["expected_observation"], "ELABORATES")
+        content = (ROOT / probe["probe_file"]).read_bytes()
+        start = content.index(b"namespace Pilot241Dag")
+        end = content.index(b"end Pilot241Dag\n") + len(b"end Pilot241Dag\n")
+        original = b"import Std\n" + content[start:end]
+        self.assertEqual(hashlib.sha256(original).hexdigest(),
+                         "bfa1226a0d5ee5c2244730361bf535019ed6eb6dc77322e240aadeb440004cb8")
+        for name in ("lean-calculator.yml", "lean-calculator-seed.yml"):
+            self.assertIn("- floatlib-guarded-contraction",
+                          (ROOT / ".github/workflows" / name).read_text())
 
     def test_cdclean_source_identity_is_frozen(self):
         reg = MOD.load_registry()
