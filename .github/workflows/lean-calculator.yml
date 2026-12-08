@@ -22,6 +22,7 @@ on:
           - zeta23-h50-trapezoid-remainder
           - session-search-event-factorization
           - session-search-blob-key-collision-canary
+          - ranked-arithmetic-contraction
 
 permissions:
   contents: read
