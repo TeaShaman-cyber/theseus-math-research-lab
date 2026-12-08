@@ -2898,7 +2898,7 @@ theorem rounded_prefix_stable (g : Nat → ArithmeticGate) (inputs : Nat → Bal
       exact ih (by omega)
 
 theorem evalBall_rank_congr (v w : Nat → Ball) (A : Ball) (g : ArithmeticGate)
-    (i : Nat) (hl : gateLower i g) (h : ∀ j, j<i → v j=w j) :
+    (i : Nat) (hl : gateLower i g) (h : ∀ j, j < i → v j = w j) :
     evalBall v A g=evalBall w A g := by
   cases g with
   | input => rfl
@@ -3057,7 +3057,9 @@ theorem tableUlpBeta_exact (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     have hp : (dcap (tablePre g inputs (droundTable g inputs u eta n) i)).toRat =
         cap (preBall g (fun j => (inputs j).toBall) (fun _ => unitQ fmt) (etaAt fmt g) i) := by
       rw [dcap_toRat,tablePre_exact g inputs u eta n i (by omega) (hl i),hu,he]
-    simp only [tableUlpBeta,ulpBeta,ulpHint,exactBeta,if_pos hi,ho,hp]
+    have hoi := congrFun ho i
+    simp only [if_pos hi] at hoi
+    simp only [tableUlpBeta,ulpBeta,ulpHint,exactBeta,if_pos hi,ho,hp,hoi]
   · simp only [tableUlpBeta,ulpBeta,if_neg hi]
 
 def tableUlpRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
