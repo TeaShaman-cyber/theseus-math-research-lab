@@ -455,7 +455,7 @@ theorem encl_outward (A B : Ball) (x : Rat) (hx : encl A x)
     (h : A.r+mag (A.c-B.c) ≤ B.r) : encl B x := by
   have hh : x-B.c = (x-A.c)+(A.c-B.c) := by grind
   have ht := mag_add_le (x-A.c) (A.c-B.c)
-  simp [encl] at *
+  simp only [encl] at hx ⊢
   rw [hh]
   grind
 
@@ -697,7 +697,7 @@ theorem extract_below {α : Type} (add : α → α → α) (zero : α)
     have hh := ih ht
     by_cases he : n=j
     · simpa only [extract,if_pos he] using hh
-    · have hlt : j<n := by omega
+    · have hlt : j < n := by omega
       simp only [extract,if_neg he,below,List.mem_cons]
       intro p hp
       rcases hp with heq | hm
@@ -719,7 +719,7 @@ theorem take_match (i : Nat) (xs : Terms) (ys : BTerms) (h : Matches xs ys) :
       simpa [takeB,takeT,extract,he] using And.intro ih.1 h
 
 theorem insert_below (n i : Nat) (w : Rat) (xs : Terms)
-    (hi : i<n) (hx : below n xs) : below n (insertTerm i w xs) := by
+    (hi : i < n) (hx : below n xs) : below n (insertTerm i w xs) := by
   induction xs with
   | nil => simpa [insertTerm,below] using hi
   | cons p xs ih =>
@@ -801,8 +801,8 @@ theorem sweepStep_sound (g : RankedContract) (i : Nat) (d e rad beta : Nat → R
 
 theorem sweep_sound (g : RankedContract) (n : Nat) (d e rad beta : Nat → Rat)
     (s : State) (S : BState) (hm : stateMatches s S) (hlo : below n s.live)
-    (he : ∀ i, i<n → d i=dot d (g.parents i)+e i)
-    (hl : ∀ i, i<n → bBudget rad (g.balls i)+beta i≤rad i)
+    (he : ∀ i, i < n → d i=dot d (g.parents i)+e i)
+    (hl : ∀ i, i < n → bBudget rad (g.balls i)+beta i≤rad i)
     (hr : ∀ j, 0≤rad j) (hb : ∀ j, 0≤beta j) :
     (sweep g n s).live=[] ∧
     val d e s=val d e (sweep g n s) ∧
@@ -831,8 +831,8 @@ theorem matches_nil_right (ys : BTerms) (h : Matches [] ys) : ys=[] := by
 
 theorem ranked_contraction (g : RankedContract) (n : Nat) (d e rad beta : Nat → Rat)
     (roots : Terms) (hlo : below n roots)
-    (he : ∀ i, i<n → d i=dot d (g.parents i)+e i)
-    (hl : ∀ i, i<n → bBudget rad (g.balls i)+beta i≤rad i)
+    (he : ∀ i, i < n → d i=dot d (g.parents i)+e i)
+    (hl : ∀ i, i < n → bBudget rad (g.balls i)+beta i≤rad i)
     (hr : ∀ j, 0≤rad j) (hb : ∀ j, 0≤beta j)
     (hres : ∀ i, -beta i≤e i ∧ e i≤beta i) :
     let s := sweep g n ⟨roots,[]⟩
@@ -872,7 +872,7 @@ theorem matched_below (n : Nat) (xs : Terms) (ys : BTerms)
     · exact ih ht p hp
 
 theorem bBudget_congr_below (n : Nat) (r s : Nat → Rat) (ys : BTerms)
-    (h : below n ys) (he : ∀ i, i<n → r i=s i) :
+    (h : below n ys) (he : ∀ i, i < n → r i=s i) :
     bBudget r ys=bBudget s ys := by
   induction ys with
   | nil => rfl
@@ -909,12 +909,12 @@ theorem forwardRad_nonneg (g : RankedContract) (beta : Nat → Rat)
       exact ih i
 
 theorem forwardRad_old (g : RankedContract) (beta : Nat → Rat) (n i : Nat)
-    (hi : i<n) : forwardRad g beta (n+1) i=forwardRad g beta n i := by
+    (hi : i < n) : forwardRad g beta (n+1) i=forwardRad g beta n i := by
   have hn : i≠n := by omega
   simp only [forwardRad,if_neg hn]
 
 theorem forwardRad_local (g : RankedContract) (beta : Nat → Rat) (n : Nat) :
-    ∀ i, i<n → bBudget (forwardRad g beta n) (g.balls i)+beta i=forwardRad g beta n i := by
+    ∀ i, i < n → bBudget (forwardRad g beta n) (g.balls i)+beta i=forwardRad g beta n i := by
   induction n with
   | zero => intro i hi; omega
   | succ n ih =>
@@ -927,13 +927,13 @@ theorem forwardRad_local (g : RankedContract) (beta : Nat → Rat) (n : Nat) :
     by_cases h : i=n
     · subst i
       simp only [forwardRad,if_true]
-    · have hlt : i<n := by omega
+    · have hlt : i < n := by omega
       rw [forwardRad_old g beta n i hlt]
       exact ih i hlt
 
 theorem ranked_contraction_computed (g : RankedContract) (n : Nat) (d e beta : Nat → Rat)
     (roots : Terms) (hlo : below n roots)
-    (he : ∀ i, i<n → d i=dot d (g.parents i)+e i)
+    (he : ∀ i, i < n → d i=dot d (g.parents i)+e i)
     (hb : ∀ j, 0≤beta j)
     (hres : ∀ i, -beta i≤e i ∧ e i≤beta i) :
     let s := sweep g n ⟨roots,[]⟩
@@ -943,7 +943,7 @@ theorem ranked_contraction_computed (g : RankedContract) (n : Nat) (d e beta : N
     -bBudget beta S.done≤dot d roots ∧ dot d roots≤bBudget beta S.done ∧
     bBudget beta S.done≤budget (forwardRad g beta n) roots := by
   exact ranked_contraction g n d e (forwardRad g beta n) beta roots hlo he
-    (fun i hi => by rw [forwardRad_local g beta n i hi]; exact Rat.le_refl)
+    (fun i hi => by rw [forwardRad_local g beta n i hi] <;> exact Rat.le_refl)
     (forwardRad_nonneg g beta hb n) hb hres
 
 #print axioms forwardRad_local
@@ -958,8 +958,8 @@ inductive ArithmeticGate where
 
 def gateLower (i : Nat) : ArithmeticGate → Prop
   | .input => True
-  | .add j k | .sub j k | .mul j k => j<i ∧ k<i
-  | .cast j => j<i
+  | .add j k | .sub j k | .mul j k => j < i ∧ k < i
+  | .cast j => j < i
 
 def gateValue (v : Nat → Rat) (input : Rat) : ArithmeticGate → Rat
   | .input => input
@@ -1023,7 +1023,7 @@ theorem arithmetic_contraction (g : Nat → ArithmeticGate) (n : Nat)
     (x X beta : Nat → Rat) (I F : Nat → Ball) (roots : Terms)
     (hl : ∀ i, gateLower i (g i))
     (hi : ∀ i, encl (I i) (x i)) (hf : ∀ i, encl (F i) (X i))
-    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hideal : ∀ i, i < n → x i=gateValue x (x i) (g i))
     (hlo : below n roots) (hb : ∀ i, 0≤beta i)
     (hres : ∀ i, -beta i≤arithmeticResidual g x X i ∧ arithmeticResidual g x X i≤beta i) :
     let G := arithmeticContract g x X I F hl hi hf
@@ -1060,7 +1060,7 @@ def evalBall (v : Nat → Ball) (input : Ball) : ArithmeticGate → Ball
 
 theorem evalBall_sound (v : Nat → Ball) (x : Nat → Rat) (i : Nat)
     (a : ArithmeticGate) (B : Ball) (b : Rat)
-    (h : gateLower i a) (hv : ∀ j, j<i → encl (v j) (x j))
+    (h : gateLower i a) (hv : ∀ j, j < i → encl (v j) (x j))
     (hb : a = .input → encl B b) : encl (evalBall v B a) (gateValue x b a) := by
   cases a with
   | input => exact hb rfl
@@ -1086,9 +1086,9 @@ def enclose (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
 theorem enclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
     (beta x X : Nat → Rat) (n : Nat)
     (hl : ∀ i, gateLower i (g i))
-    (hi : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
-    (he : ∀ i, i<n → mag (X i-gateValue X (x i) (g i))≤beta i) :
-    ∀ i, i<n → encl (enclose g inputs beta n i) (X i) := by
+    (hi : ∀ i, i < n → g i = .input → encl (inputs i) (x i))
+    (he : ∀ i, i < n → mag (X i-gateValue X (x i) (g i))≤beta i) :
+    ∀ i, i < n → encl (enclose g inputs beta n i) (X i) := by
   induction n with
   | zero => intro i hi; omega
   | succ n ih =>
@@ -1102,7 +1102,7 @@ theorem enclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
       have eq : gateValue X (x n) (g n)+(X n-gateValue X (x n) (g n))=X n := by grind
       rw [eq] at hc
       simpa only [enclose,if_true] using hc
-    · have hlt : i<n := by omega
+    · have hlt : i < n := by omega
       simpa only [enclose,if_neg h] using hh i hlt
 
 #print axioms enclose_sound
@@ -1119,11 +1119,11 @@ def roundedEnclose (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
 theorem roundedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
     (u eta x X : Nat → Rat) (n : Nat)
     (hl : ∀ i, gateLower i (g i))
-    (hi : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hi : ∀ i, i < n → g i = .input → encl (inputs i) (x i))
     (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
-    (he : ∀ i, i<n → mag (arithmeticResidual g x X i) ≤
+    (he : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤
       u i*mag (gateValue X (x i) (g i))+eta i) :
-    ∀ i, i<n →
+    ∀ i, i < n →
       encl (roundedEnclose g inputs u eta n i).1 (X i) ∧
       0≤(roundedEnclose g inputs u eta n i).2 ∧
       mag (arithmeticResidual g x X i)≤(roundedEnclose g inputs u eta n i).2 := by
@@ -1151,7 +1151,7 @@ theorem roundedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball
         grind
       rw [eq] at hball
       simpa only [roundedEnclose,if_true] using And.intro hball (And.intro hn hr)
-    · have hlt : i<n := by omega
+    · have hlt : i < n := by omega
       simpa only [roundedEnclose,if_neg h] using hh i hlt
 
 #print axioms roundedEnclose_sound
@@ -1161,17 +1161,17 @@ theorem roundedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball
 def prefixContract (g : Nat → ArithmeticGate) (n : Nat)
     (x X : Nat → Rat) (I F : Nat → Ball)
     (hl : ∀ i, gateLower i (g i))
-    (hi : ∀ i, i<n → encl (I i) (x i))
-    (hf : ∀ i, i<n → encl (F i) (X i)) : RankedContract where
-  parents i := if i<n then gateParents x X (g i) else []
-  balls i := if i<n then gateBalls I F (g i) else []
+    (hi : ∀ i, i < n → encl (I i) (x i))
+    (hf : ∀ i, i < n → encl (F i) (X i)) : RankedContract where
+  parents i := if i < n then gateParents x X (g i) else []
+  balls i := if i < n then gateBalls I F (g i) else []
   lower i := by
-    by_cases h : i<n
+    by_cases h : i < n
     · simp only [if_pos h]
       exact gate_parents_lower x X i (g i) (hl i)
     · simp [if_neg h,below]
   paired i := by
-    by_cases h : i<n
+    by_cases h : i < n
     · simp only [if_pos h]
       cases he : g i with
       | input => exact Matches.nil
@@ -1181,8 +1181,8 @@ def prefixContract (g : Nat → ArithmeticGate) (n : Nat)
       | mul j k =>
         have hh := hl i
         rw [he] at hh
-        have hj : j<i := hh.1
-        have hk : k<i := hh.2
+        have hj : j < i := hh.1
+        have hk : k < i := hh.2
         exact Matches.cons j _ _ _ _ (midpoint_encl _ _ _ _ (hf k (by omega)) (hi k (by omega)))
           (Matches.cons k _ _ _ _ (midpoint_encl _ _ _ _ (hf j (by omega)) (hi j (by omega))) Matches.nil)
     · simp only [if_neg h]
@@ -1191,17 +1191,17 @@ def prefixContract (g : Nat → ArithmeticGate) (n : Nat)
 theorem computed_enclosure_contraction (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
     (u eta x X : Nat → Rat) (n : Nat) (roots : Terms)
     (hl : ∀ i, gateLower i (g i))
-    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
-    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i < n → x i=gateValue x (x i) (g i))
     (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
-    (he : ∀ i, i<n → mag (arithmeticResidual g x X i) ≤
+    (he : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤
       u i*mag (gateValue X (x i) (g i))+eta i)
     (hlo : below n roots) :
     let I := enclose g inputs (fun _ => 0) n
     let F := fun i => (roundedEnclose g inputs u eta n i).1
-    let beta := fun i => if i<n then (roundedEnclose g inputs u eta n i).2 else 0
+    let beta := fun i => if i < n then (roundedEnclose g inputs u eta n i).2 else 0
     ∃ G : RankedContract,
-      (∀ i, i<n → G.balls i=gateBalls I F (g i)) ∧
+      (∀ i, i < n → G.balls i=gateBalls I F (g i)) ∧
       let S := bsweep G n ⟨pointBalls roots,[]⟩
       S.live=[] ∧
       -bBudget beta S.done ≤ dot (fun j => X j-x j) roots ∧
@@ -1210,8 +1210,8 @@ theorem computed_enclosure_contraction (g : Nat → ArithmeticGate) (inputs : Na
   dsimp only
   let I := enclose g inputs (fun _ => 0) n
   let F := fun i => (roundedEnclose g inputs u eta n i).1
-  let beta := fun i => if i<n then (roundedEnclose g inputs u eta n i).2 else 0
-  have hi : ∀ i, i<n → encl (I i) (x i) := by
+  let beta := fun i => if i < n then (roundedEnclose g inputs u eta n i).2 else 0
+  have hi : ∀ i, i < n → encl (I i) (x i) := by
     apply enclose_sound g inputs (fun _ => 0) x x n hl hin
     intro i hi
     rw [←hideal i hi]
@@ -1220,19 +1220,19 @@ theorem computed_enclosure_contraction (g : Nat → ArithmeticGate) (inputs : Na
   let G := prefixContract g n x X I F hl hi (fun i hi => (hf i hi).1)
   have hb : ∀ i, 0≤beta i := by
     intro i
-    by_cases h : i<n
+    by_cases h : i < n
     · simpa only [beta,if_pos h] using (hf i h).2.1
     · simp [beta,h] <;> grind
-  let e := fun i => if i<n then arithmeticResidual g x X i else 0
+  let e := fun i => if i < n then arithmeticResidual g x X i else 0
   have hr : ∀ i, -beta i≤e i ∧ e i≤beta i := by
     intro i
-    by_cases h : i<n
+    by_cases h : i < n
     · have hmag := (hf i h).2.2
       simp only [beta,e,if_pos h]
       unfold mag at hmag
       split at hmag <;> grind
     · simp [beta,e,h] <;> grind
-  have hlocal : ∀ i, i<n → X i-x i=dot (fun j => X j-x j) (G.parents i)+e i := by
+  have hlocal : ∀ i, i < n → X i-x i=dot (fun j => X j-x j) (G.parents i)+e i := by
     intro i h
     simpa only [G,prefixContract,e,if_pos h] using gate_local_eq g x X i (hideal i h)
   have hh := ranked_contraction_computed G n (fun j => X j-x j) e beta roots hlo hlocal hb hr
@@ -1268,12 +1268,12 @@ theorem independentRad_eq (G : RankedContract) (beta : Nat → Rat) (n i : Nat) 
 
 def computedParents (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
     (u eta : Nat → Rat) (n : Nat) (i : Nat) : BTerms :=
-  if i<n then gateBalls (enclose g inputs (fun _ => 0) n)
+  if i < n then gateBalls (enclose g inputs (fun _ => 0) n)
     (fun j => (roundedEnclose g inputs u eta n j).1) (g i) else []
 
 def computedBeta (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
     (u eta : Nat → Rat) (n : Nat) (i : Nat) : Rat :=
-  if i<n then (roundedEnclose g inputs u eta n i).2 else 0
+  if i < n then (roundedEnclose g inputs u eta n i).2 else 0
 
 def analyze (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
     (u eta : Nat → Rat) (n : Nat) (roots : Terms) : Rat × Rat :=
@@ -1285,10 +1285,10 @@ def analyze (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
 theorem analyze_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
     (u eta x X : Nat → Rat) (n : Nat) (roots : Terms)
     (hl : ∀ i, gateLower i (g i))
-    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
-    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i < n → x i=gateValue x (x i) (g i))
     (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
-    (he : ∀ i, i<n → mag (arithmeticResidual g x X i) ≤
+    (he : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤
       u i*mag (gateValue X (x i) (g i))+eta i)
     (hlo : below n roots) :
     -(analyze g inputs u eta n roots).1 ≤ dot (fun j => X j-x j) roots ∧
@@ -1297,7 +1297,7 @@ theorem analyze_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
   let I := enclose g inputs (fun _ => 0) n
   let F := fun i => (roundedEnclose g inputs u eta n i).1
   let beta := computedBeta g inputs u eta n
-  have hi : ∀ i, i<n → encl (I i) (x i) := by
+  have hi : ∀ i, i < n → encl (I i) (x i) := by
     apply enclose_sound g inputs (fun _ => 0) x x n hl hin
     intro i hi
     rw [←hideal i hi]
@@ -1307,19 +1307,19 @@ theorem analyze_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
   have hp : computedParents g inputs u eta n=G.balls := rfl
   have hb : ∀ i, 0≤beta i := by
     intro i
-    by_cases h : i<n
+    by_cases h : i < n
     · simpa only [beta,computedBeta,if_pos h] using (hf i h).2.1
     · simp [beta,computedBeta,h] <;> grind
-  let e := fun i => if i<n then arithmeticResidual g x X i else 0
+  let e := fun i => if i < n then arithmeticResidual g x X i else 0
   have hr : ∀ i, -beta i≤e i ∧ e i≤beta i := by
     intro i
-    by_cases h : i<n
+    by_cases h : i < n
     · have hmag := (hf i h).2.2
       simp only [beta,computedBeta,e,if_pos h]
       unfold mag at hmag
       split at hmag <;> grind
     · simp [beta,computedBeta,e,h] <;> grind
-  have hlocal : ∀ i, i<n → X i-x i=dot (fun j => X j-x j) (G.parents i)+e i := by
+  have hlocal : ∀ i, i < n → X i-x i=dot (fun j => X j-x j) (G.parents i)+e i := by
     intro i h
     simpa only [G,prefixContract,e,if_pos h] using gate_local_eq g x X i (hideal i h)
   have hh := ranked_contraction_computed G n (fun j => X j-x j) e beta roots hlo hlocal hb hr
@@ -1345,14 +1345,14 @@ def rangeCheck (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
 theorem guardedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
     (u eta limit x X : Nat → Rat) (finite : Nat → Prop) (n : Nat)
     (hl : ∀ i, gateLower i (g i))
-    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (x i))
     (hu : ∀ i, 0≤u i)
-    (hstep : ∀ i, i<n → (∀ j, j<i → finite j) →
+    (hstep : ∀ i, i < n → (∀ j, j < i → finite j) →
       mag (gateValue X (x i) (g i)) ≤ limit i →
       finite i ∧ mag (arithmeticResidual g x X i) ≤
         u i*mag (gateValue X (x i) (g i))+eta i)
     (hcheck : rangeCheck g inputs u eta limit n=true) :
-    ∀ i, i<n → finite i ∧
+    ∀ i, i < n → finite i ∧
       encl (roundedEnclose g inputs u eta n i).1 (X i) ∧
       mag (arithmeticResidual g x X i) ≤
         u i*mag (gateValue X (x i) (g i))+eta i := by
@@ -1386,7 +1386,7 @@ theorem guardedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball
         grind
       rw [eq] at hball
       exact ⟨hf.1,by simpa only [roundedEnclose,if_true,preBall,A] using hball,hf.2⟩
-    · have hlt : i<n := by omega
+    · have hlt : i < n := by omega
       simpa only [roundedEnclose,if_neg h] using hh i hlt
 
 def guardedAnalyze (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
@@ -1396,16 +1396,16 @@ def guardedAnalyze (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
 theorem guardedAnalyze_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
     (u eta limit x X : Nat → Rat) (finite : Nat → Prop) (n : Nat) (roots : Terms)
     (hl : ∀ i, gateLower i (g i))
-    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
-    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i < n → x i=gateValue x (x i) (g i))
     (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
-    (hstep : ∀ i, i<n → (∀ j, j<i → finite j) →
+    (hstep : ∀ i, i < n → (∀ j, j < i → finite j) →
       mag (gateValue X (x i) (g i)) ≤ limit i →
       finite i ∧ mag (arithmeticResidual g x X i) ≤
         u i*mag (gateValue X (x i) (g i))+eta i)
     (hlo : below n roots) (B C : Rat)
     (h : guardedAnalyze g inputs u eta limit n roots=some (B,C)) :
-    (∀ i, i<n → finite i) ∧
+    (∀ i, i < n → finite i) ∧
       -B ≤ dot (fun j => X j-x j) roots ∧
       dot (fun j => X j-x j) roots ≤ B ∧ B≤C := by
   unfold guardedAnalyze at h
@@ -1537,7 +1537,7 @@ theorem word_contract (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     (x : Nat → Rat) (w : Nat → Model fmt) (i : Nat)
     (hf : fmt.isIEEE = true) (hl : gateLower i (g i))
     (hw : w i = wordStep fmt w (x i) (g i))
-    (hp : ∀ j, j<i → isFinite (w j) = true)
+    (hp : ∀ j, j < i → isFinite (w j) = true)
     (hr : mag (gateValue (fun j => decodeQ (w j)) (x i) (g i)) ≤ maxQ fmt) :
     isFinite (w i) = true ∧
       mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤
@@ -1550,28 +1550,28 @@ theorem word_contract (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     exact ⟨by rw [hword]; exact h.1,
       by simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using h.2⟩
   | add j k =>
-    have hlow : j<i ∧ k<i := by simpa [hg,gateLower] using hl
+    have hlow : j < i ∧ k < i := by simpa [hg,gateLower] using hl
     have hword : w i = add (w j) (w k) := by simpa [hg,wordStep] using hw
     have h := add_contract (w j) (w k) hf (hp j hlow.1) (hp k hlow.2)
       (by simpa [hg,gateValue] using hr)
     exact ⟨by rw [hword]; exact h.1,
       by simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using h.2⟩
   | sub j k =>
-    have hlow : j<i ∧ k<i := by simpa [hg,gateLower] using hl
+    have hlow : j < i ∧ k < i := by simpa [hg,gateLower] using hl
     have hword : w i = sub (w j) (w k) := by simpa [hg,wordStep] using hw
     have h := sub_contract (w j) (w k) hf (hp j hlow.1) (hp k hlow.2)
       (by simpa [hg,gateValue] using hr)
     exact ⟨by rw [hword]; exact h.1,
       by simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using h.2⟩
   | mul j k =>
-    have hlow : j<i ∧ k<i := by simpa [hg,gateLower] using hl
+    have hlow : j < i ∧ k < i := by simpa [hg,gateLower] using hl
     have hword : w i = mul (w j) (w k) := by simpa [hg,wordStep] using hw
     have h := mul_contract (w j) (w k) hf (hp j hlow.1) (hp k hlow.2)
       (by simpa [hg,gateValue] using hr)
     exact ⟨by rw [hword]; exact h.1,
       by simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using h.2⟩
   | cast j =>
-    have hlow : j<i := by simpa [hg,gateLower] using hl
+    have hlow : j < i := by simpa [hg,gateLower] using hl
     have hword : w i = w j := by simpa [hg,wordStep] using hw
     exact ⟨by rw [hword]; exact hp j hlow, by
       simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using
@@ -1583,13 +1583,13 @@ theorem guarded_ieee_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     (inputs : Nat → Ball) (x : Nat → Rat) (w : Nat → Model fmt)
     (n : Nat) (roots : Terms) (hf : fmt.isIEEE = true)
     (hl : ∀ i, gateLower i (g i))
-    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
-    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
-    (hw : ∀ i, i<n → w i=wordStep fmt w (x i) (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i < n → x i=gateValue x (x i) (g i))
+    (hw : ∀ i, i < n → w i=wordStep fmt w (x i) (g i))
     (hlo : below n roots) (B C : Rat)
     (h : guardedAnalyze g inputs (fun _ => unitQ fmt) (etaAt fmt g)
       (fun _ => maxQ fmt) n roots=some (B,C)) :
-    (∀ i, i<n → isFinite (w i)=true) ∧
+    (∀ i, i < n → isFinite (w i)=true) ∧
       -B ≤ dot (fun j => decodeQ (w j)-x j) roots ∧
       dot (fun j => decodeQ (w j)-x j) roots ≤ B ∧ B≤C := by
   apply guardedAnalyze_sound g inputs (fun _ => unitQ fmt) (etaAt fmt g)
