@@ -2920,8 +2920,7 @@ theorem rounded_zero_eq (g : Nat → ArithmeticGate) (inputs : Nat → Ball) (n 
     by_cases h : i=n
     · subst i
       simp only [roundedEnclose,enclose,if_true,ih]
-      simp
-      grind
+      simp <;> grind
     · simp only [roundedEnclose,enclose,if_neg h,ih]
 
 theorem dtableIdeal_exact (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
@@ -2996,8 +2995,7 @@ theorem tableAnalyze_exact (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
       (roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
         (fun j => (eta j).toRat) n j).2 :=
     congrArg Prod.snd (droundTable_exact g inputs u eta n j)
-  simp only [tableAnalyze,analyze,dtableIdeal_exact,hf,hb]
-  rfl
+  simp only [tableAnalyze,analyze,dtableIdeal_exact,hf,hb] <;> rfl
 
 def tableGuarded (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
     (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
