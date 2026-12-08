@@ -2152,8 +2152,10 @@ def exactHint (fmt : FloatFormat) (g : Nat → ArithmeticGate)
 
 def exactBeta (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     (inputs : Nat → Ball) (n i : Nat) : Rat :=
-  let old := computedBeta g inputs (fun _ => unitQ fmt) (etaAt fmt g) n
-  min (old i) (exactHint fmt g inputs old i)
+  if i < n then
+    let old := computedBeta g inputs (fun _ => unitQ fmt) (etaAt fmt g) n
+    min (old i) (exactHint fmt g inputs old i)
+  else 0
 
 def exactRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     (inputs : Nat → Ball) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
@@ -2229,28 +2231,33 @@ theorem exactRefine_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
     have hI : ∀ i, i < n → encl (enclose g inputs (fun _ => 0) n i) (x i) := by
       apply enclose_sound g inputs (fun _ => 0) x x n hl hi
       intro i hi
-      rw [← hid i hi]
+      have he : x i=gateValue x (x i) (g i) := hid i hi
+      rw [← he]
       simp [mag]
     have hbeta : ∀ i, i < n → mag (arithmeticResidual g x X i) ≤ exactBeta fmt g inputs n i := by
       intro i hi'
       have hbase : mag (arithmeticResidual g x X i) ≤ old i := by
         simpa only [old,computedBeta,if_pos hi'] using (hround i hi').2.2
+      simp only [exactBeta,if_pos hi']
       exact le_min hbase (exactHint_sound fmt g inputs x w old i (hword i hi') (hi i hi') hbase)
     have hnonneg : ∀ i, 0 ≤ exactBeta fmt g inputs n i := by
       intro i
       by_cases hi' : i < n
       · exact Rat.le_trans (mag_nonneg _) (hbeta i hi')
-      · unfold exactBeta
-        have hzero : old i=0 := by simp [old,computedBeta,hi']
-        have hnon : 0 ≤ exactHint fmt g inputs old i := by
-          unfold exactHint
-          split <;> simp_all only [hzero] <;> try split <;> simp_all [mag_nonneg]
-        exact le_min (by simpa only [old,computedBeta,if_neg hi'] using (Rat.le_refl : (0:Rat) ≤ 0)) hnon
+      · simp only [exactBeta,if_neg hi']
+        exact Rat.le_refl
+    have hmono : ∀ i, exactBeta fmt g inputs n i ≤ old i := by
+      intro i
+      by_cases hi' : i < n
+      · simp only [exactBeta,if_pos hi']
+        exact min_le_left _ _
+      · simp only [exactBeta,if_neg hi',old,computedBeta]
+        exact Rat.le_refl
     have hm := fixedAnalyze_sound_mono g (enclose g inputs (fun _ => 0) n)
       (fun i => (roundedEnclose g inputs u eta n i).1) x X
       (exactBeta fmt g inputs n) old n roots hl hI
       (fun i hi => (hguard i hi).2.1) hid hnonneg hbeta
-      (fun i => min_le_left _ _) hlo
+      hmono hlo
     have hbase : fixedAnalyze g (enclose g inputs (fun _ => 0) n)
         (fun i => (roundedEnclose g inputs u eta n i).1) old n roots =
         analyze g inputs u eta n roots := rfl
