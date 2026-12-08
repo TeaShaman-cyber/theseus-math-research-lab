@@ -1,0 +1,1611 @@
+import Std
+import FloatLib.Floats.Formats.BinaryInterchange.Analysis.ExactRational
+import FloatLib.Floats.Formats.BinaryInterchange.Analysis.StandardModel
+namespace Pilot241Dag
+abbrev Terms := List (Nat × Rat)
+def dot (v : Nat → Rat) : Terms → Rat
+  | [] => 0
+  | (i,w)::xs => w * v i + dot v xs
+
+def insertTerm (i : Nat) (w : Rat) : Terms → Terms
+  | [] => [(i,w)]
+  | (j,c)::xs => if i = j then (j,w+c)::xs else (j,c)::insertTerm i w xs
+
+theorem dot_insert (v : Nat → Rat) (i : Nat) (w : Rat) (xs : Terms) :
+    dot v (insertTerm i w xs) = w * v i + dot v xs := by
+  induction xs with
+  | nil => simp [insertTerm,dot]
+  | cons hd tl ih =>
+    obtain ⟨j,c⟩ := hd
+    by_cases h : i = j
+    · subst j
+      simp [insertTerm, dot] <;> grind
+    · simp only [insertTerm, if_neg h, dot, ih]
+      grind
+
+def inject (w : Rat) (ps : Terms) (xs : Terms) : Terms :=
+  match ps with
+  | [] => xs
+  | (j,c)::tl => inject w tl (insertTerm j (w*c) xs)
+
+theorem dot_inject (v : Nat → Rat) (w : Rat) (ps xs : Terms) :
+    dot v (inject w ps xs) = w * dot v ps + dot v xs := by
+  induction ps generalizing xs with
+  | nil => simp [inject,dot] <;> grind
+  | cons hd tl ih =>
+    obtain ⟨j,c⟩ := hd
+    simp only [inject, ih, dot, dot_insert]
+    grind
+
+theorem midpoint_product (x y X Y e Z : Rat) (h : Z = X*Y+e) :
+    Z-x*y = (Y+y)/2*(X-x)+(X+x)/2*(Y-y)+e := by
+  grind
+
+structure State where
+  live : Terms
+  done : Terms
+
+def val (d e : Nat → Rat) (s : State) : Rat := dot d s.live + dot e s.done
+
+inductive Step (d e : Nat → Rat) : State → State → Prop where
+  | elim (i : Nat) (w : Rat) (ps rest done : Terms)
+      (localEq : d i = dot d ps + e i) :
+      Step d e ⟨(i,w)::rest,done⟩
+        ⟨inject w ps rest,insertTerm i w done⟩
+
+theorem step_preserves (d e : Nat → Rat) (s t : State) (h : Step d e s t) :
+    val d e s = val d e t := by
+  cases h with
+  | elim i w ps rest done h =>
+    simp only [val,dot,dot_inject,dot_insert,h]
+    grind
+
+inductive Trace (d e : Nat → Rat) : State → State → Prop where
+  | nil (s : State) : Trace d e s s
+  | cons (s t u : State) : Step d e s t → Trace d e t u → Trace d e s u
+
+theorem trace_preserves (d e : Nat → Rat) (s t : State) (h : Trace d e s t) :
+    val d e s = val d e t := by
+  induction h with
+  | nil => rfl
+  | cons s t u hstep _ ih => exact (step_preserves d e s t hstep).trans ih
+
+theorem output_residuals (d e : Nat → Rat) (roots residuals : Terms)
+    (h : Trace d e ⟨roots,[]⟩ ⟨[],residuals⟩) :
+    dot d roots = dot e residuals := by
+  have hp := trace_preserves d e _ _ h
+  simp [val,dot] at hp
+  grind
+
+#print axioms midpoint_product
+#print axioms dot_insert
+#print axioms output_residuals
+
+def mag (w : Rat) : Rat := if 0 ≤ w then w else -w
+
+def budget (rad : Nat → Rat) : Terms → Rat
+  | [] => 0
+  | (i,w)::xs => mag w * rad i + budget rad xs
+
+theorem weighted_term (w v b : Rat) (hl : -b ≤ v) (hu : v ≤ b) :
+    -(mag w * b) ≤ w*v ∧ w*v ≤ mag w*b := by
+  by_cases hw : 0 ≤ w
+  · have h1 := Rat.mul_le_mul_of_nonneg_left hl hw
+    have h2 := Rat.mul_le_mul_of_nonneg_left hu hw
+    simp [mag,hw]
+    grind
+  · have hn : 0 ≤ -w := by grind
+    have h1 := Rat.mul_le_mul_of_nonneg_left hl hn
+    have h2 := Rat.mul_le_mul_of_nonneg_left hu hn
+    simp [mag,hw]
+    grind
+
+theorem weighted_budget (v rad : Nat → Rat) (xs : Terms)
+    (bounds : ∀ i, -rad i ≤ v i ∧ v i ≤ rad i) :
+    -budget rad xs ≤ dot v xs ∧ dot v xs ≤ budget rad xs := by
+  induction xs with
+  | nil => simp [budget,dot] <;> grind
+  | cons hd tl ih =>
+    obtain ⟨i,w⟩ := hd
+    have h := weighted_term w (v i) (rad i) (bounds i).1 (bounds i).2
+    simp only [dot,budget]
+    grind
+
+#print axioms weighted_term
+#print axioms weighted_budget
+
+theorem mag_nonneg (w : Rat) : 0 ≤ mag w := by
+  by_cases hw : 0 ≤ w <;> simp [mag,hw] <;> grind
+
+theorem mag_add_le (a b : Rat) : mag (a+b) ≤ mag a+mag b := by
+  by_cases ha : 0 ≤ a <;> by_cases hb : 0 ≤ b <;>
+    by_cases hc : 0 ≤ a+b <;> simp [mag,ha,hb,hc] <;> grind
+
+theorem mag_mul (a b : Rat) : mag (a*b) = mag a*mag b := by
+  by_cases ha : 0 ≤ a
+  · by_cases hb : 0 ≤ b
+    · have hc := Rat.mul_nonneg ha hb
+      simp [mag,ha,hb,hc]
+    · have hn : 0 ≤ -b := by grind
+      have hc := Rat.mul_nonneg ha hn
+      by_cases hp : 0 ≤ a*b <;> simp [mag,ha,hb,hp] <;> grind
+  · by_cases hb : 0 ≤ b
+    · have hn : 0 ≤ -a := by grind
+      have hc := Rat.mul_nonneg hn hb
+      by_cases hp : 0 ≤ a*b <;> simp [mag,ha,hb,hp] <;> grind
+    · have hn : 0 ≤ -a := by grind
+      have hm : 0 ≤ -b := by grind
+      have hc := Rat.mul_nonneg hn hm
+      have hp : 0 ≤ a*b := by grind
+      simp [mag,ha,hb,hp] <;> grind
+
+theorem budget_insert_le (rad : Nat → Rat) (i : Nat) (w : Rat) (xs : Terms)
+    (hr : ∀ i, 0 ≤ rad i) :
+    budget rad (insertTerm i w xs) ≤ mag w*rad i+budget rad xs := by
+  induction xs with
+  | nil => simp [insertTerm,budget] <;> grind
+  | cons hd tl ih =>
+    obtain ⟨j,c⟩ := hd
+    by_cases h : i = j
+    · subst j
+      have h := Rat.mul_le_mul_of_nonneg_right (mag_add_le w c) (hr i)
+      simp [insertTerm,budget] <;> grind
+    · simp [insertTerm,budget,h] <;> grind
+
+theorem budget_inject_le (rad : Nat → Rat) (w : Rat) (ps xs : Terms)
+    (hr : ∀ i, 0 ≤ rad i) :
+    budget rad (inject w ps xs) ≤ mag w*budget rad ps+budget rad xs := by
+  induction ps generalizing xs with
+  | nil => simp [inject,budget] <;> grind
+  | cons hd tl ih =>
+    obtain ⟨j,c⟩ := hd
+    have h1 := ih (insertTerm j (w*c) xs)
+    have h2 := budget_insert_le rad j (w*c) xs hr
+    rw [mag_mul] at h2
+    simp only [inject,budget]
+    grind
+
+def cost (rad beta : Nat → Rat) (s : State) : Rat :=
+    budget rad s.live + budget beta s.done
+
+inductive SafeStep (d e rad beta : Nat → Rat) : State → State → Prop where
+  | elim (i : Nat) (w : Rat) (ps rest done : Terms)
+      (localEq : d i = dot d ps + e i)
+      (localBound : budget rad ps+beta i ≤ rad i) :
+      SafeStep d e rad beta ⟨(i,w)::rest,done⟩
+        ⟨inject w ps rest,insertTerm i w done⟩
+
+theorem safeStep_value (d e rad beta : Nat → Rat) (s t : State)
+    (h : SafeStep d e rad beta s t) : val d e s = val d e t := by
+  cases h with
+  | elim i w ps rest done h _ =>
+    exact step_preserves d e _ _ (Step.elim i w ps rest done h)
+
+theorem safeStep_cost (d e rad beta : Nat → Rat) (s t : State)
+    (h : SafeStep d e rad beta s t) (hr : ∀ i, 0 ≤ rad i)
+    (hb : ∀ i, 0 ≤ beta i) : cost rad beta t ≤ cost rad beta s := by
+  cases h with
+  | elim i w ps rest done _ h =>
+    have h1 := budget_inject_le rad w ps rest hr
+    have h2 := budget_insert_le beta i w done hb
+    have h3 := Rat.mul_le_mul_of_nonneg_left h (mag_nonneg w)
+    simp only [cost,budget]
+    grind
+
+inductive SafeTrace (d e rad beta : Nat → Rat) : State → State → Prop where
+  | nil (s : State) : SafeTrace d e rad beta s s
+  | cons (s t u : State) : SafeStep d e rad beta s t →
+      SafeTrace d e rad beta t u → SafeTrace d e rad beta s u
+
+theorem safeTrace_result (d e rad beta : Nat → Rat) (s t : State)
+    (h : SafeTrace d e rad beta s t) (hr : ∀ i, 0 ≤ rad i)
+    (hb : ∀ i, 0 ≤ beta i) :
+    val d e s = val d e t ∧ cost rad beta t ≤ cost rad beta s := by
+  induction h with
+  | nil => exact ⟨rfl, Rat.le_refl⟩
+  | cons s t u hstep _ ih =>
+    exact ⟨(safeStep_value d e rad beta s t hstep).trans ih.1,
+      Rat.le_trans ih.2 (safeStep_cost d e rad beta s t hstep hr hb)⟩
+
+theorem certified_contraction (d e rad beta : Nat → Rat) (roots residuals : Terms)
+    (h : SafeTrace d e rad beta ⟨roots,[]⟩ ⟨[],residuals⟩)
+    (hr : ∀ i, 0 ≤ rad i) (hb : ∀ i, 0 ≤ beta i)
+    (he : ∀ i, -beta i ≤ e i ∧ e i ≤ beta i) :
+    dot d roots = dot e residuals ∧
+      -budget beta residuals ≤ dot d roots ∧
+      dot d roots ≤ budget beta residuals ∧
+      budget beta residuals ≤ budget rad roots := by
+  have hh := safeTrace_result d e rad beta _ _ h hr hb
+  have he' := weighted_budget e beta residuals he
+  simp [val,cost,dot,budget] at hh
+  grind
+
+#print axioms budget_insert_le
+#print axioms certified_contraction
+
+structure Ball where
+  c : Rat
+  r : Rat
+def encl (B : Ball) (x : Rat) : Prop := mag (x-B.c) ≤ B.r
+def cap (B : Ball) : Rat := mag B.c+B.r
+def badd (A B : Ball) : Ball := ⟨A.c+B.c,A.r+B.r⟩
+def bmul (A B : Ball) : Ball :=
+  ⟨A.c*B.c, mag A.c*B.r+mag B.c*A.r+A.r*B.r⟩
+
+theorem encl_add (A B : Ball) (x y : Rat) (hx : encl A x) (hy : encl B y) :
+    encl (badd A B) (x+y) := by
+  have he : x+y-(A.c+B.c) = (x-A.c)+(y-B.c) := by grind
+  have ht := mag_add_le (x-A.c) (y-B.c)
+  simp [encl,badd] at *
+  rw [he]
+  grind
+
+theorem encl_mul (A B : Ball) (x y : Rat) (hx : encl A x) (hy : encl B y) :
+    encl (bmul A B) (x*y) := by
+  have he : x*y-A.c*B.c = A.c*(y-B.c)+B.c*(x-A.c)+(x-A.c)*(y-B.c) := by grind
+  have h1 := mag_add_le (A.c*(y-B.c)+B.c*(x-A.c)) ((x-A.c)*(y-B.c))
+  have h2 := mag_add_le (A.c*(y-B.c)) (B.c*(x-A.c))
+  simp only [mag_mul] at h1 h2
+  have h3 := Rat.mul_le_mul_of_nonneg_left hy (mag_nonneg A.c)
+  have h4 := Rat.mul_le_mul_of_nonneg_left hx (mag_nonneg B.c)
+  have hr : 0 ≤ B.r := Rat.le_trans (mag_nonneg (y-B.c)) hy
+  have h5 := Rat.mul_le_mul_of_nonneg_left hy (mag_nonneg (x-A.c))
+  have h6 := Rat.mul_le_mul_of_nonneg_right hx hr
+  simp [encl,bmul] at *
+  rw [he]
+  grind
+
+theorem encl_cap (A : Ball) (x : Rat) (hx : encl A x) : mag x ≤ cap A := by
+  have h := mag_add_le A.c (x-A.c)
+  have he : A.c+(x-A.c) = x := by grind
+  rw [he] at h
+  simp [encl,cap] at *
+  grind
+
+theorem cap_add_le (A B : Ball) : cap (badd A B) ≤ cap A+cap B := by
+  have h := mag_add_le A.c B.c
+  simp [cap,badd]
+  grind
+
+theorem cap_mul (A B : Ball) : cap (bmul A B) = cap A*cap B := by
+  simp [cap,bmul,mag_mul]
+  grind
+
+def half (A : Ball) : Ball := bmul ⟨1/2,0⟩ A
+
+theorem midpoint_encl (A B : Ball) (x y : Rat) (hx : encl A x) (hy : encl B y) :
+    encl (half (badd A B)) ((x+y)/2) := by
+  have h : encl ⟨1/2,0⟩ (1/2) := by simp [encl,mag] <;> grind
+  have hm := encl_mul ⟨1/2,0⟩ (badd A B) (1/2) (x+y) h (encl_add A B x y hx hy)
+  have he : (1/2:Rat)*(x+y) = (x+y)/2 := by grind
+  rw [he] at hm
+  exact hm
+
+theorem merge_before_bound (A B : Ball) (x y beta : Rat)
+    (hx : encl A x) (hy : encl B y) (hb : 0 ≤ beta) :
+    mag (x+y)*beta ≤ cap (badd A B)*beta ∧
+      cap (badd A B)*beta ≤ (cap A+cap B)*beta := by
+  exact ⟨Rat.mul_le_mul_of_nonneg_right (encl_cap _ _ (encl_add A B x y hx hy)) hb,
+         Rat.mul_le_mul_of_nonneg_right (cap_add_le A B) hb⟩
+
+#print axioms encl_add
+#print axioms encl_mul
+#print axioms midpoint_encl
+#print axioms merge_before_bound
+#print axioms cap_mul
+
+abbrev BTerms := List (Nat × Ball)
+inductive Matches : Terms → BTerms → Prop where
+  | nil : Matches [] []
+  | cons (i : Nat) (w : Rat) (A : Ball) (xs : Terms) (ys : BTerms) :
+      encl A w → Matches xs ys → Matches ((i,w)::xs) ((i,A)::ys)
+
+def bInsert (i : Nat) (A : Ball) : BTerms → BTerms
+  | [] => [(i,A)]
+  | (j,B)::ys => if i=j then (j,badd A B)::ys else (j,B)::bInsert i A ys
+
+theorem matches_insert (i : Nat) (w : Rat) (A : Ball) (xs : Terms) (ys : BTerms)
+    (hw : encl A w) (hm : Matches xs ys) :
+    Matches (insertTerm i w xs) (bInsert i A ys) := by
+  induction hm with
+  | nil => exact Matches.cons i w A [] [] hw Matches.nil
+  | cons j v B xs ys hv hm ih =>
+    by_cases h : i=j
+    · subst j
+      simpa [insertTerm,bInsert] using Matches.cons i (w+v) (badd A B) xs ys (encl_add A B w v hw hv) hm
+    · simpa [insertTerm,bInsert,h] using Matches.cons j v B _ _ hv ih
+
+def bInject (A : Ball) (ps : BTerms) (xs : BTerms) : BTerms :=
+  match ps with
+  | [] => xs
+  | (j,B)::tl => bInject A tl (bInsert j (bmul A B) xs)
+
+theorem matches_inject (w : Rat) (A : Ball) (ps : Terms) (qs : BTerms)
+    (hw : encl A w) (hm : Matches ps qs) (xs : Terms) (ys : BTerms)
+    (hxy : Matches xs ys) : Matches (inject w ps xs) (bInject A qs ys) := by
+  induction hm generalizing xs ys with
+  | nil => exact hxy
+  | cons j v B ps qs hv hm ih =>
+    simp only [inject,bInject]
+    exact ih _ _ (matches_insert j (w*v) (bmul A B) xs ys (encl_mul A B w v hw hv) hxy)
+
+def bBudget (rad : Nat → Rat) : BTerms → Rat
+  | [] => 0
+  | (i,A)::xs => cap A*rad i+bBudget rad xs
+
+theorem matches_budget (rad : Nat → Rat) (xs : Terms) (ys : BTerms)
+    (hm : Matches xs ys) (hr : ∀ i, 0 ≤ rad i) :
+    budget rad xs ≤ bBudget rad ys := by
+  induction hm with
+  | nil => exact Rat.le_refl
+  | cons i w A xs ys hw hm ih =>
+    have h := Rat.mul_le_mul_of_nonneg_right (encl_cap A w hw) (hr i)
+    simp only [budget,bBudget]
+    grind
+
+theorem bBudget_insert (rad : Nat → Rat) (i : Nat) (A : Ball) (ys : BTerms)
+    (hr : ∀ i, 0 ≤ rad i) :
+    bBudget rad (bInsert i A ys) ≤ cap A*rad i+bBudget rad ys := by
+  induction ys with
+  | nil => simp [bInsert,bBudget] <;> grind
+  | cons hd tl ih =>
+    obtain ⟨j,B⟩ := hd
+    by_cases h : i=j
+    · subst j
+      have hh := Rat.mul_le_mul_of_nonneg_right (cap_add_le A B) (hr i)
+      simp [bInsert,bBudget] <;> grind
+    · simp [bInsert,bBudget,h] <;> grind
+
+theorem bBudget_inject (rad : Nat → Rat) (A : Ball) (ps xs : BTerms)
+    (hr : ∀ i, 0 ≤ rad i) :
+    bBudget rad (bInject A ps xs) ≤ cap A*bBudget rad ps+bBudget rad xs := by
+  induction ps generalizing xs with
+  | nil => simp [bInject,bBudget] <;> grind
+  | cons hd tl ih =>
+    obtain ⟨j,B⟩ := hd
+    have h1 := ih (bInsert j (bmul A B) xs)
+    have h2 := bBudget_insert rad j (bmul A B) xs hr
+    rw [cap_mul] at h2
+    simp only [bInject,bBudget]
+    grind
+
+structure BState where
+  live : BTerms
+  done : BTerms
+
+def bCost (rad beta : Nat → Rat) (s : BState) : Rat :=
+    bBudget rad s.live + bBudget beta s.done
+
+def stateMatches (s : State) (t : BState) : Prop :=
+    Matches s.live t.live ∧ Matches s.done t.done
+
+inductive BStep (d e rad beta : Nat → Rat) : State → BState → State → BState → Prop where
+  | elim (i : Nat) (w : Rat) (A : Ball) (ps rest done : Terms) (qs bs ds : BTerms)
+      (hw : encl A w) (hp : Matches ps qs)
+      (localEq : d i = dot d ps + e i)
+      (localBound : bBudget rad qs+beta i ≤ rad i) :
+      BStep d e rad beta ⟨(i,w)::rest,done⟩ ⟨(i,A)::bs,ds⟩
+        ⟨inject w ps rest,insertTerm i w done⟩ ⟨bInject A qs bs,bInsert i A ds⟩
+
+theorem bstep_invariant (d e rad beta : Nat → Rat) (s : State) (S : BState)
+    (t : State) (T : BState) (h : BStep d e rad beta s S t T)
+    (hm : stateMatches s S) (hr : ∀ i, 0 ≤ rad i) (hb : ∀ i, 0 ≤ beta i) :
+    val d e s = val d e t ∧ stateMatches t T ∧ bCost rad beta T ≤ bCost rad beta S := by
+  cases h with
+  | elim i w A ps rest done qs bs ds hw hp he hl =>
+    have hrest : Matches rest bs := by
+      have h := hm.1
+      cases h with
+      | cons _ _ _ _ _ _ h => exact h
+    have hdone : Matches done ds := hm.2
+    have hcap : 0 ≤ cap A := Rat.le_trans (mag_nonneg w) (encl_cap A w hw)
+    have h1 := bBudget_inject rad A qs bs hr
+    have h2 := bBudget_insert beta i A ds hb
+    have h3 := Rat.mul_le_mul_of_nonneg_left hl hcap
+    refine ⟨step_preserves d e _ _ (Step.elim i w ps rest done he),
+      ⟨matches_inject w A ps qs hw hp rest bs hrest,
+       matches_insert i w A done ds hw hdone⟩, ?_⟩
+    simp only [bCost,bBudget]
+    grind
+
+inductive BTrace (d e rad beta : Nat → Rat) : State → BState → State → BState → Prop where
+  | nil (s : State) (S : BState) : BTrace d e rad beta s S s S
+  | cons (s : State) (S : BState) (t : State) (T : BState) (u : State) (U : BState) :
+      BStep d e rad beta s S t T → BTrace d e rad beta t T u U → BTrace d e rad beta s S u U
+
+theorem btrace_invariant (d e rad beta : Nat → Rat) (s : State) (S : BState)
+    (t : State) (T : BState) (h : BTrace d e rad beta s S t T)
+    (hm : stateMatches s S) (hr : ∀ i, 0 ≤ rad i) (hb : ∀ i, 0 ≤ beta i) :
+    val d e s = val d e t ∧ stateMatches t T ∧ bCost rad beta T ≤ bCost rad beta S := by
+  induction h with
+  | nil => exact ⟨rfl,hm,Rat.le_refl⟩
+  | cons s S t T u U hstep _ ih =>
+    have h1 := bstep_invariant d e rad beta s S t T hstep hm hr hb
+    have h2 := ih h1.2.1
+    exact ⟨h1.1.trans h2.1,h2.2.1,Rat.le_trans h2.2.2 h1.2.2⟩
+
+theorem interval_contraction (d e rad beta : Nat → Rat) (roots residuals : Terms)
+    (R W : BTerms)
+    (h : BTrace d e rad beta ⟨roots,[]⟩ ⟨R,[]⟩ ⟨[],residuals⟩ ⟨[],W⟩)
+    (hm : Matches roots R) (hr : ∀ i, 0 ≤ rad i) (hb : ∀ i, 0 ≤ beta i)
+    (he : ∀ i, -beta i ≤ e i ∧ e i ≤ beta i) :
+    dot d roots = dot e residuals ∧
+      -bBudget beta W ≤ dot d roots ∧ dot d roots ≤ bBudget beta W ∧
+      bBudget beta W ≤ bBudget rad R := by
+  have hh := btrace_invariant d e rad beta _ _ _ _ h ⟨hm,Matches.nil⟩ hr hb
+  have h1 := matches_budget beta residuals W hh.2.1.2 hb
+  have h2 := weighted_budget e beta residuals he
+  simp [val,dot,bCost,bBudget] at hh
+  grind
+
+#print axioms matches_insert
+#print axioms matches_inject
+#print axioms bBudget_inject
+#print axioms interval_contraction
+
+theorem encl_inflate (A : Ball) (x e b : Rat) (hx : encl A x) (he : mag e ≤ b) :
+    encl ⟨A.c,A.r+b⟩ (x+e) := by
+  have hh : x+e-A.c = (x-A.c)+e := by grind
+  have h := mag_add_le (x-A.c) e
+  simp [encl] at *
+  rw [hh]
+  grind
+
+theorem encl_outward (A B : Ball) (x : Rat) (hx : encl A x)
+    (h : A.r+mag (A.c-B.c) ≤ B.r) : encl B x := by
+  have hh : x-B.c = (x-A.c)+(A.c-B.c) := by grind
+  have ht := mag_add_le (x-A.c) (A.c-B.c)
+  simp [encl] at *
+  rw [hh]
+  grind
+
+theorem safe_min (x a b : Rat) (ha : mag x ≤ a) (hb : mag x ≤ b) :
+    mag x ≤ (if a ≤ b then a else b) := by
+  split <;> assumption
+
+#print axioms encl_inflate
+#print axioms encl_outward
+#print axioms safe_min
+
+theorem dot_append (v : Nat → Rat) (xs ys : Terms) :
+    dot v (xs++ys)=dot v xs+dot v ys := by
+  induction xs with
+  | nil => simp [dot] <;> grind
+  | cons hd tl ih =>
+    obtain ⟨i,w⟩ := hd
+    simp [dot,ih] <;> grind
+
+theorem bBudget_append (rad : Nat → Rat) (xs ys : BTerms) :
+    bBudget rad (xs++ys)=bBudget rad xs+bBudget rad ys := by
+  induction xs with
+  | nil => simp [bBudget] <;> grind
+  | cons hd tl ih =>
+    obtain ⟨i,w⟩ := hd
+    simp [bBudget,ih] <;> grind
+
+theorem matches_append (xs ys : Terms) (X Y : BTerms)
+    (hx : Matches xs X) (hy : Matches ys Y) : Matches (xs++ys) (X++Y) := by
+  induction hx with
+  | nil => exact hy
+  | cons i w A xs X hw _ ih => exact Matches.cons i w A _ _ hw ih
+
+-- Selecting a node from any list position, then applying the existing head-step,
+-- preserves value, enclosures and budget. No assumption of sorted insertTerm.
+theorem select_and_eliminate (d e rad beta : Nat → Rat)
+    (i : Nat) (w : Rat) (A : Ball)
+    (pre post done ps : Terms) (P Q D qs : BTerms)
+    (hp : Matches pre P) (hq : Matches post Q) (hd : Matches done D)
+    (hw : encl A w) (hm : Matches ps qs)
+    (he : d i=dot d ps+e i)
+    (hl : bBudget rad qs+beta i≤rad i)
+    (hr : ∀ i, 0≤rad i) (hb : ∀ i, 0≤beta i) :
+    val d e ⟨pre++(i,w)::post,done⟩ =
+      val d e ⟨inject w ps (pre++post),insertTerm i w done⟩ ∧
+    stateMatches ⟨inject w ps (pre++post),insertTerm i w done⟩
+      ⟨bInject A qs (P++Q),bInsert i A D⟩ ∧
+    bCost rad beta ⟨bInject A qs (P++Q),bInsert i A D⟩ ≤
+      bCost rad beta ⟨P++(i,A)::Q,D⟩ := by
+  have hmatch : stateMatches ⟨(i,w)::(pre++post),done⟩
+      ⟨(i,A)::(P++Q),D⟩ :=
+    ⟨Matches.cons i w A _ _ hw (matches_append _ _ _ _ hp hq),hd⟩
+  have hs : BStep d e rad beta ⟨(i,w)::(pre++post),done⟩
+      ⟨(i,A)::(P++Q),D⟩
+      ⟨inject w ps (pre++post),insertTerm i w done⟩
+      ⟨bInject A qs (P++Q),bInsert i A D⟩ :=
+    BStep.elim i w A ps (pre++post) done qs (P++Q) D hw hm he hl
+  have h := bstep_invariant d e rad beta _ _ _ _ hs hmatch hr hb
+  have hv : val d e ⟨pre++(i,w)::post,done⟩ =
+      val d e ⟨(i,w)::(pre++post),done⟩ := by
+    simp [val,dot_append,dot] <;> grind
+  have hc : bCost rad beta ⟨(i,A)::(P++Q),D⟩ =
+      bCost rad beta ⟨P++(i,A)::Q,D⟩ := by
+    simp [bCost,bBudget_append,bBudget] <;> grind
+  exact ⟨hv.trans h.1,h.2.1,hc ▸ h.2.2⟩
+
+#print axioms select_and_eliminate
+
+-- Concrete nonvacuity: two outputs share one residual, but have distinct
+-- local residuals. Their ideal roots agree; D=3-2=1.
+def witnessD (i : Nat) : Rat := if i=0 then 1 else if i=1 then 3 else 2
+def witnessE (i : Nat) : Rat := if i=1 then 2 else 1
+def witnessR (i : Nat) : Rat := if i=0 then 1 else if i=1 then 3 else 2
+def pt (x : Rat) : Ball := ⟨x,0⟩
+
+theorem pt_encl (x : Rat) : encl (pt x) x := by
+  simp [encl,pt,mag] <;> grind
+
+def rootsEx : Terms := [(1,1),(2,-1)]
+def ballsEx : BTerms := [(1,pt 1),(2,pt (-1))]
+def residualsEx : Terms := [(1,1),(2,-1),(0,0)]
+def resBallsEx : BTerms := [(1,pt 1),(2,pt (-1)),(0,pt 0)]
+
+theorem shared_witness_bounds :
+    dot witnessD rootsEx = 1 ∧
+    dot witnessE residualsEx = 1 ∧
+    bBudget witnessE resBallsEx = 3 ∧
+    bBudget witnessR ballsEx = 5 := by
+  simp [dot,witnessD,witnessE,witnessR,rootsEx,residualsEx,ballsEx,resBallsEx,bBudget,cap,pt,mag] <;> grind
+
+theorem shared_witness_nontrivial :
+    BTrace witnessD witnessE witnessR witnessE
+      ⟨rootsEx,[]⟩ ⟨ballsEx,[]⟩ ⟨[],residualsEx⟩ ⟨[],resBallsEx⟩ := by
+  have hm : Matches [(0,1)] [(0,pt 1)] :=
+    Matches.cons 0 1 (pt 1) [] [] (pt_encl 1) Matches.nil
+  have h1 := @BStep.elim witnessD witnessE witnessR witnessE 1 1 (pt 1)
+      [(0,1)] [(2,-1)] [] [(0,pt 1)] [(2,pt (-1))] [] (pt_encl 1) hm
+      (by simp [witnessD,witnessE,dot] <;> grind)
+      (by simp [witnessR,witnessE,bBudget,cap,pt,mag] <;> grind)
+  have h2 := @BStep.elim witnessD witnessE witnessR witnessE 2 (-1) (pt (-1))
+      [(0,1)] [(0,1)] [(1,1)] [(0,pt 1)] [(0,pt 1)] [(1,pt 1)] (pt_encl (-1)) hm
+      (by simp [witnessD,witnessE,dot] <;> grind)
+      (by simp [witnessR,witnessE,bBudget,cap,pt,mag] <;> grind)
+  have h3 := @BStep.elim witnessD witnessE witnessR witnessE 0 0 (pt 0)
+      [] [] [(1,1),(2,-1)] [] [] [(1,pt 1),(2,pt (-1))] (pt_encl 0) Matches.nil
+      (by simp [witnessD,witnessE,dot] <;> grind)
+      (by simp [witnessR,witnessE,bBudget] <;> grind)
+  have zz : (0:Rat)+0=0 := by grind
+  have oo : (-1:Rat)+1=0 := by grind
+  have q1 : BStep witnessD witnessE witnessR witnessE
+      ⟨rootsEx,[]⟩ ⟨ballsEx,[]⟩
+      ⟨[(2,-1),(0,1)],[(1,1)]⟩ ⟨[(2,pt (-1)),(0,pt 1)],[(1,pt 1)]⟩ := by
+    simpa [rootsEx,ballsEx,inject,insertTerm,bInject,bInsert,bmul,badd,pt,mag,zz,oo] using h1
+  have q2 : BStep witnessD witnessE witnessR witnessE
+      ⟨[(2,-1),(0,1)],[(1,1)]⟩ ⟨[(2,pt (-1)),(0,pt 1)],[(1,pt 1)]⟩
+      ⟨[(0,0)],[(1,1),(2,-1)]⟩ ⟨[(0,pt 0)],[(1,pt 1),(2,pt (-1))]⟩ := by
+    simpa [inject,insertTerm,bInject,bInsert,bmul,badd,pt,mag,zz,oo] using h2
+  have q3 : BStep witnessD witnessE witnessR witnessE
+      ⟨[(0,0)],[(1,1),(2,-1)]⟩ ⟨[(0,pt 0)],[(1,pt 1),(2,pt (-1))]⟩
+      ⟨[],residualsEx⟩ ⟨[],resBallsEx⟩ := by
+    simpa [inject,insertTerm,bInject,bInsert,residualsEx,resBallsEx] using h3
+  exact BTrace.cons _ _ _ _ _ _ q1 (BTrace.cons _ _ _ _ _ _ q2 (BTrace.cons _ _ _ _ _ _ q3 (BTrace.nil _ _)))
+
+#print axioms shared_witness_bounds
+#print axioms shared_witness_nontrivial
+
+def pointBalls (xs : Terms) : BTerms :=
+  xs.map (fun p => (p.1, pt p.2))
+
+theorem pointBalls_match (xs : Terms) : Matches xs (pointBalls xs) := by
+  induction xs with
+  | nil => exact Matches.nil
+  | cons hd tl ih =>
+    obtain ⟨i,w⟩ := hd
+    exact Matches.cons i w (pt w) _ _ (pt_encl w) ih
+
+theorem pointBalls_budget (rad : Nat → Rat) (xs : Terms) :
+    bBudget rad (pointBalls xs)=budget rad xs := by
+  induction xs with
+  | nil => rfl
+  | cons hd tl ih =>
+    obtain ⟨i,w⟩ := hd
+    simp [pointBalls,bBudget,budget,cap,pt] at *
+    grind
+
+theorem interval_contraction_point_roots (d e rad beta : Nat → Rat)
+    (roots residuals : Terms) (W : BTerms)
+    (h : BTrace d e rad beta ⟨roots,[]⟩ ⟨pointBalls roots,[]⟩ ⟨[],residuals⟩ ⟨[],W⟩)
+    (hr : ∀ i, 0 ≤ rad i) (hb : ∀ i, 0 ≤ beta i)
+    (he : ∀ i, -beta i ≤ e i ∧ e i ≤ beta i) :
+    dot d roots = dot e residuals ∧
+      -bBudget beta W ≤ dot d roots ∧ dot d roots ≤ bBudget beta W ∧
+      bBudget beta W ≤ budget rad roots := by
+  have hh := interval_contraction d e rad beta roots residuals (pointBalls roots) W h
+    (pointBalls_match roots) hr hb he
+  rw [pointBalls_budget] at hh
+  exact hh
+
+theorem shared_witness_certificate :
+    dot witnessD rootsEx = dot witnessE residualsEx ∧
+    -bBudget witnessE resBallsEx ≤ dot witnessD rootsEx ∧
+    dot witnessD rootsEx ≤ bBudget witnessE resBallsEx ∧
+    bBudget witnessE resBallsEx ≤ bBudget witnessR ballsEx := by
+  have hm : Matches rootsEx ballsEx := pointBalls_match rootsEx
+  have hr : ∀ i, 0 ≤ witnessR i := by
+    intro i
+    unfold witnessR
+    split <;> try grind
+  have hb : ∀ i, 0 ≤ witnessE i := by
+    intro i
+    simp [witnessE]
+    split <;> grind
+  have he : ∀ i, -witnessE i ≤ witnessE i ∧ witnessE i ≤ witnessE i := by
+    intro i
+    have hh := hb i
+    grind
+  exact interval_contraction witnessD witnessE witnessR witnessE rootsEx residualsEx
+    ballsEx resBallsEx shared_witness_nontrivial hm hr hb he
+
+#print axioms pointBalls_budget
+#print axioms interval_contraction_point_roots
+#print axioms shared_witness_certificate
+
+-- A proof-carrying graph-level sweep over the ranks n-1,...,0.
+def extract {α : Type} (add : α → α → α) (zero : α)
+    (i : Nat) : List (Nat × α) → α × List (Nat × α)
+  | [] => (zero,[])
+  | (j,w)::xs =>
+    let (a,rest) := extract add zero i xs
+    if i=j then (add w a,rest) else (a,(j,w)::rest)
+
+def takeT := extract (·+· : Rat → Rat → Rat) 0
+def takeB := extract badd ⟨0,0⟩
+
+def below {α : Type} (n : Nat) (xs : List (Nat × α)) : Prop :=
+  ∀ p ∈ xs, p.1 < n
+
+theorem takeT_value (d : Nat → Rat) (i : Nat) (xs : Terms) :
+    dot d xs = (takeT i xs).1*d i + dot d (takeT i xs).2 := by
+  induction xs with
+  | nil => simp [takeT,extract,dot] <;> grind
+  | cons p xs ih =>
+    obtain ⟨j,w⟩ := p
+    by_cases h : i=j
+    · subst j
+      simp [takeT,extract,dot] at *
+      grind
+    · simp [takeT,extract,dot,h] at *
+      grind
+
+theorem takeB_cost (rad : Nat → Rat) (i : Nat) (xs : BTerms)
+    (hr : ∀ i, 0≤rad i) :
+    cap (takeB i xs).1*rad i+bBudget rad (takeB i xs).2 ≤ bBudget rad xs := by
+  induction xs with
+  | nil =>
+    have hz : cap ⟨0,0⟩ = 0 := by simp [cap,mag] <;> grind
+    simp [takeB,extract,bBudget,hz] <;> grind
+  | cons p xs ih =>
+    obtain ⟨j,A⟩ := p
+    by_cases h : i=j
+    · subst j
+      have hh := Rat.mul_le_mul_of_nonneg_right (cap_add_le A (takeB i xs).1) (hr i)
+      simp [takeB,extract,bBudget] at *
+      grind
+    · simp [takeB,extract,bBudget,h] at *
+      grind
+
+theorem extract_below {α : Type} (add : α → α → α) (zero : α)
+    (n : Nat) (xs : List (Nat × α)) (h : below (n+1) xs) :
+    below n (extract add zero n xs).2 := by
+  induction xs with
+  | nil => simp [extract,below]
+  | cons p xs ih =>
+    obtain ⟨j,w⟩ := p
+    have hj := h (j,w) (by simp)
+    have ht : below (n+1) xs := by
+      intro p hp
+      exact h p (List.mem_cons_of_mem _ hp)
+    have hh := ih ht
+    by_cases he : n=j
+    · simpa only [extract,if_pos he] using hh
+    · have hlt : j<n := by omega
+      simp only [extract,if_neg he,below,List.mem_cons]
+      intro p hp
+      rcases hp with heq | hm
+      · subst p
+        exact hlt
+      · exact hh p hm
+
+theorem take_match (i : Nat) (xs : Terms) (ys : BTerms) (h : Matches xs ys) :
+    encl (takeB i ys).1 (takeT i xs).1 ∧
+    Matches (takeT i xs).2 (takeB i ys).2 := by
+  induction h with
+  | nil =>
+    exact ⟨by simp [takeB,takeT,extract,encl,mag] <;> grind,Matches.nil⟩
+  | cons j w A xs ys hw hm ih =>
+    by_cases he : i=j
+    · have h := encl_add A (takeB i ys).1 w (takeT i xs).1 hw ih.1
+      simpa [takeB,takeT,extract,he] using And.intro h ih.2
+    · have h := Matches.cons j w A _ _ hw ih.2
+      simpa [takeB,takeT,extract,he] using And.intro ih.1 h
+
+theorem insert_below (n i : Nat) (w : Rat) (xs : Terms)
+    (hi : i<n) (hx : below n xs) : below n (insertTerm i w xs) := by
+  induction xs with
+  | nil => simpa [insertTerm,below] using hi
+  | cons p xs ih =>
+    obtain ⟨j,v⟩ := p
+    have hj := hx (j,v) (by simp)
+    have ht : below n xs := by intro p hp; exact hx p (List.mem_cons_of_mem _ hp)
+    by_cases h : i=j
+    · subst j
+      simp [insertTerm,below]
+      exact ⟨hi,by intro a b h; exact ht (a,b) h⟩
+    · simp [insertTerm,h,below]
+      exact ⟨hj,by intro a b h; exact ih ht (a,b) h⟩
+
+theorem inject_below (n : Nat) (w : Rat) (ps xs : Terms)
+    (hp : below n ps) (hx : below n xs) : below n (inject w ps xs) := by
+  induction ps generalizing xs with
+  | nil => exact hx
+  | cons p ps ih =>
+    obtain ⟨j,v⟩ := p
+    have hj := hp (j,v) (by simp)
+    have ht : below n ps := by intro p hm; exact hp p (List.mem_cons_of_mem _ hm)
+    exact ih _ ht (insert_below n j (w*v) xs hj hx)
+
+structure RankedContract where
+  parents : Nat → Terms
+  balls : Nat → BTerms
+  lower : ∀ i, below i (parents i)
+  paired : ∀ i, Matches (parents i) (balls i)
+
+def sweepStep (g : RankedContract) (i : Nat) (s : State) : State :=
+  let (w,rest) := takeT i s.live
+  ⟨inject w (g.parents i) rest, insertTerm i w s.done⟩
+
+def bsweepStep (g : RankedContract) (i : Nat) (s : BState) : BState :=
+  let (A,rest) := takeB i s.live
+  ⟨bInject A (g.balls i) rest, bInsert i A s.done⟩
+
+def sweep (g : RankedContract) : Nat → State → State
+  | 0,s => s
+  | n+1,s => sweep g n (sweepStep g n s)
+
+def bsweep (g : RankedContract) : Nat → BState → BState
+  | 0,s => s
+  | n+1,s => bsweep g n (bsweepStep g n s)
+
+theorem sweepStep_lower (g : RankedContract) (n : Nat) (s : State)
+    (h : below (n+1) s.live) : below n (sweepStep g n s).live := by
+  exact inject_below n (takeT n s.live).1 (g.parents n) (takeT n s.live).2
+    (g.lower n) (extract_below _ _ n s.live h)
+
+theorem sweepStep_sound (g : RankedContract) (i : Nat) (d e rad beta : Nat → Rat)
+    (s : State) (S : BState) (hm : stateMatches s S)
+    (he : d i=dot d (g.parents i)+e i)
+    (hl : bBudget rad (g.balls i)+beta i≤rad i)
+    (hr : ∀ j, 0≤rad j) (hb : ∀ j, 0≤beta j) :
+    val d e s=val d e (sweepStep g i s) ∧
+    stateMatches (sweepStep g i s) (bsweepStep g i S) ∧
+    bCost rad beta (bsweepStep g i S)≤bCost rad beta S := by
+  let w := (takeT i s.live).1
+  let rest := (takeT i s.live).2
+  let A := (takeB i S.live).1
+  let bs := (takeB i S.live).2
+  have hp := take_match i s.live S.live hm.1
+  have hmatch : stateMatches ⟨(i,w)::rest,s.done⟩ ⟨(i,A)::bs,S.done⟩ :=
+    ⟨Matches.cons i w A rest bs hp.1 hp.2,hm.2⟩
+  have hs : BStep d e rad beta ⟨(i,w)::rest,s.done⟩ ⟨(i,A)::bs,S.done⟩
+      (sweepStep g i s) (bsweepStep g i S) := by
+    exact BStep.elim i w A (g.parents i) rest s.done (g.balls i) bs S.done hp.1 (g.paired i) he hl
+  have h := bstep_invariant d e rad beta _ _ _ _ hs hmatch hr hb
+  have hv := takeT_value d i s.live
+  have hc := takeB_cost rad i S.live hr
+  have hv' : val d e s=val d e ⟨(i,w)::rest,s.done⟩ := by
+    simp only [val,dot,w,rest]
+    grind
+  have hc' : bCost rad beta ⟨(i,A)::bs,S.done⟩≤bCost rad beta S := by
+    simp only [bCost,bBudget,A,bs]
+    grind
+  exact ⟨hv'.trans h.1,h.2.1,Rat.le_trans h.2.2 hc'⟩
+
+theorem sweep_sound (g : RankedContract) (n : Nat) (d e rad beta : Nat → Rat)
+    (s : State) (S : BState) (hm : stateMatches s S) (hlo : below n s.live)
+    (he : ∀ i, i<n → d i=dot d (g.parents i)+e i)
+    (hl : ∀ i, i<n → bBudget rad (g.balls i)+beta i≤rad i)
+    (hr : ∀ j, 0≤rad j) (hb : ∀ j, 0≤beta j) :
+    (sweep g n s).live=[] ∧
+    val d e s=val d e (sweep g n s) ∧
+    stateMatches (sweep g n s) (bsweep g n S) ∧
+    bCost rad beta (bsweep g n S)≤bCost rad beta S := by
+  induction n generalizing s S with
+  | zero =>
+    have hnil : s.live=[] := by
+      cases h : s.live with
+      | nil => rfl
+      | cons p ps =>
+        have hh := hlo p (by rw [h]; simp)
+        omega
+    exact ⟨hnil,rfl,hm,Rat.le_refl⟩
+  | succ n ih =>
+    have hs := sweepStep_sound g n d e rad beta s S hm
+      (he n (by omega)) (hl n (by omega)) hr hb
+    have hh := ih (sweepStep g n s) (bsweepStep g n S) hs.2.1
+      (sweepStep_lower g n s hlo) (fun i hi => he i (by omega))
+      (fun i hi => hl i (by omega))
+    exact ⟨hh.1,hs.1.trans hh.2.1,hh.2.2.1,Rat.le_trans hh.2.2.2 hs.2.2⟩
+
+theorem matches_nil_right (ys : BTerms) (h : Matches [] ys) : ys=[] := by
+  cases h
+  rfl
+
+theorem ranked_contraction (g : RankedContract) (n : Nat) (d e rad beta : Nat → Rat)
+    (roots : Terms) (hlo : below n roots)
+    (he : ∀ i, i<n → d i=dot d (g.parents i)+e i)
+    (hl : ∀ i, i<n → bBudget rad (g.balls i)+beta i≤rad i)
+    (hr : ∀ j, 0≤rad j) (hb : ∀ j, 0≤beta j)
+    (hres : ∀ i, -beta i≤e i ∧ e i≤beta i) :
+    let s := sweep g n ⟨roots,[]⟩
+    let S := bsweep g n ⟨pointBalls roots,[]⟩
+    s.live=[] ∧ S.live=[] ∧
+    dot d roots=dot e s.done ∧
+    -bBudget beta S.done≤dot d roots ∧ dot d roots≤bBudget beta S.done ∧
+    bBudget beta S.done≤budget rad roots := by
+  dsimp only
+  have hs := sweep_sound g n d e rad beta ⟨roots,[]⟩ ⟨pointBalls roots,[]⟩
+    ⟨pointBalls_match roots,Matches.nil⟩ hlo he hl hr hb
+  have hnil : (bsweep g n ⟨pointBalls roots,[]⟩).live=[] := by
+    have h := hs.2.2.1.1
+    rw [hs.1] at h
+    exact matches_nil_right _ h
+  have h1 := matches_budget beta _ _ hs.2.2.1.2 hb
+  have h2 := weighted_budget e beta (sweep g n ⟨roots,[]⟩).done hres
+  have hv := hs.2.1
+  have hc := hs.2.2.2
+  simp only [val,hs.1,dot] at hv
+  simp only [bCost,hnil,bBudget,pointBalls_budget] at hc
+  exact ⟨hs.1,hnil,by grind,by grind,by grind,by grind⟩
+
+#print axioms ranked_contraction
+
+theorem matched_below (n : Nat) (xs : Terms) (ys : BTerms)
+    (hm : Matches xs ys) (hx : below n xs) : below n ys := by
+  induction hm with
+  | nil => simp [below]
+  | cons i w A xs ys hw hm ih =>
+    have hi := hx (i,w) (by simp)
+    have ht : below n xs := by intro p hp; exact hx p (List.mem_cons_of_mem _ hp)
+    intro p hp
+    rcases List.mem_cons.mp hp with heq | hp
+    · subst p
+      exact hi
+    · exact ih ht p hp
+
+theorem bBudget_congr_below (n : Nat) (r s : Nat → Rat) (ys : BTerms)
+    (h : below n ys) (he : ∀ i, i<n → r i=s i) :
+    bBudget r ys=bBudget s ys := by
+  induction ys with
+  | nil => rfl
+  | cons p ys ih =>
+    obtain ⟨i,A⟩ := p
+    have hi := h (i,A) (by simp)
+    have ht : below n ys := by intro p hp; exact h p (List.mem_cons_of_mem _ hp)
+    simp only [bBudget,he i hi,ih ht]
+
+theorem matched_budget_nonneg (r : Nat → Rat) (xs : Terms) (ys : BTerms)
+    (hm : Matches xs ys) (hr : ∀ i, 0≤r i) : 0≤bBudget r ys := by
+  induction hm with
+  | nil => simp [bBudget] <;> grind
+  | cons i w A xs ys hw hm ih =>
+    have hc : 0≤cap A := Rat.le_trans (mag_nonneg w) (encl_cap A w hw)
+    exact Rat.add_nonneg (Rat.mul_nonneg hc (hr i)) ih
+
+def forwardRad (g : RankedContract) (beta : Nat → Rat) : Nat → Nat → Rat
+  | 0,_ => 0
+  | n+1,i => if i=n then bBudget (forwardRad g beta n) (g.balls n)+beta n
+    else forwardRad g beta n i
+
+theorem forwardRad_nonneg (g : RankedContract) (beta : Nat → Rat)
+    (hb : ∀ i, 0≤beta i) (n : Nat) : ∀ i, 0≤forwardRad g beta n i := by
+  induction n with
+  | zero => intro i; simp [forwardRad] <;> grind
+  | succ n ih =>
+    intro i
+    by_cases h : i=n
+    · subst i
+      simp only [forwardRad,if_true]
+      exact Rat.add_nonneg (matched_budget_nonneg _ _ _ (g.paired n) ih) (hb n)
+    · simp only [forwardRad,if_neg h]
+      exact ih i
+
+theorem forwardRad_old (g : RankedContract) (beta : Nat → Rat) (n i : Nat)
+    (hi : i<n) : forwardRad g beta (n+1) i=forwardRad g beta n i := by
+  have hn : i≠n := by omega
+  simp only [forwardRad,if_neg hn]
+
+theorem forwardRad_local (g : RankedContract) (beta : Nat → Rat) (n : Nat) :
+    ∀ i, i<n → bBudget (forwardRad g beta n) (g.balls i)+beta i=forwardRad g beta n i := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    intro i hi
+    have hbelow := matched_below i _ _ (g.paired i) (g.lower i)
+    have hcongr : bBudget (forwardRad g beta (n+1)) (g.balls i)=
+        bBudget (forwardRad g beta n) (g.balls i) :=
+      bBudget_congr_below i _ _ _ hbelow (fun j hj => forwardRad_old g beta n j (by omega))
+    rw [hcongr]
+    by_cases h : i=n
+    · subst i
+      simp only [forwardRad,if_true]
+    · have hlt : i<n := by omega
+      rw [forwardRad_old g beta n i hlt]
+      exact ih i hlt
+
+theorem ranked_contraction_computed (g : RankedContract) (n : Nat) (d e beta : Nat → Rat)
+    (roots : Terms) (hlo : below n roots)
+    (he : ∀ i, i<n → d i=dot d (g.parents i)+e i)
+    (hb : ∀ j, 0≤beta j)
+    (hres : ∀ i, -beta i≤e i ∧ e i≤beta i) :
+    let s := sweep g n ⟨roots,[]⟩
+    let S := bsweep g n ⟨pointBalls roots,[]⟩
+    s.live=[] ∧ S.live=[] ∧
+    dot d roots=dot e s.done ∧
+    -bBudget beta S.done≤dot d roots ∧ dot d roots≤bBudget beta S.done ∧
+    bBudget beta S.done≤budget (forwardRad g beta n) roots := by
+  exact ranked_contraction g n d e (forwardRad g beta n) beta roots hlo he
+    (fun i hi => by rw [forwardRad_local g beta n i hi]; exact Rat.le_refl)
+    (forwardRad_nonneg g beta hb n) hb hres
+
+#print axioms forwardRad_local
+#print axioms ranked_contraction_computed
+
+inductive ArithmeticGate where
+  | input
+  | add (j k : Nat)
+  | sub (j k : Nat)
+  | mul (j k : Nat)
+  | cast (j : Nat)
+
+def gateLower (i : Nat) : ArithmeticGate → Prop
+  | .input => True
+  | .add j k | .sub j k | .mul j k => j<i ∧ k<i
+  | .cast j => j<i
+
+def gateValue (v : Nat → Rat) (input : Rat) : ArithmeticGate → Rat
+  | .input => input
+  | .add j k => v j+v k
+  | .sub j k => v j-v k
+  | .mul j k => v j*v k
+  | .cast j => v j
+
+def gateParents (x X : Nat → Rat) : ArithmeticGate → Terms
+  | .input => []
+  | .add j k => [(j,1),(k,1)]
+  | .sub j k => [(j,1),(k,-1)]
+  | .mul j k => [(j,(X k+x k)/2),(k,(X j+x j)/2)]
+  | .cast j => [(j,1)]
+
+def gateBalls (I F : Nat → Ball) : ArithmeticGate → BTerms
+  | .input => []
+  | .add j k => [(j,pt 1),(k,pt 1)]
+  | .sub j k => [(j,pt 1),(k,pt (-1))]
+  | .mul j k => [(j,half (badd (F k) (I k))),(k,half (badd (F j) (I j)))]
+  | .cast j => [(j,pt 1)]
+
+theorem gate_parents_lower (x X : Nat → Rat) (i : Nat) (a : ArithmeticGate)
+    (h : gateLower i a) : below i (gateParents x X a) := by
+  cases a <;> simp [gateLower,gateParents,below] at * <;> omega
+
+theorem gate_matches (x X : Nat → Rat) (I F : Nat → Ball) (a : ArithmeticGate)
+    (hi : ∀ i, encl (I i) (x i)) (hf : ∀ i, encl (F i) (X i)) :
+    Matches (gateParents x X a) (gateBalls I F a) := by
+  cases a with
+  | input => exact Matches.nil
+  | add j k => exact Matches.cons j 1 _ _ _ (pt_encl 1) (Matches.cons k 1 _ _ _ (pt_encl 1) Matches.nil)
+  | sub j k => exact Matches.cons j 1 _ _ _ (pt_encl 1) (Matches.cons k (-1) _ _ _ (pt_encl (-1)) Matches.nil)
+  | cast j => exact Matches.cons j 1 _ _ _ (pt_encl 1) Matches.nil
+  | mul j k =>
+    exact Matches.cons j _ _ _ _ (midpoint_encl _ _ _ _ (hf k) (hi k))
+      (Matches.cons k _ _ _ _ (midpoint_encl _ _ _ _ (hf j) (hi j)) Matches.nil)
+
+def arithmeticResidual (g : Nat → ArithmeticGate) (x X : Nat → Rat) (i : Nat) :=
+  X i - gateValue X (x i) (g i)
+
+theorem gate_local_eq (g : Nat → ArithmeticGate) (x X : Nat → Rat) (i : Nat)
+    (hi : x i=gateValue x (x i) (g i)) :
+    X i-x i=dot (fun j => X j-x j) (gateParents x X (g i)) + arithmeticResidual g x X i := by
+  unfold arithmeticResidual
+  cases h : g i with
+  | input => simp [gateParents,gateValue,dot] <;> grind
+  | add j k => simp [gateParents,gateValue,dot] at * <;> grind
+  | sub j k => simp [gateParents,gateValue,dot] at * <;> grind
+  | cast j => simp [gateParents,gateValue,dot] at * <;> grind
+  | mul j k => simp [gateParents,gateValue,dot] at * <;> grind
+
+def arithmeticContract (g : Nat → ArithmeticGate) (x X : Nat → Rat) (I F : Nat → Ball)
+    (hl : ∀ i, gateLower i (g i))
+    (hi : ∀ i, encl (I i) (x i)) (hf : ∀ i, encl (F i) (X i)) : RankedContract :=
+  ⟨fun i => gateParents x X (g i),fun i => gateBalls I F (g i),
+    fun i => gate_parents_lower x X i (g i) (hl i),
+    fun i => gate_matches x X I F (g i) hi hf⟩
+
+theorem arithmetic_contraction (g : Nat → ArithmeticGate) (n : Nat)
+    (x X beta : Nat → Rat) (I F : Nat → Ball) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hi : ∀ i, encl (I i) (x i)) (hf : ∀ i, encl (F i) (X i))
+    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hlo : below n roots) (hb : ∀ i, 0≤beta i)
+    (hres : ∀ i, -beta i≤arithmeticResidual g x X i ∧ arithmeticResidual g x X i≤beta i) :
+    let G := arithmeticContract g x X I F hl hi hf
+    let d := fun j => X j-x j
+    let e := arithmeticResidual g x X
+    let s := sweep G n ⟨roots,[]⟩
+    let S := bsweep G n ⟨pointBalls roots,[]⟩
+    s.live=[] ∧ S.live=[] ∧
+    dot d roots=dot e s.done ∧
+    -bBudget beta S.done≤dot d roots ∧ dot d roots≤bBudget beta S.done ∧
+    bBudget beta S.done≤budget (forwardRad G beta n) roots := by
+  exact ranked_contraction_computed (arithmeticContract g x X I F hl hi hf) n
+    (fun j => X j-x j) (arithmeticResidual g x X) beta roots hlo
+    (fun i hi => gate_local_eq g x X i (hideal i hi)) hb hres
+
+#print axioms gate_local_eq
+#print axioms arithmetic_contraction
+
+def bneg (A : Ball) : Ball := ⟨-A.c,A.r⟩
+theorem encl_neg (A : Ball) (x : Rat) (h : encl A x) : encl (bneg A) (-x) := by
+  have he : -x - -A.c = -(x-A.c) := by grind
+  simp only [encl,bneg] at *
+  rw [he]
+  have hn : mag (-(x-A.c))=mag (x-A.c) := by unfold mag; split <;> split <;> grind
+  rw [hn]
+  exact h
+
+def evalBall (v : Nat → Ball) (input : Ball) : ArithmeticGate → Ball
+  | .input => input
+  | .add j k => badd (v j) (v k)
+  | .sub j k => badd (v j) (bneg (v k))
+  | .mul j k => bmul (v j) (v k)
+  | .cast j => v j
+
+theorem evalBall_sound (v : Nat → Ball) (x : Nat → Rat) (i : Nat)
+    (a : ArithmeticGate) (B : Ball) (b : Rat)
+    (h : gateLower i a) (hv : ∀ j, j<i → encl (v j) (x j))
+    (hb : a = .input → encl B b) : encl (evalBall v B a) (gateValue x b a) := by
+  cases a with
+  | input => exact hb rfl
+  | add j k => exact encl_add _ _ _ _ (hv j h.1) (hv k h.2)
+  | sub j k =>
+    have hh := encl_add _ _ _ _ (hv j h.1) (encl_neg _ _ (hv k h.2))
+    have he : x j-x k=x j+(-x k) := by grind
+    simp only [evalBall,gateValue,he]
+    exact hh
+  | mul j k => exact encl_mul _ _ _ _ (hv j h.1) (hv k h.2)
+  | cast j => exact hv j h
+
+-- Inputs describe the exact ideal input domain, not the realized rounded input.
+-- Local input conversion is included in beta, just as for every other gate.
+def enclose (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (beta : Nat → Rat) : Nat → Nat → Ball
+  | 0,_ => ⟨0,0⟩
+  | n+1,i => if i=n then
+      let A := evalBall (enclose g inputs beta n) (inputs n) (g n)
+      ⟨A.c,A.r+beta n⟩
+    else enclose g inputs beta n i
+
+theorem enclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (beta x X : Nat → Rat) (n : Nat)
+    (hl : ∀ i, gateLower i (g i))
+    (hi : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (he : ∀ i, i<n → mag (X i-gateValue X (x i) (g i))≤beta i) :
+    ∀ i, i<n → encl (enclose g inputs beta n i) (X i) := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    intro i hit
+    have hh := ih (fun j hj => hi j (by omega)) (fun j hj => he j (by omega))
+    by_cases h : i=n
+    · subst i
+      have ha := evalBall_sound (enclose g inputs beta n) X n (g n)
+        (inputs n) (x n) (hl n) hh (hi n (by omega))
+      have hc := encl_inflate _ _ _ _ ha (he n (by omega))
+      have eq : gateValue X (x n) (g n)+(X n-gateValue X (x n) (g n))=X n := by grind
+      rw [eq] at hc
+      simpa only [enclose,if_true] using hc
+    · have hlt : i<n := by omega
+      simpa only [enclose,if_neg h] using hh i hlt
+
+#print axioms enclose_sound
+
+def roundedEnclose (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) : Nat → Nat → Ball × Rat
+  | 0,_ => (⟨0,0⟩,0)
+  | n+1,i => if i=n then
+      let A := evalBall (fun j => (roundedEnclose g inputs u eta n j).1) (inputs n) (g n)
+      let b := u n*cap A+eta n
+      (⟨A.c,A.r+b⟩,b)
+    else roundedEnclose g inputs u eta n i
+
+theorem roundedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta x X : Nat → Rat) (n : Nat)
+    (hl : ∀ i, gateLower i (g i))
+    (hi : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
+    (he : ∀ i, i<n → mag (arithmeticResidual g x X i) ≤
+      u i*mag (gateValue X (x i) (g i))+eta i) :
+    ∀ i, i<n →
+      encl (roundedEnclose g inputs u eta n i).1 (X i) ∧
+      0≤(roundedEnclose g inputs u eta n i).2 ∧
+      mag (arithmeticResidual g x X i)≤(roundedEnclose g inputs u eta n i).2 := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    intro i hit
+    have hh := ih (fun j hj => hi j (by omega)) (fun j hj => he j (by omega))
+    by_cases h : i=n
+    · subst i
+      let A := evalBall (fun j => (roundedEnclose g inputs u eta n j).1) (inputs n) (g n)
+      let b := u n*cap A+eta n
+      have ha : encl A (gateValue X (x n) (g n)) :=
+        evalBall_sound _ X n (g n) (inputs n) (x n) (hl n) (fun j hj => (hh j hj).1) (hi n (by omega))
+      have hc := encl_cap _ _ ha
+      have hm := Rat.mul_le_mul_of_nonneg_left hc (hu n)
+      have hr : mag (arithmeticResidual g x X n)≤b := by
+        have h := he n (by omega)
+        dsimp [b]
+        grind
+      have hn : 0≤b := Rat.le_trans (mag_nonneg _) hr
+      have hball := encl_inflate _ _ _ _ ha hr
+      have eq : gateValue X (x n) (g n)+arithmeticResidual g x X n=X n := by
+        unfold arithmeticResidual
+        grind
+      rw [eq] at hball
+      simpa only [roundedEnclose,if_true] using And.intro hball (And.intro hn hr)
+    · have hlt : i<n := by omega
+      simpa only [roundedEnclose,if_neg h] using hh i hlt
+
+#print axioms roundedEnclose_sound
+
+-- Prefix-only contract: unused off-prefix nodes are empty, rather than
+-- requiring enclosures of arbitrary off-prefix semantic values.
+def prefixContract (g : Nat → ArithmeticGate) (n : Nat)
+    (x X : Nat → Rat) (I F : Nat → Ball)
+    (hl : ∀ i, gateLower i (g i))
+    (hi : ∀ i, i<n → encl (I i) (x i))
+    (hf : ∀ i, i<n → encl (F i) (X i)) : RankedContract where
+  parents i := if i<n then gateParents x X (g i) else []
+  balls i := if i<n then gateBalls I F (g i) else []
+  lower i := by
+    by_cases h : i<n
+    · simp only [if_pos h]
+      exact gate_parents_lower x X i (g i) (hl i)
+    · simp [if_neg h,below]
+  paired i := by
+    by_cases h : i<n
+    · simp only [if_pos h]
+      cases he : g i with
+      | input => exact Matches.nil
+      | add j k => exact Matches.cons j 1 _ _ _ (pt_encl 1) (Matches.cons k 1 _ _ _ (pt_encl 1) Matches.nil)
+      | sub j k => exact Matches.cons j 1 _ _ _ (pt_encl 1) (Matches.cons k (-1) _ _ _ (pt_encl (-1)) Matches.nil)
+      | cast j => exact Matches.cons j 1 _ _ _ (pt_encl 1) Matches.nil
+      | mul j k =>
+        have hh := hl i
+        rw [he] at hh
+        have hj : j<i := hh.1
+        have hk : k<i := hh.2
+        exact Matches.cons j _ _ _ _ (midpoint_encl _ _ _ _ (hf k (by omega)) (hi k (by omega)))
+          (Matches.cons k _ _ _ _ (midpoint_encl _ _ _ _ (hf j (by omega)) (hi j (by omega))) Matches.nil)
+    · simp only [if_neg h]
+      exact Matches.nil
+
+theorem computed_enclosure_contraction (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta x X : Nat → Rat) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
+    (he : ∀ i, i<n → mag (arithmeticResidual g x X i) ≤
+      u i*mag (gateValue X (x i) (g i))+eta i)
+    (hlo : below n roots) :
+    let I := enclose g inputs (fun _ => 0) n
+    let F := fun i => (roundedEnclose g inputs u eta n i).1
+    let beta := fun i => if i<n then (roundedEnclose g inputs u eta n i).2 else 0
+    ∃ G : RankedContract,
+      (∀ i, i<n → G.balls i=gateBalls I F (g i)) ∧
+      let S := bsweep G n ⟨pointBalls roots,[]⟩
+      S.live=[] ∧
+      -bBudget beta S.done ≤ dot (fun j => X j-x j) roots ∧
+      dot (fun j => X j-x j) roots ≤ bBudget beta S.done ∧
+      bBudget beta S.done ≤ budget (forwardRad G beta n) roots := by
+  dsimp only
+  let I := enclose g inputs (fun _ => 0) n
+  let F := fun i => (roundedEnclose g inputs u eta n i).1
+  let beta := fun i => if i<n then (roundedEnclose g inputs u eta n i).2 else 0
+  have hi : ∀ i, i<n → encl (I i) (x i) := by
+    apply enclose_sound g inputs (fun _ => 0) x x n hl hin
+    intro i hi
+    rw [←hideal i hi]
+    simp [mag] <;> grind
+  have hf := roundedEnclose_sound g inputs u eta x X n hl hin hu heta he
+  let G := prefixContract g n x X I F hl hi (fun i hi => (hf i hi).1)
+  have hb : ∀ i, 0≤beta i := by
+    intro i
+    by_cases h : i<n
+    · simpa only [beta,if_pos h] using (hf i h).2.1
+    · simp [beta,h] <;> grind
+  let e := fun i => if i<n then arithmeticResidual g x X i else 0
+  have hr : ∀ i, -beta i≤e i ∧ e i≤beta i := by
+    intro i
+    by_cases h : i<n
+    · have hmag := (hf i h).2.2
+      simp only [beta,e,if_pos h]
+      unfold mag at hmag
+      split at hmag <;> grind
+    · simp [beta,e,h] <;> grind
+  have hlocal : ∀ i, i<n → X i-x i=dot (fun j => X j-x j) (G.parents i)+e i := by
+    intro i h
+    simpa only [G,prefixContract,e,if_pos h] using gate_local_eq g x X i (hideal i h)
+  have hh := ranked_contraction_computed G n (fun j => X j-x j) e beta roots hlo hlocal hb hr
+  refine ⟨G,?_,hh.2.1,hh.2.2.2.1,hh.2.2.2.2.1,hh.2.2.2.2.2⟩
+  intro i h
+  simp only [G,prefixContract,if_pos h]
+  rfl
+
+#print axioms computed_enclosure_contraction
+
+-- The executable analyzer does not take x, X or any proof witness.
+def reverseBalls (parents : Nat → BTerms) : Nat → BState → BState
+  | 0,s => s
+  | n+1,s =>
+    let (A,rest) := takeB n s.live
+    reverseBalls parents n ⟨bInject A (parents n) rest,bInsert n A s.done⟩
+def independentRad (parents : Nat → BTerms) (beta : Nat → Rat) : Nat → Nat → Rat
+  | 0,_ => 0
+  | n+1,i => if i=n then bBudget (independentRad parents beta n) (parents n)+beta n
+    else independentRad parents beta n i
+theorem reverseBalls_eq (G : RankedContract) (n : Nat) (s : BState) :
+    reverseBalls G.balls n s=bsweep G n s := by
+  induction n generalizing s with
+  | zero => rfl
+  | succ n ih => simp only [reverseBalls,bsweep,bsweepStep,ih]
+theorem independentRad_eq (G : RankedContract) (beta : Nat → Rat) (n i : Nat) :
+    independentRad G.balls beta n i=forwardRad G beta n i := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    have hh : independentRad G.balls beta n=forwardRad G beta n := funext ih
+    simp only [independentRad,forwardRad,hh]
+
+def computedParents (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n : Nat) (i : Nat) : BTerms :=
+  if i<n then gateBalls (enclose g inputs (fun _ => 0) n)
+    (fun j => (roundedEnclose g inputs u eta n j).1) (g i) else []
+
+def computedBeta (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n : Nat) (i : Nat) : Rat :=
+  if i<n then (roundedEnclose g inputs u eta n i).2 else 0
+
+def analyze (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n : Nat) (roots : Terms) : Rat × Rat :=
+  let parents := computedParents g inputs u eta n
+  let beta := computedBeta g inputs u eta n
+  let S := reverseBalls parents n ⟨pointBalls roots,[]⟩
+  (bBudget beta S.done,budget (independentRad parents beta n) roots)
+
+theorem analyze_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta x X : Nat → Rat) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
+    (he : ∀ i, i<n → mag (arithmeticResidual g x X i) ≤
+      u i*mag (gateValue X (x i) (g i))+eta i)
+    (hlo : below n roots) :
+    -(analyze g inputs u eta n roots).1 ≤ dot (fun j => X j-x j) roots ∧
+    dot (fun j => X j-x j) roots ≤ (analyze g inputs u eta n roots).1 ∧
+    (analyze g inputs u eta n roots).1 ≤ (analyze g inputs u eta n roots).2 := by
+  let I := enclose g inputs (fun _ => 0) n
+  let F := fun i => (roundedEnclose g inputs u eta n i).1
+  let beta := computedBeta g inputs u eta n
+  have hi : ∀ i, i<n → encl (I i) (x i) := by
+    apply enclose_sound g inputs (fun _ => 0) x x n hl hin
+    intro i hi
+    rw [←hideal i hi]
+    simp [mag] <;> grind
+  have hf := roundedEnclose_sound g inputs u eta x X n hl hin hu heta he
+  let G := prefixContract g n x X I F hl hi (fun i hi => (hf i hi).1)
+  have hp : computedParents g inputs u eta n=G.balls := rfl
+  have hb : ∀ i, 0≤beta i := by
+    intro i
+    by_cases h : i<n
+    · simpa only [beta,computedBeta,if_pos h] using (hf i h).2.1
+    · simp [beta,computedBeta,h] <;> grind
+  let e := fun i => if i<n then arithmeticResidual g x X i else 0
+  have hr : ∀ i, -beta i≤e i ∧ e i≤beta i := by
+    intro i
+    by_cases h : i<n
+    · have hmag := (hf i h).2.2
+      simp only [beta,computedBeta,e,if_pos h]
+      unfold mag at hmag
+      split at hmag <;> grind
+    · simp [beta,computedBeta,e,h] <;> grind
+  have hlocal : ∀ i, i<n → X i-x i=dot (fun j => X j-x j) (G.parents i)+e i := by
+    intro i h
+    simpa only [G,prefixContract,e,if_pos h] using gate_local_eq g x X i (hideal i h)
+  have hh := ranked_contraction_computed G n (fun j => X j-x j) e beta roots hlo hlocal hb hr
+  have hrad : independentRad G.balls beta n=forwardRad G beta n := funext (independentRad_eq G beta n)
+  simp only [analyze,hp,← show beta=computedBeta g inputs u eta n from rfl,reverseBalls_eq,hrad]
+  exact ⟨hh.2.2.2.1,hh.2.2.2.2.1,hh.2.2.2.2.2⟩
+
+#print axioms analyze_sound
+
+def preBall (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (i : Nat) : Ball :=
+  evalBall (fun j => (roundedEnclose g inputs u eta i j).1) (inputs i) (g i)
+
+def rangeCheck (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit : Nat → Rat) : Nat → Bool
+  | 0 => true
+  | i+1 => rangeCheck g inputs u eta limit i &&
+      decide (cap (preBall g inputs u eta i) ≤ limit i)
+
+-- Local machine interface: given finite predecessors and a conservative
+-- pre-round range bound, establish finite output and a numeric error contract.
+-- This interface still needs an IEEE implementation proof.
+theorem guardedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit x X : Nat → Rat) (finite : Nat → Prop) (n : Nat)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hu : ∀ i, 0≤u i)
+    (hstep : ∀ i, i<n → (∀ j, j<i → finite j) →
+      mag (gateValue X (x i) (g i)) ≤ limit i →
+      finite i ∧ mag (arithmeticResidual g x X i) ≤
+        u i*mag (gateValue X (x i) (g i))+eta i)
+    (hcheck : rangeCheck g inputs u eta limit n=true) :
+    ∀ i, i<n → finite i ∧
+      encl (roundedEnclose g inputs u eta n i).1 (X i) ∧
+      mag (arithmeticResidual g x X i) ≤
+        u i*mag (gateValue X (x i) (g i))+eta i := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    have hc : rangeCheck g inputs u eta limit n=true ∧
+        decide (cap (preBall g inputs u eta n)≤limit n)=true := by
+      simp only [rangeCheck, Bool.and_eq_true] at hcheck
+      exact hcheck
+    have hg : cap (preBall g inputs u eta n)≤limit n := of_decide_eq_true hc.2
+    have hh := ih (fun j hj => hin j (by omega)) (fun j hj => hstep j (by omega)) hc.1
+    intro i hi
+    by_cases h : i=n
+    · subst i
+      let A := preBall g inputs u eta n
+      have ha : encl A (gateValue X (x n) (g n)) :=
+        evalBall_sound _ X n (g n) (inputs n) (x n) (hl n)
+          (fun j hj => (hh j hj).2.1) (hin n (by omega))
+      have hcap := encl_cap _ _ ha
+      have hlim : mag (gateValue X (x n) (g n))≤limit n :=
+        Rat.le_trans hcap hg
+      have hf := hstep n (by omega) (fun j hj => (hh j hj).1) hlim
+      have hm := Rat.mul_le_mul_of_nonneg_left hcap (hu n)
+      have hr : mag (arithmeticResidual g x X n)≤u n*cap A+eta n := by
+        have h := hf.2
+        grind
+      have hball := encl_inflate _ _ _ _ ha hr
+      have eq : gateValue X (x n) (g n)+arithmeticResidual g x X n=X n := by
+        unfold arithmeticResidual
+        grind
+      rw [eq] at hball
+      exact ⟨hf.1,by simpa only [roundedEnclose,if_true,preBall,A] using hball,hf.2⟩
+    · have hlt : i<n := by omega
+      simpa only [roundedEnclose,if_neg h] using hh i hlt
+
+def guardedAnalyze (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit : Nat → Rat) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  if rangeCheck g inputs u eta limit n then some (analyze g inputs u eta n roots) else none
+
+theorem guardedAnalyze_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit x X : Nat → Rat) (finite : Nat → Prop) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
+    (hstep : ∀ i, i<n → (∀ j, j<i → finite j) →
+      mag (gateValue X (x i) (g i)) ≤ limit i →
+      finite i ∧ mag (arithmeticResidual g x X i) ≤
+        u i*mag (gateValue X (x i) (g i))+eta i)
+    (hlo : below n roots) (B C : Rat)
+    (h : guardedAnalyze g inputs u eta limit n roots=some (B,C)) :
+    (∀ i, i<n → finite i) ∧
+      -B ≤ dot (fun j => X j-x j) roots ∧
+      dot (fun j => X j-x j) roots ≤ B ∧ B≤C := by
+  unfold guardedAnalyze at h
+  split at h
+  next hc =>
+    have hh := guardedEnclose_sound g inputs u eta limit x X finite n hl hin hu hstep hc
+    have hs := analyze_sound g inputs u eta x X n roots hl hin hideal hu heta
+      (fun i hi => (hh i hi).2.2) hlo
+    have heq : analyze g inputs u eta n roots=(B,C) := Option.some.inj h
+    rw [heq] at hs
+    exact ⟨fun i hi => (hh i hi).1,hs⟩
+  next hc => contradiction
+
+#print axioms guardedEnclose_sound
+#print axioms guardedAnalyze_sound
+end Pilot241Dag
+
+-- Pilot 11 candidate. The prefix is byte-preserved from b840f1e.
+-- This is homogeneous IEEE nearest-even Model semantics; cast denotes
+-- an exact word alias, not a conversion between formats.
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+def decodeQ {fmt : FloatFormat} (a : Model fmt) : Rat :=
+  (toRat? a).getD 0
+
+def unitQ (fmt : FloatFormat) : Rat := (2 : Rat)^(-((fmt.fracWidth : Int)+1))
+def underQ (fmt : FloatFormat) : Rat := (2 : Rat)^(fmt.minSubnormalExponent-1)
+def maxQ (fmt : FloatFormat) : Rat := decodeQ (posMaxFinite fmt)
+
+theorem mag_abs (q : Rat) : mag q = |q| := by
+  by_cases h : 0 ≤ q
+  · simp [mag,h,abs_of_nonneg h]
+  · simp [mag,h,abs_of_neg (lt_of_not_ge h)]
+
+theorem decode_real {fmt : FloatFormat} (a : Model fmt) :
+    (decodeQ a : ℝ) = toReal a := cast_toRat_eq_toReal a
+
+theorem unit_real (fmt : FloatFormat) :
+    (unitQ fmt : ℝ) = unitRoundoffAt fmt := by
+  rw [unitRoundoffAt_eq, unitQ, Rat.cast_zpow] <;> norm_num
+
+theorem under_real (fmt : FloatFormat) :
+    (underQ fmt : ℝ) = underflowErrorAt fmt := by
+  rw [underflowErrorAt_eq, underQ, Rat.cast_zpow] <;> norm_num
+
+theorem unit_nonneg (fmt : FloatFormat) : 0 ≤ unitQ fmt := by
+  have h : (0 : ℝ) ≤ (unitQ fmt : ℝ) := by
+    rw [unit_real]
+    exact (unitRoundoffAt_pos fmt).le
+  exact_mod_cast h
+
+theorem under_nonneg (fmt : FloatFormat) : 0 ≤ underQ fmt := by
+  have h : (0 : ℝ) ≤ (underQ fmt : ℝ) := by
+    rw [under_real]
+    exact (underflowErrorAt_pos fmt).le
+  exact_mod_cast h
+
+theorem range_real (fmt : FloatFormat) (q : Rat) (h : |q| ≤ maxQ fmt) :
+    |(q : ℝ)| ≤ toReal (posMaxFinite fmt) := by
+  rw [← decode_real (posMaxFinite fmt)]
+  exact_mod_cast h
+
+theorem literal_contract {fmt : FloatFormat} (q : Rat)
+    (hf : fmt.isIEEE = true) (hr : |q| ≤ maxQ fmt) :
+    isFinite (ofRat fmt q) = true ∧
+      |decodeQ (ofRat fmt q)-q| ≤ unitQ fmt*|q|+underQ fmt := by
+  have hfinite := isFinite_ofRat q hf (range_real fmt q hr)
+  have he := abs_roundAt_sub_le_unitRoundoffAt fmt (q : ℝ)
+  rw [← toReal_ofRat_eq_roundAt q hf hfinite,
+      ← decode_real (ofRat fmt q), ← unit_real fmt, ← under_real fmt] at he
+  exact ⟨hfinite, by exact_mod_cast he⟩
+
+theorem add_contract {fmt : FloatFormat} (a b : Model fmt)
+    (hf : fmt.isIEEE = true) (ha : isFinite a = true) (hb : isFinite b = true)
+    (hr : |decodeQ a+decodeQ b| ≤ maxQ fmt) :
+    isFinite (add a b) = true ∧
+      |decodeQ (add a b)-(decodeQ a+decodeQ b)| ≤ unitQ fmt*|decodeQ a+decodeQ b| := by
+  have hreal := range_real fmt _ hr
+  rw [Rat.cast_add, decode_real a, decode_real b] at hreal
+  have hout := isFinite_add_of_abs_toReal_add_le_posMaxFinite a b hf ha hb hreal
+  have he := abs_toReal_add_sub_le_unitRoundoffAt a b hf hout
+  rw [← decode_real (add a b), ← decode_real a, ← decode_real b, ← unit_real fmt] at he
+  exact ⟨hout, by exact_mod_cast he⟩
+
+theorem sub_contract {fmt : FloatFormat} (a b : Model fmt)
+    (hf : fmt.isIEEE = true) (ha : isFinite a = true) (hb : isFinite b = true)
+    (hr : |decodeQ a-decodeQ b| ≤ maxQ fmt) :
+    isFinite (sub a b) = true ∧
+      |decodeQ (sub a b)-(decodeQ a-decodeQ b)| ≤ unitQ fmt*|decodeQ a-decodeQ b| := by
+  have hreal := range_real fmt _ hr
+  rw [Rat.cast_sub, decode_real a, decode_real b] at hreal
+  have hout := isFinite_sub_of_abs_toReal_sub_le_posMaxFinite a b hf ha hb hreal
+  have he := abs_toReal_sub_sub_le_unitRoundoffAt a b hf hout
+  rw [← decode_real (sub a b), ← decode_real a, ← decode_real b, ← unit_real fmt] at he
+  exact ⟨hout, by exact_mod_cast he⟩
+
+theorem mul_contract {fmt : FloatFormat} (a b : Model fmt)
+    (hf : fmt.isIEEE = true) (ha : isFinite a = true) (hb : isFinite b = true)
+    (hr : |decodeQ a*decodeQ b| ≤ maxQ fmt) :
+    isFinite (mul a b) = true ∧
+      |decodeQ (mul a b)-decodeQ a*decodeQ b| ≤
+        unitQ fmt*|decodeQ a*decodeQ b|+underQ fmt := by
+  have hreal := range_real fmt _ hr
+  rw [Rat.cast_mul, decode_real a, decode_real b, abs_mul] at hreal
+  have hout := isFinite_mul_of_abs_mul_le_posMaxFinite a b hf ha hb hreal
+  have he := abs_roundAt_sub_le_unitRoundoffAt fmt (toReal a*toReal b)
+  rw [← toReal_mul_eq_roundAt a b hf hout, ← decode_real (mul a b),
+      ← decode_real a, ← decode_real b, ← unit_real fmt, ← under_real fmt] at he
+  exact ⟨hout, by exact_mod_cast he⟩
+
+def etaAt (fmt : FloatFormat) (g : Nat → ArithmeticGate) (i : Nat) : Rat :=
+  match g i with
+  | .input | .mul _ _ => underQ fmt
+  | _ => 0
+
+def wordStep (fmt : FloatFormat) (w : Nat → Model fmt) (q : Rat) :
+    ArithmeticGate → Model fmt
+  | .input => ofRat fmt q
+  | .add j k => add (w j) (w k)
+  | .sub j k => sub (w j) (w k)
+  | .mul j k => mul (w j) (w k)
+  | .cast j => w j
+
+theorem word_contract (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (x : Nat → Rat) (w : Nat → Model fmt) (i : Nat)
+    (hf : fmt.isIEEE = true) (hl : gateLower i (g i))
+    (hw : w i = wordStep fmt w (x i) (g i))
+    (hp : ∀ j, j<i → isFinite (w j) = true)
+    (hr : mag (gateValue (fun j => decodeQ (w j)) (x i) (g i)) ≤ maxQ fmt) :
+    isFinite (w i) = true ∧
+      mag (arithmeticResidual g x (fun j => decodeQ (w j)) i) ≤
+        unitQ fmt*mag (gateValue (fun j => decodeQ (w j)) (x i) (g i)) + etaAt fmt g i := by
+  rw [mag_abs] at hr
+  cases hg : g i with
+  | input =>
+    have hword : w i = ofRat fmt (x i) := by simpa [hg,wordStep] using hw
+    have h := literal_contract (x i) hf (by simpa [hg,gateValue] using hr)
+    exact ⟨by rw [hword]; exact h.1,
+      by simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using h.2⟩
+  | add j k =>
+    have hlow : j<i ∧ k<i := by simpa [hg,gateLower] using hl
+    have hword : w i = add (w j) (w k) := by simpa [hg,wordStep] using hw
+    have h := add_contract (w j) (w k) hf (hp j hlow.1) (hp k hlow.2)
+      (by simpa [hg,gateValue] using hr)
+    exact ⟨by rw [hword]; exact h.1,
+      by simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using h.2⟩
+  | sub j k =>
+    have hlow : j<i ∧ k<i := by simpa [hg,gateLower] using hl
+    have hword : w i = sub (w j) (w k) := by simpa [hg,wordStep] using hw
+    have h := sub_contract (w j) (w k) hf (hp j hlow.1) (hp k hlow.2)
+      (by simpa [hg,gateValue] using hr)
+    exact ⟨by rw [hword]; exact h.1,
+      by simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using h.2⟩
+  | mul j k =>
+    have hlow : j<i ∧ k<i := by simpa [hg,gateLower] using hl
+    have hword : w i = mul (w j) (w k) := by simpa [hg,wordStep] using hw
+    have h := mul_contract (w j) (w k) hf (hp j hlow.1) (hp k hlow.2)
+      (by simpa [hg,gateValue] using hr)
+    exact ⟨by rw [hword]; exact h.1,
+      by simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using h.2⟩
+  | cast j =>
+    have hlow : j<i := by simpa [hg,gateLower] using hl
+    have hword : w i = w j := by simpa [hg,wordStep] using hw
+    exact ⟨by rw [hword]; exact hp j hlow, by
+      simpa [arithmeticResidual,hg,gateValue,etaAt,hword,mag_abs] using
+        (mul_nonneg (unit_nonneg fmt) (abs_nonneg (decodeQ (w j))))⟩
+
+-- A successful range guard proves finite Model evaluation and the exact
+-- rational signed error bound, without assuming the local error model.
+theorem guarded_ieee_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (x : Nat → Rat) (w : Nat → Model fmt)
+    (n : Nat) (roots : Terms) (hf : fmt.isIEEE = true)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hw : ∀ i, i<n → w i=wordStep fmt w (x i) (g i))
+    (hlo : below n roots) (B C : Rat)
+    (h : guardedAnalyze g inputs (fun _ => unitQ fmt) (etaAt fmt g)
+      (fun _ => maxQ fmt) n roots=some (B,C)) :
+    (∀ i, i<n → isFinite (w i)=true) ∧
+      -B ≤ dot (fun j => decodeQ (w j)-x j) roots ∧
+      dot (fun j => decodeQ (w j)-x j) roots ≤ B ∧ B≤C := by
+  apply guardedAnalyze_sound g inputs (fun _ => unitQ fmt) (etaAt fmt g)
+    (fun _ => maxQ fmt) x (fun j => decodeQ (w j))
+    (fun i => isFinite (w i)=true) n roots hl hin hideal
+    (fun _ => unit_nonneg fmt) _ _ hlo B C h
+  · intro i
+    unfold etaAt
+    cases g i <;> simp [under_nonneg]
+  · intro i hi hp hr
+    exact word_contract fmt g x w i hf (hl i) (hw i hi) hp hr
+
+#print axioms literal_contract
+#print axioms add_contract
+#print axioms sub_contract
+#print axioms mul_contract
+#print axioms word_contract
+#print axioms guarded_ieee_sound
+end Pilot241IEEE

@@ -39,6 +39,17 @@
       "lean_toolchain": "leanprover/lean4:v4.33.0-rc2",
       "lean_toolchain_sha256": "0d3c76ccd8772d8bcbe207241421a760312b71a6aa82f84194391fdf5cb026d6",
       "lake_manifest_sha256": "1847b362e15efd927e75aa8b5442e491f998e4a3f730f9dcaca9841f2957c448"
+    },
+    "floatlib": {
+      "repo": "lean-dojo/FloatLib",
+      "commit": "cae852a3ad458573386ec4574c0a46960fb5ac30",
+      "source_root": ".",
+      "build_target": "FloatLib.Floats.Formats.BinaryInterchange.Analysis.ExactRational",
+      "identity_file": "FloatLib/Floats/Formats/BinaryInterchange/Analysis/ExactRational.lean",
+      "identity_sha256": "9cff467aa53c00ab4032c58b4aaa8d9c8741a82d570c374f00179b0dab50f982",
+      "lean_toolchain": "leanprover/lean4:v4.36.0",
+      "lean_toolchain_sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+      "lake_manifest_sha256": "8c54916547cedcaa8d0cb3196fdb2faf738bb65953a2d7baef70503cffa9e99e"
     }
   },
   "probes": {
@@ -197,6 +208,13 @@
     "ranked-arithmetic-contraction": {
       "source": "cdclean",
       "probe_file": "lean-calculator/probes/ranked-arithmetic-contraction.lean",
+      "intent": "PRESERVE",
+      "expected_observation": "ELABORATES",
+      "issue": 241
+    },
+    "floatlib-guarded-contraction": {
+      "source": "floatlib",
+      "probe_file": "lean-calculator/probes/floatlib-guarded-contraction.lean",
       "intent": "PRESERVE",
       "expected_observation": "ELABORATES",
       "issue": 241

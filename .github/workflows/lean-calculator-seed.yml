@@ -23,6 +23,7 @@ on:
           - session-search-event-factorization
           - session-search-blob-key-collision-canary
           - ranked-arithmetic-contraction
+          - floatlib-guarded-contraction
 
 permissions:
   contents: read
