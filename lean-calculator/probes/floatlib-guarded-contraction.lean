@@ -3815,18 +3815,6 @@ theorem adaptiveRefine_sound (single : Bool) (fmt : FloatFormat) (g : Nat → Ar
   split at h
   next hc =>
     let x := idealEval g q n
-    let base := fixedAnalyze g (enclose g inputs (fun _ => 0) n)
-      (fun i => (roundedEnclose g inputs (fun _ => unitQ fmt) (etaAt fmt g) n i).1)
-      (exactBeta fmt g inputs n) n roots
-    (∀ i, i < n → isFinite (w i)=true) ∧
-      -B ≤ dot (fun j => decodeQ (w j)-x j) roots ∧
-      dot (fun j => decodeQ (w j)-x j) roots ≤ B ∧
-      B ≤ C ∧ B ≤ base.1 ∧ C ≤ base.2 := by
-  dsimp only
-  unfold ulpRefine at h
-  split at h
-  next hc =>
-    let x := idealEval g q n
     let w := wordEval fmt g q n
     let X := fun j => decodeQ (w j)
     let u := fun _ : Nat => unitQ fmt
