@@ -2582,3 +2582,239 @@ open FloatLib.Floats.Formats.BinaryInterchange.Model
   | some (B,C),some (D,E) => decide (2 ≤ B ∧ B ≤ C ∧ B < D ∧ C ≤ E)
   | _,_ => false
 end Pilot241IEEE
+
+namespace Pilot241Dag
+structure DBall where
+  c : Dyadic
+  r : Dyadic
+def DBall.toBall (A : DBall) : Ball := ⟨A.c.toRat,A.r.toRat⟩
+def dmag (x : Dyadic) : Dyadic := if 0 ≤ x then x else -x
+theorem dmag_toRat (x : Dyadic) : (dmag x).toRat = mag x.toRat := by
+  have h : (0 : Dyadic) ≤ x ↔ (0 : Rat) ≤ x.toRat := by
+    rw [← Dyadic.toRat_le_toRat_iff,Dyadic.toRat_zero]
+  by_cases hx : (0 : Dyadic) ≤ x
+  · simp [dmag,mag,hx,h.mp hx]
+  · have hn : ¬ (0 : Rat) ≤ x.toRat := fun hp => hx (h.mpr hp)
+    simp [dmag,mag,hx,hn,Dyadic.toRat_neg]
+def dcap (A : DBall) : Dyadic := dmag A.c+A.r
+def dadd (A B : DBall) : DBall := ⟨A.c+B.c,A.r+B.r⟩
+def dneg (A : DBall) : DBall := ⟨-A.c,A.r⟩
+def dmul (A B : DBall) : DBall :=
+  ⟨A.c*B.c,dmag A.c*B.r+dmag B.c*A.r+A.r*B.r⟩
+def dinflate (A : DBall) (b : Dyadic) : DBall := ⟨A.c,A.r+b⟩
+theorem dcap_toRat (A : DBall) : (dcap A).toRat = cap A.toBall := by
+  simp [dcap,cap,DBall.toBall,Dyadic.toRat_add,dmag_toRat]
+theorem dadd_toBall (A B : DBall) : (dadd A B).toBall=badd A.toBall B.toBall := by
+  simp [dadd,badd,DBall.toBall,Dyadic.toRat_add]
+theorem dneg_toBall (A : DBall) : (dneg A).toBall=bneg A.toBall := by
+  simp [dneg,bneg,DBall.toBall,Dyadic.toRat_neg]
+theorem dmul_toBall (A B : DBall) : (dmul A B).toBall=bmul A.toBall B.toBall := by
+  simp [dmul,bmul,DBall.toBall,Dyadic.toRat_add,Dyadic.toRat_mul,dmag_toRat]
+theorem dinflate_toBall (A : DBall) (b : Dyadic) :
+    (dinflate A b).toBall=⟨A.c.toRat,A.r.toRat+b.toRat⟩ := by
+  simp [dinflate,DBall.toBall,Dyadic.toRat_add]
+theorem dmul_sound (A B : DBall) (x y : Rat)
+    (hx : encl A.toBall x) (hy : encl B.toBall y) :
+    encl (dmul A B).toBall (x*y) := by
+  rw [dmul_toBall]
+  exact encl_mul A.toBall B.toBall x y hx hy
+#print axioms dmag_toRat
+#print axioms dcap_toRat
+#print axioms dadd_toBall
+#print axioms dneg_toBall
+#print axioms dmul_toBall
+#print axioms dinflate_toBall
+#print axioms dmul_sound
+end Pilot241Dag
+
+namespace Pilot241Dag
+def devalBall (v : Nat → DBall) (input : DBall) : ArithmeticGate → DBall
+  | .input => input
+  | .add j k => dadd (v j) (v k)
+  | .sub j k => dadd (v j) (dneg (v k))
+  | .mul j k => dmul (v j) (v k)
+  | .cast j => v j
+theorem devalBall_toBall (v : Nat → DBall) (input : DBall) (a : ArithmeticGate) :
+    (devalBall v input a).toBall=evalBall (fun j => (v j).toBall) input.toBall a := by
+  cases a <;> simp [devalBall,evalBall,dadd_toBall,dneg_toBall,dmul_toBall]
+
+def denclose (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (beta : Nat → Dyadic) : Nat → Nat → DBall
+  | 0,_ => ⟨0,0⟩
+  | n+1,i => if i=n then
+      dinflate (devalBall (denclose g inputs beta n) (inputs n) (g n)) (beta n)
+    else denclose g inputs beta n i
+
+theorem denclose_toBall (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (beta : Nat → Dyadic) (n i : Nat) :
+    (denclose g inputs beta n i).toBall =
+      enclose g (fun j => (inputs j).toBall) (fun j => (beta j).toRat) n i := by
+  induction n generalizing i with
+  | zero => simp [denclose,enclose,DBall.toBall,Dyadic.toRat_zero]
+  | succ n ih =>
+    by_cases h : i=n
+    · subst i
+      simp only [denclose,enclose,if_true,dinflate_toBall]
+      have he := devalBall_toBall (denclose g inputs beta n) (inputs n) (g n)
+      simp only [ih] at he
+      change (⟨(devalBall (denclose g inputs beta n) (inputs n) (g n)).toBall.c, (devalBall (denclose g inputs beta n) (inputs n) (g n)).toBall.r+(beta n).toRat⟩ : Ball) = _
+      rw [he]
+    · simp only [denclose,enclose,if_neg h,ih]
+
+def droundedEnclose (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) : Nat → Nat → DBall × Dyadic
+  | 0,_ => (⟨0,0⟩,0)
+  | n+1,i => if i=n then
+      let A := devalBall (fun j => (droundedEnclose g inputs u eta n j).1) (inputs n) (g n)
+      let b := u n*dcap A+eta n
+      (dinflate A b,b)
+    else droundedEnclose g inputs u eta n i
+
+def projectRounded (v : DBall × Dyadic) : Ball × Rat := (v.1.toBall,v.2.toRat)
+
+theorem droundedEnclose_toRat (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n i : Nat) :
+    projectRounded (droundedEnclose g inputs u eta n i) =
+      roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n i := by
+  induction n generalizing i with
+  | zero => simp [projectRounded,droundedEnclose,roundedEnclose,DBall.toBall,Dyadic.toRat_zero]
+  | succ n ih =>
+    by_cases h : i=n
+    · subst i
+      let A := devalBall (fun j => (droundedEnclose g inputs u eta n j).1) (inputs n) (g n)
+      have hp (j : Nat) := congrArg Prod.fst (ih j)
+      have ha := devalBall_toBall (fun j => (droundedEnclose g inputs u eta n j).1) (inputs n) (g n)
+      change A.toBall = _ at ha
+      have hp' (j : Nat) : (droundedEnclose g inputs u eta n j).1.toBall =
+          (roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+            (fun j => (eta j).toRat) n j).1 := hp j
+      simp only [hp'] at ha
+      let b := u n*dcap A+eta n
+      have hb : b.toRat=(u n).toRat*cap A.toBall+(eta n).toRat := by
+        simp [b,Dyadic.toRat_add,Dyadic.toRat_mul,dcap_toRat]
+      simp only [droundedEnclose,if_true]
+      change projectRounded (dinflate A b,b) = _
+      simp only [projectRounded,dinflate_toBall]
+      change ((⟨A.toBall.c,A.toBall.r+b.toRat⟩ : Ball),b.toRat) = _
+      rw [hb,ha]
+      simp only [roundedEnclose,if_true]
+    · simp only [droundedEnclose,roundedEnclose,if_neg h,ih]
+
+#print axioms devalBall_toBall
+#print axioms denclose_toBall
+#print axioms droundedEnclose_toRat
+end Pilot241Dag
+
+namespace Pilot241Dag
+def dpreBall (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (i : Nat) : DBall :=
+  devalBall (fun j => (droundedEnclose g inputs u eta i j).1) (inputs i) (g i)
+
+theorem dpreBall_toBall (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (i : Nat) :
+    (dpreBall g inputs u eta i).toBall =
+      preBall g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) i := by
+  have hp (j : Nat) : (droundedEnclose g inputs u eta i j).1.toBall =
+      (roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) i j).1 :=
+    congrArg Prod.fst (droundedEnclose_toRat g inputs u eta i j)
+  simp only [dpreBall,preBall,devalBall_toBall,hp]
+
+def drangeCheck (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta limit : Nat → Dyadic) : Nat → Bool
+  | 0 => true
+  | i+1 => drangeCheck g inputs u eta limit i &&
+      decide (dcap (dpreBall g inputs u eta i) ≤ limit i)
+
+theorem drangeCheck_eq (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta limit : Nat → Dyadic) (n : Nat) :
+    drangeCheck g inputs u eta limit n =
+      rangeCheck g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) (fun j => (limit j).toRat) n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    simp only [drangeCheck,rangeCheck,ih]
+    have hp : (dcap (dpreBall g inputs u eta n) ≤ limit n) ↔
+        (cap (preBall g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+          (fun j => (eta j).toRat) n) ≤ (limit n).toRat) := by
+      rw [← Dyadic.toRat_le_toRat_iff,dcap_toRat,dpreBall_toBall]
+    simp only [hp]
+
+def dcomputedParents (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n i : Nat) : BTerms :=
+  if i<n then gateBalls (fun j => (denclose g inputs (fun _ => 0) n j).toBall)
+    (fun j => (droundedEnclose g inputs u eta n j).1.toBall) (g i) else []
+
+def dcomputedBeta (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n i : Nat) : Rat :=
+  if i<n then (droundedEnclose g inputs u eta n i).2.toRat else 0
+
+theorem dcomputedParents_eq (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n : Nat) :
+    dcomputedParents g inputs u eta n =
+      computedParents g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n := by
+  funext i
+  have hp (j : Nat) : (droundedEnclose g inputs u eta n j).1.toBall =
+      (roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n j).1 :=
+    congrArg Prod.fst (droundedEnclose_toRat g inputs u eta n j)
+  simp only [dcomputedParents,computedParents,denclose_toBall,Dyadic.toRat_zero,hp]
+
+theorem dcomputedBeta_eq (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n : Nat) :
+    dcomputedBeta g inputs u eta n =
+      computedBeta g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n := by
+  funext i
+  have hb : (droundedEnclose g inputs u eta n i).2.toRat =
+      (roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n i).2 :=
+    congrArg Prod.snd (droundedEnclose_toRat g inputs u eta n i)
+  simp only [dcomputedBeta,computedBeta,hb]
+
+def danalyze (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n : Nat) (roots : Terms) : Rat × Rat :=
+  let parents := dcomputedParents g inputs u eta n
+  let beta := dcomputedBeta g inputs u eta n
+  let S := reverseBalls parents n ⟨pointBalls roots,[]⟩
+  (bBudget beta S.done,budget (independentRad parents beta n) roots)
+
+theorem danalyze_eq (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n : Nat) (roots : Terms) :
+    danalyze g inputs u eta n roots =
+      analyze g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n roots := by
+  simp only [danalyze,analyze,dcomputedParents_eq,dcomputedBeta_eq]
+
+def dguardedAnalyze (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  if drangeCheck g inputs u eta limit n then some (danalyze g inputs u eta n roots) else none
+
+theorem dguardedAnalyze_eq (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms) :
+    dguardedAnalyze g inputs u eta limit n roots =
+      guardedAnalyze g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) (fun j => (limit j).toRat) n roots := by
+  simp only [dguardedAnalyze,guardedAnalyze,drangeCheck_eq,danalyze_eq]
+
+#print axioms dpreBall_toBall
+#print axioms drangeCheck_eq
+#print axioms dcomputedParents_eq
+#print axioms dcomputedBeta_eq
+#print axioms danalyze_eq
+#print axioms dguardedAnalyze_eq
+
+def dyadicControlGate (i : Nat) : ArithmeticGate :=
+  if i=1 then .mul 0 0 else if i=2 then .sub 1 0 else .input
+def dyadicControlBox (_ : Nat) : DBall := ⟨Dyadic.ofIntWithPrec 3 1,Dyadic.ofIntWithPrec 1 3⟩
+def dyadicControlU (_ : Nat) : Dyadic := Dyadic.ofIntWithPrec 1 53
+def dyadicControlEta (_ : Nat) : Dyadic := Dyadic.ofIntWithPrec 1 1075
+#guard (dguardedAnalyze dyadicControlGate dyadicControlBox dyadicControlU dyadicControlEta
+    (fun _ => Dyadic.ofIntWithPrec 16 0) 3 [(2,1)]).isSome
+#guard (dguardedAnalyze dyadicControlGate dyadicControlBox dyadicControlU dyadicControlEta
+    (fun _ => Dyadic.ofIntWithPrec 2 0) 3 [(2,1)]).isNone
+end Pilot241Dag
