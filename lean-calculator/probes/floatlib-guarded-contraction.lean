@@ -1609,3 +1609,221 @@ theorem guarded_ieee_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
 #print axioms word_contract
 #print axioms guarded_ieee_sound
 end Pilot241IEEE
+
+namespace Pilot241Dag
+-- Generic finite prefix evaluator, independent of the scalar carrier.
+def evalPrefix {α : Type} (zero : α) (step : (Nat → α) → Nat → α) :
+    Nat → Nat → α
+  | 0,_ => zero
+  | n+1,i => if i=n then step (evalPrefix zero step n) n
+    else evalPrefix zero step n i
+
+theorem evalPrefix_old {α : Type} (zero : α)
+    (step : (Nat → α) → Nat → α) (n i : Nat) (hi : i < n) :
+    evalPrefix zero step (n+1) i=evalPrefix zero step n i := by
+  have hn : i≠n := by omega
+  simp only [evalPrefix,if_neg hn]
+
+theorem evalPrefix_local {α : Type} (zero : α)
+    (step : (Nat → α) → Nat → α)
+    (hstep : ∀ i (v w : Nat → α), (∀ j, j < i → v j=w j) → step v i=step w i)
+    (n : Nat) :
+    ∀ i, i < n → evalPrefix zero step n i=step (evalPrefix zero step n) i := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    intro i hi
+    have hc : step (evalPrefix zero step n) i=step (evalPrefix zero step (n+1)) i :=
+      hstep i _ _ (fun j hj => (evalPrefix_old zero step n j (by omega)).symm)
+    by_cases h : i=n
+    · subst i
+      simpa only [evalPrefix,if_true] using hc
+    · have hlt : i < n := by omega
+      rw [evalPrefix_old zero step n i hlt, ih i hlt, hc]
+
+theorem gateValue_local (g : Nat → ArithmeticGate) (q : Nat → Rat)
+    (hl : ∀ i, gateLower i (g i)) (i : Nat)
+    (v w : Nat → Rat) (h : ∀ j, j < i → v j=w j) :
+    gateValue v (q i) (g i)=gateValue w (q i) (g i) := by
+  have hh := hl i
+  cases hg : g i with
+  | input => rfl
+  | add j k =>
+    rw [hg] at hh
+    simp only [gateValue,h j hh.1,h k hh.2]
+  | sub j k =>
+    rw [hg] at hh
+    simp only [gateValue,h j hh.1,h k hh.2]
+  | mul j k =>
+    rw [hg] at hh
+    simp only [gateValue,h j hh.1,h k hh.2]
+  | cast j =>
+    rw [hg] at hh
+    exact h j hh
+
+def idealEval (g : Nat → ArithmeticGate) (q : Nat → Rat) (n : Nat) : Nat → Rat :=
+  evalPrefix 0 (fun v i => gateValue v (q i) (g i)) n
+
+theorem idealEval_literal (g : Nat → ArithmeticGate) (q : Nat → Rat)
+    (hl : ∀ i, gateLower i (g i)) (n i : Nat) (hi : i < n)
+    (hg : g i = .input) : idealEval g q n i=q i := by
+  have hh := evalPrefix_local (0:Rat) (fun v i => gateValue v (q i) (g i))
+    (gateValue_local g q hl) n i hi
+  simpa only [idealEval,hg,gateValue] using hh
+
+theorem idealEval_semantics (g : Nat → ArithmeticGate) (q : Nat → Rat)
+    (hl : ∀ i, gateLower i (g i)) (n i : Nat) (hi : i < n) :
+    idealEval g q n i=gateValue (idealEval g q n) (idealEval g q n i) (g i) := by
+  have hh := evalPrefix_local (0:Rat) (fun v i => gateValue v (q i) (g i))
+    (gateValue_local g q hl) n i hi
+  change idealEval g q n i=gateValue (idealEval g q n) (q i) (g i) at hh
+  cases hg : g i <;> simp only [hg,gateValue] at hh ⊢ <;> first | rfl | exact hh
+
+#print axioms evalPrefix_local
+#print axioms gateValue_local
+#print axioms idealEval_literal
+#print axioms idealEval_semantics
+end Pilot241Dag
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+theorem wordStep_local (fmt : FloatFormat) (g : Nat → ArithmeticGate) (q : Nat → Rat)
+    (hl : ∀ i, gateLower i (g i)) (i : Nat)
+    (v w : Nat → Model fmt) (h : ∀ j, j < i → v j=w j) :
+    wordStep fmt v (q i) (g i)=wordStep fmt w (q i) (g i) := by
+  have hh := hl i
+  cases hg : g i with
+  | input => rfl
+  | add j k =>
+    rw [hg] at hh
+    simp only [wordStep,h j hh.1,h k hh.2]
+  | sub j k =>
+    rw [hg] at hh
+    simp only [wordStep,h j hh.1,h k hh.2]
+  | mul j k =>
+    rw [hg] at hh
+    simp only [wordStep,h j hh.1,h k hh.2]
+  | cast j =>
+    rw [hg] at hh
+    exact h j hh
+
+def wordEval (fmt : FloatFormat) (g : Nat → ArithmeticGate) (q : Nat → Rat)
+    (n : Nat) : Nat → Model fmt :=
+  evalPrefix (ofRat fmt 0) (fun v i => wordStep fmt v (q i) (g i)) n
+
+theorem wordEval_semantics (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (q : Nat → Rat) (hl : ∀ i, gateLower i (g i)) (n i : Nat) (hi : i < n) :
+    wordEval fmt g q n i=wordStep fmt (wordEval fmt g q n)
+      (idealEval g q n i) (g i) := by
+  have hh := evalPrefix_local (ofRat fmt 0) (fun v i => wordStep fmt v (q i) (g i))
+    (wordStep_local fmt g q hl) n i hi
+  change wordEval fmt g q n i=wordStep fmt (wordEval fmt g q n) (q i) (g i) at hh
+  cases hg : g i
+  · rw [idealEval_literal g q hl n i hi hg]
+    simpa only [hg,wordStep] using hh
+  all_goals simpa only [hg,wordStep] using hh
+
+-- The certificate depends only on the graph, input boxes and format.
+-- The two evaluations are computed from literals, not supplied as premises.
+theorem guarded_eval_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (q : Nat → Rat) (n : Nat) (roots : Terms)
+    (hf : fmt.isIEEE = true) (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (q i))
+    (hlo : below n roots) (B C : Rat)
+    (h : guardedAnalyze g inputs (fun _ => unitQ fmt) (etaAt fmt g)
+      (fun _ => maxQ fmt) n roots=some (B,C)) :
+    (∀ i, i < n → isFinite (wordEval fmt g q n i)=true) ∧
+      -B ≤ dot (fun j => decodeQ (wordEval fmt g q n j)-idealEval g q n j) roots ∧
+      dot (fun j => decodeQ (wordEval fmt g q n j)-idealEval g q n j) roots ≤ B ∧ B≤C := by
+  exact guarded_ieee_sound fmt g inputs (idealEval g q n) (wordEval fmt g q n)
+    n roots hf hl
+    (fun i hi hg => by rw [idealEval_literal g q hl n i hi hg]; exact hin i hi hg)
+    (idealEval_semantics g q hl n) (wordEval_semantics fmt g q hl n) hlo B C h
+
+#print axioms wordStep_local
+#print axioms wordEval_semantics
+#print axioms guarded_eval_sound
+end Pilot241IEEE
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+theorem rewrite_eval_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (q : Nat → Rat) (n l r : Nat)
+    (hf : fmt.isIEEE = true) (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (q i))
+    (hleft : l < n) (hright : r < n)
+    (heq : idealEval g q n l = idealEval g q n r)
+    (B C : Rat)
+    (h : guardedAnalyze g inputs (fun _ => unitQ fmt) (etaAt fmt g)
+      (fun _ => maxQ fmt) n [(l,1),(r,-1)]=some (B,C)) :
+    (∀ i, i < n → isFinite (wordEval fmt g q n i)=true) ∧
+      mag (decodeQ (wordEval fmt g q n l)-decodeQ (wordEval fmt g q n r)) ≤ B ∧
+      B ≤ C := by
+  have hroots : below n ([(l,1),(r,-1)] : Terms) := by
+    simp [below,hleft,hright]
+  have hs := guarded_eval_sound fmt g inputs q n [(l,1),(r,-1)]
+    hf hl hin hroots B C h
+  have hv : dot (fun j => decodeQ (wordEval fmt g q n j)-idealEval g q n j)
+      [(l,1),(r,-1)] =
+      decodeQ (wordEval fmt g q n l)-decodeQ (wordEval fmt g q n r) := by
+    simp only [dot]
+    grind
+  rw [hv] at hs
+  refine ⟨hs.1,?_,hs.2.2.2⟩
+  unfold mag
+  split <;> grind
+
+#print axioms rewrite_eval_sound
+
+-- Deterministic controls of the actual FloatLib Model + executable analyzer.
+-- Two exact-equal roots, with a shared rounded intermediate.
+def controlGate (i : Nat) : ArithmeticGate :=
+  if i=2 then .add 0 1 else if i=3 then .add 2 1 else
+  if i=4 then .sub 3 1 else .input
+def controlQ (i : Nat) : Rat :=
+  if i=0 then 9007199254740992 else if i=1 then 1 else 0
+def controlInput (i : Nat) : Ball := pt (controlQ i)
+def controlCert (roots : Terms) : Option (Rat × Rat) :=
+  guardedAnalyze controlGate controlInput (fun _ => unitQ FloatFormat.binary64)
+    (etaAt FloatFormat.binary64 controlGate) (fun _ => maxQ FloatFormat.binary64) 5 roots
+
+#guard FloatFormat.binary64.isIEEE
+#guard idealEval controlGate controlQ 5 4 == idealEval controlGate controlQ 5 2
+#guard decodeQ (wordEval FloatFormat.binary64 controlGate controlQ 5 4) -
+    decodeQ (wordEval FloatFormat.binary64 controlGate controlQ 5 2) == (-1:Rat)
+#guard (List.range 5).all (fun i => isFinite (wordEval FloatFormat.binary64 controlGate controlQ 5 i))
+#guard match controlCert [(4,1),(2,-1)] with
+  | none => false
+  | some (B,C) => decide (1 ≤ B ∧ B < C)
+#guard match controlCert [(4,1),(4,-1)] with
+  | none => false
+  | some (B,C) => decide (B=0 ∧ 0 < C)
+def overflowGate (i : Nat) : ArithmeticGate := if i=2 then .add 0 1 else .input
+def overflowQ (_ : Nat) : Rat := maxQ FloatFormat.binary64
+#guard !(isFinite (wordEval FloatFormat.binary64 overflowGate overflowQ 3 2))
+#guard (guardedAnalyze overflowGate (fun i => pt (overflowQ i))
+  (fun _ => unitQ FloatFormat.binary64) (etaAt FloatFormat.binary64 overflowGate)
+  (fun _ => maxQ FloatFormat.binary64) 3 [(2,1)]).isNone
+
+-- Underflow to zero is a finite result; its absolute residual must be covered.
+def tinyFmt : FloatFormat := FloatFormat.ieee 3 2
+def tinyGate (i : Nat) : ArithmeticGate := if i=1 then .mul 0 0 else .input
+def tinyQ (_ : Nat) : Rat := 1/16
+#guard tinyFmt.isIEEE
+#guard isFinite (wordEval tinyFmt tinyGate tinyQ 2 1)
+#guard decodeQ (wordEval tinyFmt tinyGate tinyQ 2 1) == (0:Rat)
+#guard match guardedAnalyze tinyGate (fun i => pt (tinyQ i))
+  (fun _ => unitQ tinyFmt) (etaAt tinyFmt tinyGate)
+  (fun _ => maxQ tinyFmt) 2 [(1,1)] with
+  | none => false
+  | some (B,C) => decide (1/256 ≤ B ∧ B ≤ C)
+
+end Pilot241IEEE
