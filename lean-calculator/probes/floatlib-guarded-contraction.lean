@@ -3904,3 +3904,426 @@ theorem adaptiveRefine_sound (single : Bool) (fmt : FloatFormat) (g : Nat → Ar
 #guard (adaptiveRefine false FloatFormat.binary64 overflowGate
   (fun _ => ⟨maxQ FloatFormat.binary64,0⟩) 3 [(2,1)]).isNone
 end Pilot241IEEE
+
+namespace Pilot241Closure
+def mark (dep : Nat → Nat → Bool) (s : Nat → Bool) (i : Nat) : Nat → Bool :=
+  fun j => s j || (s i && dep i j)
+def close (dep : Nat → Nat → Bool) : Nat → (Nat → Bool) → Nat → Bool
+  | 0, s => s
+  | n+1, s => close dep n (mark dep s n)
+
+theorem mark_ext (dep : Nat → Nat → Bool) (s : Nat → Bool) (i j : Nat)
+    (h : s j = true) : mark dep s i j = true := by simp [mark,h]
+theorem close_ext (dep : Nat → Nat → Bool) (n : Nat) (s : Nat → Bool) (j : Nat)
+    (h : s j = true) : close dep n s j = true := by
+  induction n generalizing s with
+  | zero => exact h
+  | succ n ih => exact ih (mark dep s n) (mark_ext dep s n j h)
+theorem close_high (dep : Nat → Nat → Bool)
+    (hr : ∀ i j, dep i j = true → j < i)
+    (n : Nat) (s : Nat → Bool) (j : Nat) (hj : n ≤ j) :
+    close dep n s j = s j := by
+  induction n generalizing s with
+  | zero => rfl
+  | succ n ih =>
+    have hn : dep n j = false := by
+      cases h : dep n j
+      · rfl
+      · have := hr n j h
+        omega
+    rw [close,ih (mark dep s n) (by omega)]
+    simp [mark,hn]
+theorem close_closed (dep : Nat → Nat → Bool)
+    (hr : ∀ i j, dep i j = true → j < i)
+    (n : Nat) (s : Nat → Bool) :
+    ∀ i j, i < n → close dep n s i = true → dep i j = true →
+      close dep n s j = true := by
+  induction n generalizing s with
+  | zero => intro i j hi; omega
+  | succ n ih =>
+    intro i j hi hs hd
+    by_cases h : i=n
+    · subst i
+      change close dep n (mark dep s n) n = true at hs
+      rw [close_high dep hr n (mark dep s n) n (by omega)] at hs
+      have hself : dep n n = false := by
+        cases hh : dep n n
+        · rfl
+        · have := hr n n hh
+          omega
+      have hn : s n = true := by simpa [mark,hself] using hs
+      exact close_ext dep n (mark dep s n) j (by simp [mark,hn,hd])
+    · exact ih (mark dep s n) i j (by omega) hs hd
+
+theorem close_min (dep : Nat → Nat → Bool) (n : Nat) (s t : Nat → Bool)
+    (ht : ∀ i j, i < n → t i = true → dep i j = true → t j = true)
+    (hst : ∀ j, s j = true → t j = true) :
+    ∀ j, close dep n s j = true → t j = true := by
+  induction n generalizing s with
+  | zero => exact hst
+  | succ n ih =>
+    apply ih (fun i j hi => ht i j (by omega)) (s := mark dep s n)
+    intro j h
+    simp only [mark,Bool.or_eq_true,Bool.and_eq_true] at h
+    rcases h with h | ⟨h,hd⟩
+    · exact hst j h
+    · exact ht n j (by omega) (hst n h) hd
+
+def exampleDep (i j : Nat) : Bool :=
+  (i==4 && j==2) || (i==2 && j==0) || (i==3 && j==1)
+#guard (List.range 5).filter (close exampleDep 5 (fun i => i==4)) == [0,2,4]
+#print axioms close_ext
+#print axioms close_high
+#print axioms close_closed
+#print axioms close_min
+end Pilot241Closure
+
+namespace Pilot241Closure
+def full {α : Type} (z : α) (step : (Nat → α) → Nat → α) : Nat → Nat → α
+  | 0,_ => z
+  | n+1,i => if i = n then step (full z step n) n else full z step n i
+
+def selected {α : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (s : Nat → Bool) : Nat → Nat → α
+  | 0,_ => z
+  | n+1,i => if i = n then
+      if s n then step (selected z step s n) n else z
+    else selected z step s n i
+
+theorem selected_eq {α : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (dep : Nat → Nat → Bool) (s : Nat → Bool) (n i : Nat)
+    (congrStep : ∀ v w j, (∀ k, dep j k = true → v k = w k) → step v j = step w j)
+    (closed : ∀ j k, j < n → s j = true → dep j k = true → s k = true)
+    (hi : s i = true) :
+    selected z step s n i = full z step n i := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    have hc : ∀ j k, j < n → s j = true → dep j k = true → s k = true :=
+      fun j k hj => closed j k (by omega)
+    by_cases h : i = n
+    · subst i
+      simp only [selected,full,if_true,hi]
+      apply congrStep
+      intro k hk
+      exact ih k hc (closed n k (by omega) hi hk)
+    · simp only [selected,full,if_neg h]
+      exact ih i hc hi
+
+def selectedOutput {α β : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (s : Nat → Bool) (proj : α → β) (old : Nat → β) (n i : Nat) : β :=
+  if s i then proj (selected z step s n i) else old i
+
+theorem selectedOutput_eq {α β : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (dep : Nat → Nat → Bool) (targets : Nat → Bool) (proj : α → β)
+    (old : Nat → β) (n i : Nat) (hi : i < n)
+    (rank : ∀ j k, dep j k = true → k < j)
+    (congrStep : ∀ v w j, (∀ k, dep j k = true → v k = w k) → step v j = step w j)
+    (skip : ∀ j, j < n → targets j = false → proj (full z step n j) = old j) :
+    selectedOutput z step (close dep n targets) proj old n i =
+      proj (full z step n i) := by
+  by_cases hs : close dep n targets i = true
+  · simp only [selectedOutput,hs,if_true]
+    rw [selected_eq z step dep _ n i congrStep (close_closed dep rank n targets) hs]
+  · have ht : targets i = false := by
+      cases h : targets i
+      · rfl
+      · exact False.elim (hs (close_ext dep n targets i h))
+    simp only [selectedOutput,hs,if_false]
+    exact (skip i hi ht).symm
+
+def stepEx (v : Nat → Nat) (i : Nat) : Nat :=
+  if i = 0 then 1 else v (i-1)+1
+def depEx (i j : Nat) : Bool := i != 0 && j == i-1
+#guard selected 0 stepEx (close depEx 6 (fun i => i == 3)) 6 3 == 4
+#guard selected 0 stepEx (close depEx 6 (fun i => i == 3)) 6 5 == 0
+#print axioms selected_eq
+#print axioms selectedOutput_eq
+end Pilot241Closure
+
+namespace Pilot241Dag
+open Pilot241Threshold
+
+def gateDep (g : Nat → ArithmeticGate) (i j : Nat) : Bool :=
+  match g i with
+  | .input => false
+  | .add k l | .sub k l | .mul k l => j == k || j == l
+  | .cast k => j == k
+
+theorem gateDep_rank (g : Nat → ArithmeticGate) (hl : ∀ i, gateLower i (g i))
+    (i j : Nat) (h : gateDep g i j = true) : j < i := by
+  have hh := hl i
+  cases hg : g i <;> simp [gateDep,hg] at h <;> simp [gateLower,hg] at hh <;> omega
+
+def thresholdStep (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (v : Nat → Ball × Rat) (i : Nat) : Ball × Rat :=
+  let A := evalBall (fun j => (v j).1) (inputs i) (g i)
+  let b := refine (old i) (low i) (t i) (cap A)
+  (⟨A.c,A.r+b⟩,b)
+
+theorem thresholdStep_congr (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (v w : Nat → Ball × Rat) (i : Nat)
+    (h : ∀ j, gateDep g i j = true → v j = w j) :
+    thresholdStep g inputs old low t v i = thresholdStep g inputs old low t w i := by
+  unfold thresholdStep
+  have he : evalBall (fun j => (v j).1) (inputs i) (g i) =
+      evalBall (fun j => (w j).1) (inputs i) (g i) := by
+    cases hg : g i with
+    | input => rfl
+    | add k l =>
+      have hk := h k (by simp [gateDep,hg])
+      have hl := h l (by simp [gateDep,hg])
+      simp only [evalBall,hk,hl]
+    | sub k l =>
+      have hk := h k (by simp [gateDep,hg])
+      have hl := h l (by simp [gateDep,hg])
+      simp only [evalBall,hk,hl]
+    | mul k l =>
+      have hk := h k (by simp [gateDep,hg])
+      have hl := h l (by simp [gateDep,hg])
+      simp only [evalBall,hk,hl]
+    | cast k =>
+      have hk := h k (by simp [gateDep,hg])
+      simp only [evalBall,hk]
+  rw [he]
+
+def thresholdZero : Ball × Rat := (⟨0,0⟩,0)
+
+def thresholdFull (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat) : Ball × Rat :=
+  Pilot241Closure.full thresholdZero (thresholdStep g inputs old low t) n i
+
+theorem thresholdFull_lower (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat)
+    (hin : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ j, 0 ≤ old j) (hb : ∀ j, 0 ≤ low j) :
+    nestedBall (enclose g inputs (fun _ => 0) n i)
+      (thresholdFull g inputs old low t n i).1 := by
+  induction n generalizing i with
+  | zero => exact ⟨rfl,Rat.le_refl,Rat.le_refl⟩
+  | succ n ih =>
+    by_cases h : i = n
+    · subst i
+      simp only [enclose,thresholdFull,Pilot241Closure.full,if_true,thresholdStep]
+      apply nestedBall_inflate
+      · exact nestedBall_eval _ _ _ _ _ (fun j => ih j) (nestedBall_refl _ (hin n))
+      · exact Rat.le_refl
+      · apply refine_nonneg _ _ _ _ (ho n) (hb n)
+    · simp only [enclose,thresholdFull,Pilot241Closure.full,if_neg h]
+      exact ih i
+
+def thresholdTargets (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (i : Nat) : Bool :=
+  target (old i) (low i) (t i)
+    (cap (evalBall (enclose g inputs (fun _ => 0) i) (inputs i) (g i)))
+
+theorem full_stable {α : Type} (z : α) (step : (Nat → α) → Nat → α)
+    (n i : Nat) (hi : i < n) :
+    Pilot241Closure.full z step n i = Pilot241Closure.full z step (i+1) i := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    by_cases h : i = n
+    · subst i; rfl
+    · calc
+        Pilot241Closure.full z step (n+1) i = Pilot241Closure.full z step n i := by
+          simp only [Pilot241Closure.full,if_neg h]
+        _ = Pilot241Closure.full z step (i+1) i := ih (by omega)
+
+theorem thresholdFull_skip (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat) (hi : i < n)
+    (hin : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ j, 0 ≤ old j) (hb : ∀ j, 0 ≤ low j)
+    (hs : thresholdTargets g inputs old low t i = false) :
+    (thresholdFull g inputs old low t n i).2 = old i := by
+  have h := full_stable thresholdZero (thresholdStep g inputs old low t) n i hi
+  unfold thresholdFull
+  rw [h]
+  simp only [Pilot241Closure.full,if_true,thresholdStep]
+  apply skip_exact (ideal := cap (evalBall (enclose g inputs (fun _ => 0) i) (inputs i) (g i)))
+  · apply nestedBall_cap
+    exact nestedBall_eval _ _ _ _ _ (fun j => thresholdFull_lower g inputs old low t i j hin ho hb)
+      (nestedBall_refl _ (hin i))
+  · exact hs
+
+def thresholdSelective (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat) : Rat :=
+  Pilot241Closure.selectedOutput thresholdZero (thresholdStep g inputs old low t)
+    (Pilot241Closure.close (gateDep g) n (thresholdTargets g inputs old low t))
+    Prod.snd old n i
+
+theorem thresholdSelective_eq (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat) (hi : i < n)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ j, 0 ≤ old j) (hb : ∀ j, 0 ≤ low j) :
+    thresholdSelective g inputs old low t n i = (thresholdFull g inputs old low t n i).2 := by
+  exact Pilot241Closure.selectedOutput_eq thresholdZero (thresholdStep g inputs old low t)
+    (gateDep g) (thresholdTargets g inputs old low t) Prod.snd old n i hi
+    (gateDep_rank g hl) (thresholdStep_congr g inputs old low t)
+    (fun j hj hs => thresholdFull_skip g inputs old low t n j hj hin ho hb hs)
+
+#print axioms gateDep_rank
+#print axioms thresholdFull_lower
+#print axioms thresholdFull_skip
+#print axioms thresholdSelective_eq
+end Pilot241Dag
+
+namespace Pilot241Dag
+open Pilot241Threshold
+
+def thresholdOracle (old low t : Nat → Rat) (i : Nat) (A : Ball) : Rat :=
+  if cap A < t i then low i else old i
+
+theorem min_thresholdOracle (old low t : Nat → Rat) (i : Nat) (A : Ball) :
+    min (old i) (thresholdOracle old low t i A) =
+      refine (old i) (low i) (t i) (cap A) := by
+  by_cases h : cap A < t i
+  · simp [thresholdOracle,refine,h]
+  · simp [thresholdOracle,refine,h] <;> grind
+
+theorem thresholdFull_refined (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat) :
+    thresholdFull g inputs old low t n i =
+      refinedEnclose g inputs old (thresholdOracle old low t) n i := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    by_cases h : i = n
+    · subst i
+      have hh := funext ih
+      change Pilot241Closure.full thresholdZero (thresholdStep g inputs old low t) n =
+        refinedEnclose g inputs old (thresholdOracle old low t) n at hh
+      simp only [thresholdFull,Pilot241Closure.full,refinedEnclose,if_true,
+        thresholdStep,hh,min_thresholdOracle]
+    · simp only [thresholdFull,Pilot241Closure.full,refinedEnclose,if_neg h]
+      exact ih i
+
+theorem thresholdSelective_refined_eq (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (old low t : Nat → Rat) (n i : Nat) (hi : i < n)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ j, 0 ≤ old j) (hb : ∀ j, 0 ≤ low j) :
+    thresholdSelective g inputs old low t n i =
+      (refinedEnclose g inputs old (thresholdOracle old low t) n i).2 := by
+  rw [thresholdSelective_eq g inputs old low t n i hi hl hin ho hb,
+      thresholdFull_refined]
+
+#print axioms min_thresholdOracle
+#print axioms thresholdFull_refined
+#print axioms thresholdSelective_refined_eq
+end Pilot241Dag
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+def oneBinade (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (i : Nat) : Option Int :=
+  (upperBinade (cap (preBall g inputs (fun _ => unitQ fmt) (etaAt fmt g) i))).map (fun k => k-1)
+
+def oneLow (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n i : Nat) : Rat :=
+  match oneBinade fmt g inputs i with
+  | none => ulpBeta fmt g inputs n i
+  | some k => binadeBudget fmt k
+
+def oneThreshold (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (i : Nat) : Rat :=
+  match oneBinade fmt g inputs i with
+  | none => 0
+  | some k => (2:Rat)^k
+
+theorem oneOracle_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) :
+    thresholdOracle (ulpBeta fmt g inputs n) (oneLow fmt g inputs n)
+      (oneThreshold fmt g inputs) = adaptiveOracle true fmt g inputs n := by
+  funext i A
+  unfold thresholdOracle oneLow oneThreshold adaptiveOracle adaptiveBinade
+  simp only [if_true]
+  change (if cap A < (match oneBinade fmt g inputs i with
+    | none => 0 | some k => (2:Rat)^k) then
+      (match oneBinade fmt g inputs i with
+       | none => ulpBeta fmt g inputs n i | some k => binadeBudget fmt k)
+    else ulpBeta fmt g inputs n i) =
+    (match oneBinade fmt g inputs i with
+     | none => ulpBeta fmt g inputs n i
+     | some k => if cap A < (2:Rat)^k then binadeBudget fmt k else ulpBeta fmt g inputs n i)
+  cases oneBinade fmt g inputs i <;> simp
+
+theorem oneLow_nonneg (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (ho : ∀ i, 0 ≤ ulpBeta fmt g inputs n i) :
+    ∀ i, 0 ≤ oneLow fmt g inputs n i := by
+  intro i
+  unfold oneLow
+  split
+  next => exact ho i
+  next k hk => unfold binadeBudget; positivity
+
+def selectiveBeta (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n i : Nat) : Rat :=
+  if i < n then thresholdSelective g inputs (ulpBeta fmt g inputs n)
+    (oneLow fmt g inputs n) (oneThreshold fmt g inputs) n i else 0
+
+theorem selectiveBeta_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat)
+    (hl : ∀ i, gateLower i (g i))
+    (hinr : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ i, 0 ≤ ulpBeta fmt g inputs n i) :
+    selectiveBeta fmt g inputs n = adaptiveBeta true fmt g inputs n := by
+  funext i
+  by_cases hi : i < n
+  · simp only [selectiveBeta,if_pos hi,adaptiveBeta]
+    rw [thresholdSelective_refined_eq g inputs _ _ _ n i hi hl hinr ho
+      (oneLow_nonneg fmt g inputs n ho),oneOracle_eq]
+  · simp only [selectiveBeta,if_neg hi,adaptiveBeta,
+      refinedEnclose_outside _ _ _ _ _ _ (by omega : n ≤ i)]
+
+def selectiveRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  if rangeCheck g inputs (fun _ => unitQ fmt) (etaAt fmt g) (fun _ => maxQ fmt) n then
+    some (fixedAnalyze g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs (fun _ => unitQ fmt) (etaAt fmt g) n i).1)
+      (selectiveBeta fmt g inputs n) n roots)
+  else none
+
+theorem selectiveRefine_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hinr : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ i, 0 ≤ ulpBeta fmt g inputs n i) :
+    selectiveRefine fmt g inputs n roots = adaptiveRefine true fmt g inputs n roots := by
+  simp only [selectiveRefine,adaptiveRefine,selectiveBeta_eq fmt g inputs n hl hinr ho]
+
+theorem selectiveRefine_sound (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (q : Nat → Rat) (n : Nat) (roots : Terms)
+    (hf : fmt.isIEEE = true) (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i < n → g i = .input → encl (inputs i) (q i))
+    (hlo : below n roots) (hinr : ∀ j, 0 ≤ (inputs j).r)
+    (ho : ∀ i, 0 ≤ ulpBeta fmt g inputs n i) (B C : Rat)
+    (h : selectiveRefine fmt g inputs n roots=some (B,C)) :
+    let w := wordEval fmt g q n
+    let x := idealEval g q n
+    let base := fixedAnalyze g (enclose g inputs (fun _ => 0) n)
+      (fun i => (roundedEnclose g inputs (fun _ => unitQ fmt) (etaAt fmt g) n i).1)
+      (ulpBeta fmt g inputs n) n roots
+    (∀ i, i < n → isFinite (w i)=true) ∧
+      -B ≤ dot (fun j => decodeQ (w j)-x j) roots ∧
+      dot (fun j => decodeQ (w j)-x j) roots ≤ B ∧
+      B ≤ C ∧ B ≤ base.1 ∧ C ≤ base.2 := by
+  rw [selectiveRefine_eq fmt g inputs n roots hl hinr ho] at h
+  exact adaptiveRefine_sound true fmt g inputs q n roots hf hl hin hlo B C h
+
+#print axioms oneOracle_eq
+#print axioms oneLow_nonneg
+#print axioms selectiveBeta_eq
+#print axioms selectiveRefine_eq
+#print axioms selectiveRefine_sound
+
+#guard selectiveRefine FloatFormat.binary64 aliasGate (fun _ => ⟨1,0⟩) 2 [(1,1)] ==
+  adaptiveRefine true FloatFormat.binary64 aliasGate (fun _ => ⟨1,0⟩) 2 [(1,1)]
+#guard (selectiveRefine FloatFormat.binary64 overflowGate
+  (fun _ => ⟨maxQ FloatFormat.binary64,0⟩) 3 [(2,1)]).isNone
+end Pilot241IEEE
