@@ -193,6 +193,13 @@
       "expected_observation": "LEAN_REJECTED",
       "issue": 169,
       "calibration_probe": "session-search-event-factorization"
+    },
+    "ranked-arithmetic-contraction": {
+      "source": "cdclean",
+      "probe_file": "lean-calculator/probes/ranked-arithmetic-contraction.lean",
+      "intent": "PRESERVE",
+      "expected_observation": "ELABORATES",
+      "issue": 241
     }
   }
 }

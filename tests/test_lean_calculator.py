@@ -35,6 +35,7 @@ class LeanCalculatorContractTests(unittest.TestCase):
                 "zeta23-h50-trapezoid-remainder",
                 "session-search-event-factorization",
                 "session-search-blob-key-collision-canary",
+                "ranked-arithmetic-contraction",
             },
         )
         for pid, probe in reg["probes"].items():
