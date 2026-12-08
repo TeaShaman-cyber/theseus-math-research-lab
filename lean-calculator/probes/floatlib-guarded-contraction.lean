@@ -4776,9 +4776,16 @@ theorem ieeeBeta_nonneg (fmt : FloatFormat) (g : Nat → ArithmeticGate)
   have h0 : 0 ≤ old i := computedBeta_nonneg g inputs _ _ n i hin
     (fun _ => unit_nonneg fmt) he
   have hh : 0 ≤ exactHint fmt g inputs old i := by
-    unfold exactHint
-    cases hg : g i <;> simp only [hg]
-    all_goals first | exact h0 | exact Rat.le_refl | (split <;> first | exact mag_nonneg _ | exact h0)
+    cases hg : g i with
+    | input =>
+      rw [exactHint,hg]
+      split
+      · exact mag_nonneg _
+      · exact h0
+    | add j k => simpa only [exactHint,hg] using h0
+    | sub j k => simpa only [exactHint,hg] using h0
+    | mul j k => simpa only [exactHint,hg] using h0
+    | cast j => simp only [exactHint,hg]; exact Rat.le_refl
   have hx : 0 ≤ exactBeta fmt g inputs n i := by
     by_cases hi : i < n
     · simp only [exactBeta,if_pos hi]
@@ -4849,6 +4856,7 @@ theorem adaptiveRefine_inputs_congr (single : Bool) (fmt : FloatFormat)
   have hβ : adaptiveBeta single fmt g A n = adaptiveBeta single fmt g B n := by
     funext i
     simp only [adaptiveBeta,hr]
+  dsimp only [u,eta] at hc hF
   simp only [adaptiveRefine,hc,hI,hF,hβ]
 
 def dispatchPreparedRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
@@ -4886,7 +4894,7 @@ theorem dispatchPreparedRefine_eq (fmt : FloatFormat) (g : Nat → ArithmeticGat
         have hm : (fun _ : Nat => (p[2]?.getD 0).toRat) = (fun _ => maxQ fmt) := by
           funext i
           exact hs 2 (by omega)
-        let d := fun i => (⟨c[i]?.getD 0,r[i]?.getD 0⟩ : DBall)
+        let d := fun (i : Nat) => (⟨c[i]?.getD 0,r[i]?.getD 0⟩ : DBall)
         have hd (i : Nat) (hi : i < n) : (d i).toBall = inputs i := by
           have h₁ := (checkedVector_sound (fun i => (inputs i).c) n c hc).2 i hi
           have h₂ := (checkedVector_sound (fun i => (inputs i).r) n r hr).2 i hi
