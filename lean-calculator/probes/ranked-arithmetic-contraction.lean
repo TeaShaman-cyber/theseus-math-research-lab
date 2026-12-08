@@ -1326,4 +1326,97 @@ theorem analyze_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
   exact ⟨hh.2.2.2.1,hh.2.2.2.2.1,hh.2.2.2.2.2⟩
 
 #print axioms analyze_sound
+
+def preBall (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (i : Nat) : Ball :=
+  evalBall (fun j => (roundedEnclose g inputs u eta i j).1) (inputs i) (g i)
+
+def rangeCheck (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit : Nat → Rat) : Nat → Bool
+  | 0 => true
+  | i+1 => rangeCheck g inputs u eta limit i &&
+      decide (cap (preBall g inputs u eta i) ≤ limit i)
+
+-- Local machine interface: given finite predecessors and a conservative
+-- pre-round range bound, establish finite output and a numeric error contract.
+-- This interface still needs an IEEE implementation proof.
+theorem guardedEnclose_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit x X : Nat → Rat) (finite : Nat → Prop) (n : Nat)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hu : ∀ i, 0≤u i)
+    (hstep : ∀ i, i<n → (∀ j, j<i → finite j) →
+      mag (gateValue X (x i) (g i)) ≤ limit i →
+      finite i ∧ mag (arithmeticResidual g x X i) ≤
+        u i*mag (gateValue X (x i) (g i))+eta i)
+    (hcheck : rangeCheck g inputs u eta limit n=true) :
+    ∀ i, i<n → finite i ∧
+      encl (roundedEnclose g inputs u eta n i).1 (X i) ∧
+      mag (arithmeticResidual g x X i) ≤
+        u i*mag (gateValue X (x i) (g i))+eta i := by
+  induction n with
+  | zero => intro i hi; omega
+  | succ n ih =>
+    have hc : rangeCheck g inputs u eta limit n=true ∧
+        decide (cap (preBall g inputs u eta n)≤limit n)=true := by
+      simp only [rangeCheck, Bool.and_eq_true] at hcheck
+      exact hcheck
+    have hg : cap (preBall g inputs u eta n)≤limit n := of_decide_eq_true hc.2
+    have hh := ih (fun j hj => hin j (by omega)) (fun j hj => hstep j (by omega)) hc.1
+    intro i hi
+    by_cases h : i=n
+    · subst i
+      let A := preBall g inputs u eta n
+      have ha : encl A (gateValue X (x n) (g n)) :=
+        evalBall_sound _ X n (g n) (inputs n) (x n) (hl n)
+          (fun j hj => (hh j hj).2.1) (hin n (by omega))
+      have hcap := encl_cap _ _ ha
+      have hlim : mag (gateValue X (x n) (g n))≤limit n :=
+        Rat.le_trans hcap hg
+      have hf := hstep n (by omega) (fun j hj => (hh j hj).1) hlim
+      have hm := Rat.mul_le_mul_of_nonneg_left hcap (hu n)
+      have hr : mag (arithmeticResidual g x X n)≤u n*cap A+eta n := by
+        have h := hf.2
+        grind
+      have hball := encl_inflate _ _ _ _ ha hr
+      have eq : gateValue X (x n) (g n)+arithmeticResidual g x X n=X n := by
+        unfold arithmeticResidual
+        grind
+      rw [eq] at hball
+      exact ⟨hf.1,by simpa only [roundedEnclose,if_true,preBall,A] using hball,hf.2⟩
+    · have hlt : i<n := by omega
+      simpa only [roundedEnclose,if_neg h] using hh i hlt
+
+def guardedAnalyze (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit : Nat → Rat) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  if rangeCheck g inputs u eta limit n then some (analyze g inputs u eta n roots) else none
+
+theorem guardedAnalyze_sound (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta limit x X : Nat → Rat) (finite : Nat → Prop) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hin : ∀ i, i<n → g i = .input → encl (inputs i) (x i))
+    (hideal : ∀ i, i<n → x i=gateValue x (x i) (g i))
+    (hu : ∀ i, 0≤u i) (heta : ∀ i, 0≤eta i)
+    (hstep : ∀ i, i<n → (∀ j, j<i → finite j) →
+      mag (gateValue X (x i) (g i)) ≤ limit i →
+      finite i ∧ mag (arithmeticResidual g x X i) ≤
+        u i*mag (gateValue X (x i) (g i))+eta i)
+    (hlo : below n roots) (B C : Rat)
+    (h : guardedAnalyze g inputs u eta limit n roots=some (B,C)) :
+    (∀ i, i<n → finite i) ∧
+      -B ≤ dot (fun j => X j-x j) roots ∧
+      dot (fun j => X j-x j) roots ≤ B ∧ B≤C := by
+  unfold guardedAnalyze at h
+  split at h
+  next hc =>
+    have hh := guardedEnclose_sound g inputs u eta limit x X finite n hl hin hu hstep hc
+    have hs := analyze_sound g inputs u eta x X n roots hl hin hideal hu heta
+      (fun i hi => (hh i hi).2.2) hlo
+    have heq : analyze g inputs u eta n roots=(B,C) := Option.some.inj h
+    rw [heq] at hs
+    exact ⟨fun i hi => (hh i hi).1,hs⟩
+  next hc => contradiction
+
+#print axioms guardedEnclose_sound
+#print axioms guardedAnalyze_sound
 end Pilot241Dag
