@@ -4700,3 +4700,230 @@ theorem preparedTableRefine_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
   adaptiveRefine true FloatFormat.binary64 dyadicControlGate
     (fun j => (dyadicControlBox j).toBall) 3 [(2,1)]
 end Pilot241IEEE
+
+namespace Pilot241Dag
+theorem rounded_nonneg (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n i : Nat)
+    (hin : ∀ j, j < n → 0 ≤ (inputs j).r)
+    (hu : ∀ j, 0 ≤ u j) (he : ∀ j, 0 ≤ eta j) :
+    0 ≤ (roundedEnclose g inputs u eta n i).1.r ∧
+      0 ≤ (roundedEnclose g inputs u eta n i).2 := by
+  induction n generalizing i with
+  | zero => exact ⟨Rat.le_refl,Rat.le_refl⟩
+  | succ n ih =>
+    have hh (j : Nat) := ih j (fun k hk => hin k (by omega))
+    by_cases h : i = n
+    · subst i
+      let v := fun j => (roundedEnclose g inputs u eta n j).1
+      let A := evalBall v (inputs n) (g n)
+      have ha : 0 ≤ A.r :=
+        (nestedBall_eval v v (inputs n) (inputs n) (g n)
+          (fun j => nestedBall_refl _ (hh j).1)
+          (nestedBall_refl _ (hin n (by omega)))).2.1
+      have hc : 0 ≤ cap A := Rat.add_nonneg (mag_nonneg _) ha
+      have hb : 0 ≤ u n * cap A + eta n :=
+        Rat.add_nonneg (Rat.mul_nonneg (hu n) hc) (he n)
+      simp only [roundedEnclose,if_true]
+      exact ⟨Rat.add_nonneg ha hb,hb⟩
+    · simp only [roundedEnclose,if_neg h]
+      exact hh i
+
+theorem computedBeta_nonneg (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n i : Nat)
+    (hin : ∀ j, j < n → 0 ≤ (inputs j).r)
+    (hu : ∀ j, 0 ≤ u j) (he : ∀ j, 0 ≤ eta j) :
+    0 ≤ computedBeta g inputs u eta n i := by
+  by_cases h : i < n
+  · simp only [computedBeta,if_pos h]
+    exact (rounded_nonneg g inputs u eta n i hin hu he).2
+  · simp [computedBeta,h]
+
+#print axioms rounded_nonneg
+#print axioms computedBeta_nonneg
+end Pilot241Dag
+
+namespace Pilot241Dag
+theorem refinedEnclose_prefix_congr (g : Nat → ArithmeticGate) (A B : Nat → Ball)
+    (old new : Nat → Rat) (oracle other : Nat → Ball → Rat) (n : Nat)
+    (h : ∀ i, i < n → A i = B i)
+    (hb : ∀ i, i < n → old i = new i)
+    (ho : ∀ i, i < n → oracle i = other i) :
+    refinedEnclose g A old oracle n = refinedEnclose g B new other n := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    have hh := ih (fun i hi => h i (by omega))
+      (fun i hi => hb i (by omega)) (fun i hi => ho i (by omega))
+    funext j
+    simp only [refinedEnclose,hh,h n (by omega),hb n (by omega),ho n (by omega)] <;> rfl
+#print axioms refinedEnclose_prefix_congr
+end Pilot241Dag
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open Pilot241CheckedDyadic
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+theorem ieeeBeta_nonneg (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n i : Nat)
+    (hin : ∀ j, j < n → 0 ≤ (inputs j).r) :
+    0 ≤ ulpBeta fmt g inputs n i := by
+  let old := computedBeta g inputs (fun _ => unitQ fmt) (etaAt fmt g) n
+  have he (j : Nat) : 0 ≤ etaAt fmt g j := by
+    cases hg : g j <;> simp [etaAt,hg,under_nonneg]
+  have h0 : 0 ≤ old i := computedBeta_nonneg g inputs _ _ n i hin
+    (fun _ => unit_nonneg fmt) he
+  have hh : 0 ≤ exactHint fmt g inputs old i := by
+    unfold exactHint
+    cases hg : g i <;> simp only [hg]
+    all_goals first | exact h0 | exact Rat.le_refl | (split <;> first | exact mag_nonneg _ | exact h0)
+  have hx : 0 ≤ exactBeta fmt g inputs n i := by
+    by_cases hi : i < n
+    · simp only [exactBeta,if_pos hi]
+      exact le_min h0 hh
+    · simp [exactBeta,hi]
+  by_cases hi : i < n
+  · simp only [ulpBeta,if_pos hi,ulpHint]
+    split
+    next => exact hx
+    next k hk =>
+      apply le_min hx
+      unfold binadeBudget
+      positivity
+  · simp [ulpBeta,hi]
+
+theorem preBall_inputs_congr (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (A B : Nat → Ball) (n i : Nat) (hi : i < n)
+    (h : ∀ j, j < n → A j = B j) :
+    preBall g A (fun _ => unitQ fmt) (etaAt fmt g) i =
+      preBall g B (fun _ => unitQ fmt) (etaAt fmt g) i := by
+  have hh := rounded_inputs_congr g A B (fun _ => unitQ fmt) (etaAt fmt g) i
+    (fun j hj => h j (by omega))
+  simp only [preBall,hh,h i hi]
+
+theorem ulpBeta_inputs_congr (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (A B : Nat → Ball) (n : Nat)
+    (h : ∀ i, i < n → A i = B i) :
+    ulpBeta fmt g A n = ulpBeta fmt g B n := by
+  let u := fun _ : Nat => unitQ fmt
+  let eta := etaAt fmt g
+  have hF := rounded_inputs_congr g A B u eta n h
+  have hb : computedBeta g A u eta n = computedBeta g B u eta n := by
+    funext j
+    simp only [computedBeta,hF]
+  have hx : exactBeta fmt g A n = exactBeta fmt g B n := by
+    funext i
+    by_cases hi : i < n
+    · simp only [exactBeta,if_pos hi]
+      change min (computedBeta g A u eta n i)
+        (exactHint fmt g A (computedBeta g A u eta n) i) =
+        min (computedBeta g B u eta n i)
+          (exactHint fmt g B (computedBeta g B u eta n) i)
+      rw [hb]
+      cases hg : g i <;> simp only [exactHint,hg,h i hi]
+    · simp only [exactBeta,if_neg hi]
+  funext i
+  by_cases hi : i < n
+  · simp only [ulpBeta,if_pos hi,ulpHint,hx,preBall_inputs_congr fmt g A B n i hi h]
+  · simp only [ulpBeta,if_neg hi]
+
+theorem adaptiveRefine_inputs_congr (single : Bool) (fmt : FloatFormat)
+    (g : Nat → ArithmeticGate) (A B : Nat → Ball) (n : Nat) (roots : Terms)
+    (h : ∀ i, i < n → A i = B i) :
+    adaptiveRefine single fmt g A n roots = adaptiveRefine single fmt g B n roots := by
+  let u := fun _ : Nat => unitQ fmt
+  let eta := etaAt fmt g
+  have hI := enclose_inputs_congr g A B (fun _ => 0) n h
+  have hF := rounded_inputs_congr g A B u eta n h
+  have hc := range_inputs_congr g A B u eta (fun _ => maxQ fmt) n h
+  have hb := ulpBeta_inputs_congr fmt g A B n h
+  have ho : ∀ i, i < n → adaptiveOracle single fmt g A n i =
+      adaptiveOracle single fmt g B n i := by
+    intro i hi
+    funext T
+    simp only [adaptiveOracle,adaptiveBinade,hb,preBall_inputs_congr fmt g A B n i hi h]
+  have hr := refinedEnclose_prefix_congr g A B _ _ _ _ n h
+    (fun i _ => congrFun hb i) ho
+  have hβ : adaptiveBeta single fmt g A n = adaptiveBeta single fmt g B n := by
+    funext i
+    simp only [adaptiveBeta,hr]
+  simp only [adaptiveRefine,hc,hI,hF,hβ]
+
+def dispatchPreparedRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  match checkedVector (formatScalars fmt) 3,
+      checkedVector (fun i => (inputs i).c) n,
+      checkedVector (fun i => (inputs i).r) n with
+  | some p, some c, some r =>
+    preparedTableRefine fmt g (fun i => ⟨c[i]?.getD 0,r[i]?.getD 0⟩)
+      (fun _ => p[0]?.getD 0) (vectorEta g p) (fun _ => p[2]?.getD 0) n roots
+  | _,_,_ => adaptiveRefine true fmt g inputs n roots
+
+theorem dispatchPreparedRefine_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → Ball) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i))
+    (hinr : ∀ j, j < n → 0 ≤ (inputs j).r) :
+    dispatchPreparedRefine fmt g inputs n roots = adaptiveRefine true fmt g inputs n roots := by
+  cases hp : checkedVector (formatScalars fmt) 3 with
+  | none => simp [dispatchPreparedRefine,hp]
+  | some p =>
+    cases hc : checkedVector (fun i => (inputs i).c) n with
+    | none => simp [dispatchPreparedRefine,hp,hc]
+    | some c =>
+      cases hr : checkedVector (fun i => (inputs i).r) n with
+      | none => simp [dispatchPreparedRefine,hp,hc,hr]
+      | some r =>
+        have hs := (checkedVector_sound (formatScalars fmt) 3 p hp).2
+        have hu : (fun _ : Nat => (p[0]?.getD 0).toRat) = (fun _ => unitQ fmt) := by
+          funext i
+          exact hs 0 (by omega)
+        have hη : (p[1]?.getD 0).toRat = underQ fmt := hs 1 (by omega)
+        have he : (fun i => (vectorEta g p i).toRat) = etaAt fmt g := by
+          funext i
+          cases hg : g i <;> simp only [vectorEta,etaAt,hg,hη,Dyadic.toRat_zero]
+        have hm : (fun _ : Nat => (p[2]?.getD 0).toRat) = (fun _ => maxQ fmt) := by
+          funext i
+          exact hs 2 (by omega)
+        let d := fun i => (⟨c[i]?.getD 0,r[i]?.getD 0⟩ : DBall)
+        have hd (i : Nat) (hi : i < n) : (d i).toBall = inputs i := by
+          have h₁ := (checkedVector_sound (fun i => (inputs i).c) n c hc).2 i hi
+          have h₂ := (checkedVector_sound (fun i => (inputs i).r) n r hr).2 i hi
+          cases hh : inputs i
+          simp only [hh] at h₁ h₂
+          simp [d,DBall.toBall,h₁,h₂]
+        have hR : ∀ j, 0 ≤ ((d j).toBall).r := by
+          intro j
+          by_cases hj : j < n
+          · rw [hd j hj]
+            exact hinr j hj
+          · have hsize := (checkedVector_sound (fun i => (inputs i).r) n r hr).1
+            have hz : r[j]? = none := Array.getElem?_eq_none (by omega)
+            simp [d,DBall.toBall,hz,Dyadic.toRat_zero]
+        have hO : ∀ i, 0 ≤ ulpBeta fmt g (fun j => (d j).toBall) n i :=
+          fun i => ieeeBeta_nonneg fmt g _ n i (fun j _ => hR j)
+        simp only [dispatchPreparedRefine,hp,hc,hr]
+        change preparedTableRefine fmt g d _ _ _ n roots = _
+        rw [preparedTableRefine_eq fmt g d _ _ _ n roots hl hu he hm hR hO]
+        exact adaptiveRefine_inputs_congr true fmt g _ inputs n roots hd
+
+#print axioms ieeeBeta_nonneg
+#print axioms preBall_inputs_congr
+#print axioms ulpBeta_inputs_congr
+#print axioms adaptiveRefine_inputs_congr
+#print axioms dispatchPreparedRefine_eq
+
+#guard dispatchPreparedRefine FloatFormat.binary64 dyadicControlGate
+  (fun j => (dyadicControlBox j).toBall) 3 [(2,1)] ==
+  adaptiveRefine true FloatFormat.binary64 dyadicControlGate
+    (fun j => (dyadicControlBox j).toBall) 3 [(2,1)]
+#guard dispatchPreparedRefine FloatFormat.binary64 dyadicControlGate
+  (fun _ => ⟨1/3,1/7⟩) 3 [(2,1)] ==
+  adaptiveRefine true FloatFormat.binary64 dyadicControlGate
+    (fun _ => ⟨1/3,1/7⟩) 3 [(2,1)]
+#guard dispatchPreparedRefine FloatFormat.binary64 aliasGate
+  (fun _ => ⟨1,0⟩) 2 [(1,1)] == some (0,0)
+#guard (dispatchPreparedRefine FloatFormat.binary64 overflowGate
+  (fun _ => ⟨maxQ FloatFormat.binary64,0⟩) 3 [(2,1)]).isNone
+end Pilot241IEEE
