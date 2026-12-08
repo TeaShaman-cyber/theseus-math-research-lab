@@ -25,7 +25,11 @@ Remaining premises: ranked graph, rational literal input enclosures,
 IEEE descriptor, successful guard, root indices in range, exact ideal
 equality for rewrite theorem. Cast is same-format word alias.
 Computational #guard controls check actual FloatLib binary64 shared
-intermediate, identical-node cancellation, overflow rejection and e3m2
+intermediate, identical-node cancellation, overflow rejection and an explicit IEEE 3-exponent/2-fraction-bit
 underflow-to-zero. These controls are not yet executed at candidate stage.
 No verifier, registry, imports or previous theorem changes.
-Source SHA256 cd2a25fc123b8c571ab201df014952fd87aff4bfdf0d944aff6a0532907ff74a.
+Source SHA256 96d832c9d1f238dcc3f92f87c2e16bdc52969f56b061ecbcec76959922cc0ae1.
+
+Descriptor audit: FloatLib Catalog.lean L207 defines e3m2 as finite 3 2
+(OCP finite-only); Definition.lean L183 defines ieee 3 2 with IEEE encoding.
+Use the latter to match the independent tiny-format oracle.

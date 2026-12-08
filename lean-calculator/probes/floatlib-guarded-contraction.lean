@@ -1808,20 +1808,21 @@ def controlCert (roots : Terms) : Option (Rat × Rat) :=
   | some (B,C) => decide (B=0 ∧ 0 < C)
 def overflowGate (i : Nat) : ArithmeticGate := if i=2 then .add 0 1 else .input
 def overflowQ (_ : Nat) : Rat := maxQ FloatFormat.binary64
-#guard !isFinite (wordEval FloatFormat.binary64 overflowGate overflowQ 3 2)
+#guard !(isFinite (wordEval FloatFormat.binary64 overflowGate overflowQ 3 2))
 #guard (guardedAnalyze overflowGate (fun i => pt (overflowQ i))
   (fun _ => unitQ FloatFormat.binary64) (etaAt FloatFormat.binary64 overflowGate)
   (fun _ => maxQ FloatFormat.binary64) 3 [(2,1)]).isNone
 
 -- Underflow to zero is a finite result; its absolute residual must be covered.
+def tinyFmt : FloatFormat := FloatFormat.ieee 3 2
 def tinyGate (i : Nat) : ArithmeticGate := if i=1 then .mul 0 0 else .input
 def tinyQ (_ : Nat) : Rat := 1/16
-#guard FloatFormat.e3m2.isIEEE
-#guard isFinite (wordEval FloatFormat.e3m2 tinyGate tinyQ 2 1)
-#guard decodeQ (wordEval FloatFormat.e3m2 tinyGate tinyQ 2 1) == (0:Rat)
+#guard tinyFmt.isIEEE
+#guard isFinite (wordEval tinyFmt tinyGate tinyQ 2 1)
+#guard decodeQ (wordEval tinyFmt tinyGate tinyQ 2 1) == (0:Rat)
 #guard match guardedAnalyze tinyGate (fun i => pt (tinyQ i))
-  (fun _ => unitQ FloatFormat.e3m2) (etaAt FloatFormat.e3m2 tinyGate)
-  (fun _ => maxQ FloatFormat.e3m2) 2 [(1,1)] with
+  (fun _ => unitQ tinyFmt) (etaAt tinyFmt tinyGate)
+  (fun _ => maxQ tinyFmt) 2 [(1,1)] with
   | none => false
   | some (B,C) => decide (1/256 ≤ B ∧ B ≤ C)
 
