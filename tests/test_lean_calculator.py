@@ -97,9 +97,20 @@ class LeanCalculatorContractTests(unittest.TestCase):
         content = (ROOT / probe["probe_file"]).read_bytes()
         start = content.index(b"namespace Pilot241Dag")
         end = content.index(b"end Pilot241Dag\n") + len(b"end Pilot241Dag\n")
-        original = b"import Std\n" + content[start:end]
-        self.assertEqual(hashlib.sha256(original).hexdigest(),
+        base = (ROOT / "lean-calculator/probes/ranked-arithmetic-contraction.lean").read_bytes()
+        self.assertEqual(hashlib.sha256(base).hexdigest(),
                          "bfa1226a0d5ee5c2244730361bf535019ed6eb6dc77322e240aadeb440004cb8")
+        # Only the evidenced Mathlib parser and tactic portability edits.
+        import re
+        normalized = re.sub(rb"\b([ijkn])<([ijkn])\b", rb"\1 < \2", base)
+        normalized = normalized.replace(
+            b"  have ht := mag_add_le (x-A.c) (A.c-B.c)\n  simp [encl] at *\n  rw [hh]",
+            "  have ht := mag_add_le (x-A.c) (A.c-B.c)\n  simp only [encl] at hx ⊢\n  rw [hh]".encode(),
+        ).replace(
+            b"by rw [forwardRad_local g beta n i hi]; exact Rat.le_refl",
+            b"by rw [forwardRad_local g beta n i hi] <;> exact Rat.le_refl",
+        )
+        self.assertEqual(b"import Std\n" + content[start:end], normalized)
         for name in ("lean-calculator.yml", "lean-calculator-seed.yml"):
             self.assertIn("- floatlib-guarded-contraction",
                           (ROOT / ".github/workflows" / name).read_text())
