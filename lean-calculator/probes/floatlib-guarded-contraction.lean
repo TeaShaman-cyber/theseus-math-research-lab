@@ -2818,3 +2818,295 @@ def dyadicControlEta (_ : Nat) : Dyadic := Dyadic.ofIntWithPrec 1 1075
 #guard (dguardedAnalyze dyadicControlGate dyadicControlBox dyadicControlU dyadicControlEta
     (fun _ => Dyadic.ofIntWithPrec 2 0) 3 [(2,1)]).isNone
 end Pilot241Dag
+
+namespace Pilot241Materialize
+def ref {α : Type} (z : α) (step : (Nat → α) → Nat → α) : Nat → Nat → α
+  | 0,_ => z
+  | n+1,i => if i=n then step (ref z step n) n else ref z step n i
+
+def tab {α : Type} (z : α) (step : (Nat → α) → Nat → α) : Nat → Array α
+  | 0 => #[]
+  | n+1 =>
+    let a := tab z step n
+    a.push (step (fun j => a[j]?.getD z) n)
+
+theorem tab_size {α : Type} (z : α) (step : (Nat → α) → Nat → α) (n : Nat) :
+    (tab z step n).size=n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [tab,Array.size_push,ih]
+
+theorem tab_ref {α : Type} (z : α) (step : (Nat → α) → Nat → α) (n i : Nat) :
+    (tab z step n)[i]?.getD z=ref z step n i := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    have hv : (fun j => (tab z step n)[j]?.getD z) = ref z step n := funext ih
+    simp only [tab,Array.getElem?_push,tab_size,hv,ref]
+    by_cases h : i=n <;> simp [h,ih]
+
+def exStep (v : Nat → Nat) (i : Nat) : Nat :=
+  if i=0 then 1 else v (i-1)+v (i-1)
+#guard tab 0 exStep 6 == #[1,2,4,8,16,32]
+#print axioms tab_size
+#print axioms tab_ref
+end Pilot241Materialize
+
+namespace Pilot241Dag
+def droundStep (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (v : Nat → DBall × Dyadic) (i : Nat) : DBall × Dyadic :=
+  let A := devalBall (fun j => (v j).1) (inputs i) (g i)
+  let b := u i*dcap A+eta i
+  (dinflate A b,b)
+def dZero : DBall × Dyadic := (⟨0,0⟩,0)
+theorem dround_ref (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n i : Nat) :
+    Pilot241Materialize.ref dZero (droundStep g inputs u eta) n i =
+      droundedEnclose g inputs u eta n i := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    have hh := funext ih
+    simp only [Pilot241Materialize.ref,droundedEnclose,hh,droundStep]
+def droundTable (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n : Nat) : Array (DBall × Dyadic) :=
+  Pilot241Materialize.tab dZero (droundStep g inputs u eta) n
+
+theorem droundTable_exact (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n i : Nat) :
+    projectRounded ((droundTable g inputs u eta n)[i]?.getD dZero) =
+      roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n i := by
+  rw [droundTable,Pilot241Materialize.tab_ref,dround_ref,droundedEnclose_toRat]
+#print axioms dround_ref
+#print axioms droundTable_exact
+
+#guard ((droundTable dyadicControlGate dyadicControlBox dyadicControlU dyadicControlEta 3).size == 3)
+end Pilot241Dag
+
+namespace Pilot241Dag
+theorem rounded_prefix_stable (g : Nat → ArithmeticGate) (inputs : Nat → Ball)
+    (u eta : Nat → Rat) (n m j : Nat) (hj : j < m) (hm : m ≤ n) :
+    roundedEnclose g inputs u eta n j=roundedEnclose g inputs u eta m j := by
+  induction n with
+  | zero => omega
+  | succ n ih =>
+    by_cases h : m=n+1
+    · subst m; rfl
+    · have hne : j≠n := by omega
+      simp only [roundedEnclose,if_neg hne]
+      exact ih (by omega)
+
+theorem evalBall_rank_congr (v w : Nat → Ball) (A : Ball) (g : ArithmeticGate)
+    (i : Nat) (hl : gateLower i g) (h : ∀ j, j<i → v j=w j) :
+    evalBall v A g=evalBall w A g := by
+  cases g with
+  | input => rfl
+  | add j k => simp only [evalBall,h j hl.1,h k hl.2]
+  | sub j k => simp only [evalBall,h j hl.1,h k hl.2]
+  | mul j k => simp only [evalBall,h j hl.1,h k hl.2]
+  | cast j => exact h j hl
+
+def dtableIdeal (g : Nat → ArithmeticGate) (inputs : Nat → DBall) (n : Nat) :
+    Array (DBall × Dyadic) :=
+  droundTable g inputs (fun _ => 0) (fun _ => 0) n
+
+theorem rounded_zero_eq (g : Nat → ArithmeticGate) (inputs : Nat → Ball) (n i : Nat) :
+    (roundedEnclose g inputs (fun _ => 0) (fun _ => 0) n i).1 =
+      enclose g inputs (fun _ => 0) n i := by
+  induction n generalizing i with
+  | zero => rfl
+  | succ n ih =>
+    by_cases h : i=n
+    · subst i
+      simp only [roundedEnclose,enclose,if_true,ih]
+      simp
+      grind
+    · simp only [roundedEnclose,enclose,if_neg h,ih]
+
+theorem dtableIdeal_exact (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (n i : Nat) :
+    ((dtableIdeal g inputs n)[i]?.getD dZero).1.toBall =
+      enclose g (fun j => (inputs j).toBall) (fun _ => 0) n i := by
+  have h := congrArg Prod.fst (droundTable_exact g inputs (fun _ => 0) (fun _ => 0) n i)
+  simpa only [dtableIdeal,projectRounded,Dyadic.toRat_zero,rounded_zero_eq] using h
+
+def tablePre (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (a : Array (DBall × Dyadic)) (i : Nat) : DBall :=
+  devalBall (fun j => (a[j]?.getD dZero).1) (inputs i) (g i)
+
+theorem tablePre_exact (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n i : Nat) (hi : i ≤ n)
+    (hl : gateLower i (g i)) :
+    (tablePre g inputs (droundTable g inputs u eta n) i).toBall =
+      preBall g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) i := by
+  have hp (j : Nat) : ((droundTable g inputs u eta n)[j]?.getD dZero).1.toBall =
+      (roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n j).1 :=
+    congrArg Prod.fst (droundTable_exact g inputs u eta n j)
+  simp only [tablePre,devalBall_toBall,hp,preBall]
+  apply evalBall_rank_congr _ _ _ _ i hl
+  intro j hj
+  rw [rounded_prefix_stable _ _ _ _ n i j hj hi]
+
+def tableGuard (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (a : Array (DBall × Dyadic)) (limit : Nat → Dyadic) : Nat → Bool
+  | 0 => true
+  | i+1 => tableGuard g inputs a limit i &&
+      decide (dcap (tablePre g inputs a i) ≤ limit i)
+
+theorem tableGuard_exact (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta limit : Nat → Dyadic) (n m : Nat) (hm : m ≤ n)
+    (hl : ∀ i, gateLower i (g i)) :
+    tableGuard g inputs (droundTable g inputs u eta n) limit m =
+      rangeCheck g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) (fun j => (limit j).toRat) m := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    simp only [tableGuard,rangeCheck,ih (by omega)]
+    have hp : (dcap (tablePre g inputs (droundTable g inputs u eta n) m) ≤ limit m) ↔
+        (cap (preBall g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+          (fun j => (eta j).toRat) m) ≤ (limit m).toRat) := by
+      rw [← Dyadic.toRat_le_toRat_iff,dcap_toRat,tablePre_exact g inputs u eta n m (by omega) (hl m)]
+    simp only [hp]
+
+def tableAnalyze (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n : Nat) (roots : Terms) : Rat × Rat :=
+  let a := dtableIdeal g inputs n
+  let f := droundTable g inputs u eta n
+  let parents := fun i => if i<n then gateBalls
+    (fun j => (a[j]?.getD dZero).1.toBall)
+    (fun j => (f[j]?.getD dZero).1.toBall) (g i) else []
+  let beta := fun i => if i<n then (f[i]?.getD dZero).2.toRat else 0
+  let S := reverseBalls parents n ⟨pointBalls roots,[]⟩
+  (bBudget beta S.done,budget (independentRad parents beta n) roots)
+
+theorem tableAnalyze_exact (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta : Nat → Dyadic) (n : Nat) (roots : Terms) :
+    tableAnalyze g inputs u eta n roots =
+      analyze g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n roots := by
+  have hf (j : Nat) : ((droundTable g inputs u eta n)[j]?.getD dZero).1.toBall =
+      (roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n j).1 :=
+    congrArg Prod.fst (droundTable_exact g inputs u eta n j)
+  have hb (j : Nat) : ((droundTable g inputs u eta n)[j]?.getD dZero).2.toRat =
+      (roundedEnclose g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) n j).2 :=
+    congrArg Prod.snd (droundTable_exact g inputs u eta n j)
+  simp only [tableAnalyze,analyze,dtableIdeal_exact,hf,hb]
+  rfl
+
+def tableGuarded (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms) : Option (Rat × Rat) :=
+  if tableGuard g inputs (droundTable g inputs u eta n) limit n then
+    some (tableAnalyze g inputs u eta n roots) else none
+
+theorem tableGuarded_exact (g : Nat → ArithmeticGate) (inputs : Nat → DBall)
+    (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms)
+    (hl : ∀ i, gateLower i (g i)) :
+    tableGuarded g inputs u eta limit n roots =
+      guardedAnalyze g (fun j => (inputs j).toBall) (fun j => (u j).toRat)
+        (fun j => (eta j).toRat) (fun j => (limit j).toRat) n roots := by
+  simp only [tableGuarded,guardedAnalyze,tableGuard_exact g inputs u eta limit n n (by omega) hl,tableAnalyze_exact]
+
+#print axioms rounded_prefix_stable
+#print axioms dtableIdeal_exact
+#print axioms tablePre_exact
+#print axioms tableGuard_exact
+#print axioms tableAnalyze_exact
+#print axioms tableGuarded_exact
+end Pilot241Dag
+
+namespace Pilot241IEEE
+open Pilot241Dag
+open FloatLib.Floats
+open FloatLib.Floats.Formats.BinaryInterchange
+open FloatLib.Floats.Formats.BinaryInterchange.Model
+
+-- Use the same prepared actual table for range checks, coefficient
+-- enclosures, original budgets and the half-ULP refinement.
+def tableUlpBeta (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (f : Array (DBall × Dyadic)) (n i : Nat) : Rat :=
+  if i<n then
+    let old := fun j => if j<n then (f[j]?.getD dZero).2.toRat else 0
+    let b := min (old i) (exactHint fmt g (fun j => (inputs j).toBall) old i)
+    match upperBinade (dcap (tablePre g inputs f i)).toRat with
+    | none => b
+    | some k => min b (binadeBudget fmt k)
+  else 0
+
+theorem tableUlpBeta_exact (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (u eta : Nat → Dyadic) (n i : Nat)
+    (hl : ∀ j, gateLower j (g j))
+    (hu : (fun j => (u j).toRat) = (fun _ => unitQ fmt))
+    (he : (fun j => (eta j).toRat) = etaAt fmt g) :
+    tableUlpBeta fmt g inputs (droundTable g inputs u eta n) n i =
+      ulpBeta fmt g (fun j => (inputs j).toBall) n i := by
+  by_cases hi : i<n
+  · have hb (j : Nat) :
+        ((droundTable g inputs u eta n)[j]?.getD dZero).2.toRat =
+          (roundedEnclose g (fun j => (inputs j).toBall) (fun _ => unitQ fmt)
+            (etaAt fmt g) n j).2 := by
+      have hh := congrArg Prod.snd (droundTable_exact g inputs u eta n j)
+      simpa only [projectRounded,hu,he] using hh
+    have ho : (fun j => if j<n then ((droundTable g inputs u eta n)[j]?.getD dZero).2.toRat else 0) =
+        computedBeta g (fun j => (inputs j).toBall) (fun _ => unitQ fmt) (etaAt fmt g) n := by
+      funext j
+      simp only [computedBeta,hb]
+    have hp : (dcap (tablePre g inputs (droundTable g inputs u eta n) i)).toRat =
+        cap (preBall g (fun j => (inputs j).toBall) (fun _ => unitQ fmt) (etaAt fmt g) i) := by
+      rw [dcap_toRat,tablePre_exact g inputs u eta n i (by omega) (hl i),hu,he]
+    simp only [tableUlpBeta,ulpBeta,ulpHint,exactBeta,if_pos hi,ho,hp]
+  · simp only [tableUlpBeta,ulpBeta,if_neg hi]
+
+def tableUlpRefine (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms) :
+    Option (Rat × Rat) :=
+  let f := droundTable g inputs u eta n
+  if tableGuard g inputs f limit n then
+    let a := dtableIdeal g inputs n
+    some (fixedAnalyze g (fun j => (a[j]?.getD dZero).1.toBall)
+      (fun j => (f[j]?.getD dZero).1.toBall) (tableUlpBeta fmt g inputs f n) n roots)
+  else none
+
+theorem tableUlpRefine_eq (fmt : FloatFormat) (g : Nat → ArithmeticGate)
+    (inputs : Nat → DBall) (u eta limit : Nat → Dyadic) (n : Nat) (roots : Terms)
+    (hl : ∀ j, gateLower j (g j))
+    (hu : (fun j => (u j).toRat) = (fun _ => unitQ fmt))
+    (he : (fun j => (eta j).toRat) = etaAt fmt g)
+    (hm : (fun j => (limit j).toRat) = (fun _ => maxQ fmt)) :
+    tableUlpRefine fmt g inputs u eta limit n roots =
+      ulpRefine fmt g (fun j => (inputs j).toBall) n roots := by
+  have hf (j : Nat) : ((droundTable g inputs u eta n)[j]?.getD dZero).1.toBall =
+      (roundedEnclose g (fun j => (inputs j).toBall) (fun _ => unitQ fmt)
+        (etaAt fmt g) n j).1 := by
+    have hh := congrArg Prod.fst (droundTable_exact g inputs u eta n j)
+    simpa only [projectRounded,hu,he] using hh
+  have hb : tableUlpBeta fmt g inputs (droundTable g inputs u eta n) n =
+      ulpBeta fmt g (fun j => (inputs j).toBall) n :=
+    funext (fun i => tableUlpBeta_exact fmt g inputs u eta n i hl hu he)
+  have hc := tableGuard_exact g inputs u eta limit n n (by omega) hl
+  simp only [hu,he,hm] at hc
+  simp only [tableUlpRefine,ulpRefine,hc,dtableIdeal_exact,hf,hb]
+
+#print axioms tableUlpBeta_exact
+#print axioms tableUlpRefine_eq
+
+-- Executable inputs for binary64, not a proof of automatic conversion.
+def table64Eta (g : Nat → ArithmeticGate) (i : Nat) : Dyadic :=
+  match g i with
+  | .input | .mul _ _ => Dyadic.ofIntWithPrec 1 1075
+  | _ => 0
+def table64Max (_ : Nat) : Dyadic :=
+  Dyadic.ofIntWithPrec (2^53-1) (-971)
+#guard (tableUlpRefine FloatFormat.binary64 dyadicControlGate dyadicControlBox
+  dyadicControlU (table64Eta dyadicControlGate) table64Max 3 [(2,1)]) ==
+  ulpRefine FloatFormat.binary64 dyadicControlGate (fun j => (dyadicControlBox j).toBall) 3 [(2,1)]
+#guard (tableUlpRefine FloatFormat.binary64 aliasGate (fun _ => ⟨1,0⟩)
+  dyadicControlU (table64Eta aliasGate) table64Max 2 [(1,1)]) == some (0,0)
+#guard (tableUlpRefine FloatFormat.binary64 overflowGate
+  (fun _ => ⟨table64Max 0,0⟩) dyadicControlU (table64Eta overflowGate) table64Max 3 [(2,1)]).isNone
+end Pilot241IEEE
