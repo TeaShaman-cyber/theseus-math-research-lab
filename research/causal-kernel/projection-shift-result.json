@@ -1,0 +1,81 @@
+{
+  "seed": 20261211,
+  "n": 2048,
+  "d": 32,
+  "m": 8,
+  "calibration_n": 512,
+  "tol": 0.01,
+  "modes": 28,
+  "qr_prefix_length": 64,
+  "qr_prefix_error": 8.881784197001252e-16,
+  "qr_state_bytes": 7799232,
+  "numpy": "2.4.0",
+  "rows": [
+    {
+      "rank": 4,
+      "phase": "before",
+      "max_error": 0.0006406910795320742,
+      "median_error": 4.677236096407725e-05,
+      "median_bound": 0.010721953965461592,
+      "accepted_fraction": 0.3935546875,
+      "actual_fraction_within_tol": 1.0,
+      "false_accepts_observed": 0,
+      "state_bytes": 35264
+    },
+    {
+      "rank": 4,
+      "phase": "after",
+      "max_error": 2.080221294209294,
+      "median_error": 0.1846497181264375,
+      "median_bound": 3.759728845950419,
+      "accepted_fraction": 0.0,
+      "actual_fraction_within_tol": 0.0,
+      "false_accepts_observed": 0,
+      "state_bytes": 35264
+    },
+    {
+      "rank": 8,
+      "phase": "before",
+      "max_error": 0.0005263946484451165,
+      "median_error": 4.470020542651082e-05,
+      "median_bound": 0.009186015363566984,
+      "accepted_fraction": 0.6025390625,
+      "actual_fraction_within_tol": 1.0,
+      "false_accepts_observed": 0,
+      "state_bytes": 134080
+    },
+    {
+      "rank": 8,
+      "phase": "after",
+      "max_error": 2.0036858880443438,
+      "median_error": 0.12197906781374684,
+      "median_bound": 3.9080964413925505,
+      "accepted_fraction": 0.0,
+      "actual_fraction_within_tol": 0.0,
+      "false_accepts_observed": 0,
+      "state_bytes": 134080
+    },
+    {
+      "rank": 16,
+      "phase": "before",
+      "max_error": 0.00032294877145444545,
+      "median_error": 3.6235803053523766e-05,
+      "median_bound": 0.006163100223680383,
+      "accepted_fraction": 0.939453125,
+      "actual_fraction_within_tol": 1.0,
+      "false_accepts_observed": 0,
+      "state_bytes": 525248
+    },
+    {
+      "rank": 16,
+      "phase": "after",
+      "max_error": 1.1860434492883565,
+      "median_error": 0.07512439721776706,
+      "median_bound": 3.9023715998237174,
+      "accepted_fraction": 0.0,
+      "actual_fraction_within_tol": 0.0,
+      "false_accepts_observed": 0,
+      "state_bytes": 525248
+    }
+  ]
+}
