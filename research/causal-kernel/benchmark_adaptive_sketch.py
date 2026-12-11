@@ -8,6 +8,7 @@ from adaptive_sketch import sketch_attention
 from kernel import direct
 from projection import projected_attention
 from recurrence import power_mixture, recurrent_attention
+from shared_sketch import shared_attention
 
 
 def evaluate(y,lo,hi,ref):
@@ -56,13 +57,15 @@ def main():
         raise AssertionError('unexpected full guard')
     rows=[]
     for r in (2,4,8):
-        for method in ('fixed','truncate','fd'):
+        for method in ('fixed','truncate','fd','shared'):
             start=time.perf_counter()
             if method=='fixed':
                 y,b,info=projected_attention(q,k,v,a,w,learned[:,:r])
                 if info['guard_rows']:
                     raise AssertionError('unexpected fixed guard')
                 lo,hi=y-b,y+b
+            elif method=='shared':
+                y,lo,hi,info=shared_attention(q,k,v,a,w,r)
             else:
                 y,lo,hi,info=sketch_attention(q,k,v,a,w,r,method=method)
             elapsed=time.perf_counter()-start
