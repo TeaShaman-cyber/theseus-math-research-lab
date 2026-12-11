@@ -1,0 +1,325 @@
+{
+  "numpy": "2.4.0",
+  "seed": 20261212,
+  "random": [
+    {
+      "n": 128,
+      "d": 4,
+      "m": 8,
+      "modes": 24,
+      "feature_bytes": 28224,
+      "qr_bytes": 104832,
+      "feature_error": 9.992007221626409e-16,
+      "qr_error": 6.661338147750939e-16,
+      "samples": {
+        "direct": [
+          0.0004347630310803652,
+          0.0005101680289953947,
+          0.0005635889247059822
+        ],
+        "feature": [
+          0.013811359996907413,
+          0.013500495930202305,
+          0.010286443983204663
+        ],
+        "qr": [
+          0.05469301401171833,
+          0.04287593602202833,
+          0.043589362991042435
+        ]
+      },
+      "medians": {
+        "direct": 0.0005101680289953947,
+        "feature": 0.013500495930202305,
+        "qr": 0.043589362991042435
+      }
+    },
+    {
+      "n": 512,
+      "d": 4,
+      "m": 8,
+      "modes": 26,
+      "feature_bytes": 30576,
+      "qr_bytes": 113568,
+      "feature_error": 5.551115123125783e-16,
+      "qr_error": 2.6645352591003757e-15,
+      "samples": {
+        "direct": [
+          0.0029998739482834935,
+          0.002472358988597989,
+          0.002332356059923768
+        ],
+        "feature": [
+          0.05023389600683004,
+          0.03977222298271954,
+          0.06479542795568705
+        ],
+        "qr": [
+          0.17820267798379064,
+          0.16673421091400087,
+          0.16678396693896502
+        ]
+      },
+      "medians": {
+        "direct": 0.002472358988597989,
+        "feature": 0.05023389600683004,
+        "qr": 0.16678396693896502
+      }
+    },
+    {
+      "n": 2048,
+      "d": 4,
+      "m": 8,
+      "modes": 28,
+      "feature_bytes": 32928,
+      "qr_bytes": 122304,
+      "feature_error": 7.771561172376096e-16,
+      "qr_error": 2.6922908347160046e-15,
+      "samples": {
+        "direct": [
+          0.03181359905283898,
+          0.02759540593251586,
+          0.031659831991419196
+        ],
+        "feature": [
+          0.16803889896254987,
+          0.16913082299288362,
+          0.23862470302265137
+        ],
+        "qr": [
+          0.6983423130586743,
+          0.8346326700411737,
+          0.853750645997934
+        ]
+      },
+      "medians": {
+        "direct": 0.031659831991419196,
+        "feature": 0.16913082299288362,
+        "qr": 0.8346326700411737
+      }
+    },
+    {
+      "n": 512,
+      "d": 16,
+      "m": 8,
+      "modes": 26,
+      "feature_bytes": 479856,
+      "qr_bytes": 1810848,
+      "feature_error": 1.5543122344752192e-15,
+      "qr_error": 1.1102230246251565e-15,
+      "samples": {
+        "direct": [
+          0.0031890429090708494,
+          0.002238163026049733,
+          0.003059434937313199
+        ],
+        "feature": [
+          0.13617422000970691,
+          0.09127872600220144,
+          0.12918671290390193
+        ],
+        "qr": [
+          1.374069993966259,
+          1.2682295879349113,
+          1.5188258789712563
+        ]
+      },
+      "medians": {
+        "direct": 0.003059434937313199,
+        "feature": 0.12918671290390193,
+        "qr": 1.374069993966259
+      }
+    }
+  ],
+  "near_null": [
+    {
+      "perturb": 0.0001,
+      "eps": 1e-09,
+      "feature_guard_rows": 0,
+      "feature_error": 3.433485784576362e-08,
+      "qr_error": 1.1222455256754138e-11,
+      "reference_max": 0.9988355713431958,
+      "qr_output_max": 0.9988355713431978
+    },
+    {
+      "perturb": 0.0001,
+      "eps": 1e-24,
+      "feature_guard_rows": 0,
+      "feature_error": 3.5955097843487493e-08,
+      "qr_error": 1.1237479696779573e-11,
+      "reference_max": 1.0000000000000002,
+      "qr_output_max": 1.0
+    },
+    {
+      "perturb": 0.0001,
+      "eps": 1e-32,
+      "feature_guard_rows": 0,
+      "feature_error": 3.5955097843487493e-08,
+      "qr_error": 1.1237479696779573e-11,
+      "reference_max": 1.0000000000000002,
+      "qr_output_max": 1.0
+    },
+    {
+      "perturb": 1e-06,
+      "eps": 1e-09,
+      "feature_guard_rows": 0,
+      "feature_error": 0.00030870461700660545,
+      "qr_error": 1.393603178819966e-10,
+      "reference_max": 0.07900228759831489,
+      "qr_output_max": 0.07900228758185904
+    },
+    {
+      "perturb": 1e-06,
+      "eps": 1e-24,
+      "feature_guard_rows": 0,
+      "feature_error": 0.0003956544563680775,
+      "qr_error": 1.996195837100645e-09,
+      "reference_max": 0.9999999999999886,
+      "qr_output_max": 0.9999999999999883
+    },
+    {
+      "perturb": 1e-06,
+      "eps": 1e-32,
+      "feature_guard_rows": 0,
+      "feature_error": 0.00039565445636824403,
+      "qr_error": 1.9961958353659215e-09,
+      "reference_max": 1.0000000000000004,
+      "qr_output_max": 1.0
+    },
+    {
+      "perturb": 1e-08,
+      "eps": 1e-09,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 1.6924650869415848e-12,
+      "reference_max": 8.577829201503397e-06,
+      "qr_output_max": 8.57782792865376e-06
+    },
+    {
+      "perturb": 1e-08,
+      "eps": 1e-24,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 1.644346190512319e-07,
+      "reference_max": 0.9999999998834216,
+      "qr_output_max": 0.9999999998834215
+    },
+    {
+      "perturb": 1e-08,
+      "eps": 1e-32,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 1.6443461907378332e-07,
+      "reference_max": 1.0000000000000004,
+      "qr_output_max": 1.0
+    },
+    {
+      "perturb": 1e-10,
+      "eps": 1e-09,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 2.2442179390521712e-14,
+      "reference_max": 8.577904107204286e-10,
+      "qr_output_max": 8.577721310295909e-10
+    },
+    {
+      "perturb": 1e-10,
+      "eps": 1e-24,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 1.2611735603712537e-05,
+      "reference_max": 0.9999988342154202,
+      "qr_output_max": 0.9999988341905768
+    },
+    {
+      "perturb": 1e-10,
+      "eps": 1e-32,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 1.2611752368206844e-05,
+      "reference_max": 0.9999999999999883,
+      "qr_output_max": 0.9999999999999883
+    },
+    {
+      "perturb": 1e-12,
+      "eps": 1e-09,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 1.8960546282585316e-16,
+      "reference_max": 8.577523183356307e-14,
+      "qr_output_max": 8.592610215030274e-14
+    },
+    {
+      "perturb": 1e-12,
+      "eps": 1e-24,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 0.001355752560173706,
+      "reference_max": 0.9884759743204383,
+      "qr_output_max": 0.9884959756015422
+    },
+    {
+      "perturb": 1e-12,
+      "eps": 1e-32,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 0.001374026264097149,
+      "reference_max": 0.9999999998834165,
+      "qr_output_max": 0.9999999998836209
+    },
+    {
+      "perturb": 1e-14,
+      "eps": 1e-09,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 7.773017518385846e-18,
+      "reference_max": 8.564195920004936e-18,
+      "qr_output_max": 1.633721343839078e-17
+    },
+    {
+      "perturb": 1e-14,
+      "eps": 1e-24,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 0.007583125999840179,
+      "reference_max": 0.008491473279192446,
+      "qr_output_max": 0.016074599279032625
+    },
+    {
+      "perturb": 1e-14,
+      "eps": 1e-32,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 0.10145510898866963,
+      "reference_max": 0.9999988323494214,
+      "qr_output_max": 0.9999993879008855
+    },
+    {
+      "perturb": 0.0,
+      "eps": 1e-09,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 1.0950458193326976e-18,
+      "reference_max": 0.0,
+      "qr_output_max": 1.0950458193326976e-18
+    },
+    {
+      "perturb": 0.0,
+      "eps": 1e-24,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 0.0010938480056471283,
+      "reference_max": 0.0,
+      "qr_output_max": 0.0010938480056471283
+    },
+    {
+      "perturb": 0.0,
+      "eps": 1e-32,
+      "feature_guard_rows": 256,
+      "feature_error": null,
+      "qr_error": 0.9999908680454244,
+      "reference_max": 0.0,
+      "qr_output_max": 0.9999908680454244
+    }
+  ]
+}
