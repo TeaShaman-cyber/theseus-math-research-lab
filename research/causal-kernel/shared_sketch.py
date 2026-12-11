@@ -35,6 +35,13 @@ class SharedMemory:
         self.upper=np.zeros_like(self.lower)
         self.vmax=np.zeros(m)
 
+    def _record_directional_loss(self,frame,rotated):
+        pass
+
+    def _mass_error(self,q):
+        qnorm=np.vdot(q,q).real
+        return qnorm*(self.w@self.lower),qnorm*(self.w@self.upper)
+
     def step(self,q,k,v):
         c=np.r_[1.,np.maximum(v,0),np.maximum(-v,0)]
         self.lower*=self.a[:,None]
@@ -55,15 +62,16 @@ class SharedMemory:
             low,high=local_loss_budget(rotated)
             self.lower+=low
             self.upper+=high
+            self._record_directional_loss(extended@rot,rotated)
             self.basis=extended@rot[:,:r]
             self.state=rotated[...,:r,:r].copy()
         self.vmax=np.maximum(self.vmax,abs(v))
         qp=self.basis.conj().T@q
         mass=np.maximum(0.,np.einsum('i,rcij,j->rc',qp.conj(),self.state,qp).real)
         approx=self.w@mass
-        qnorm=np.vdot(q,q).real
-        low=np.maximum(0.,approx-qnorm*(self.w@self.lower))
-        high=approx+qnorm*(self.w@self.upper)
+        err_lower,err_upper=self._mass_error(q)
+        low=np.maximum(0.,approx-err_lower)
+        high=approx+err_upper
         m=self.m
         nl=low[1:1+m]-high[1+m:]
         nu=high[1:1+m]-low[1+m:]
