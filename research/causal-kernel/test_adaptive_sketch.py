@@ -27,6 +27,12 @@ class SketchTests(unittest.TestCase):
                 multiplicity=r+1 if method=='fd' else 1
                 np.testing.assert_allclose(np.trace(loss,axis1=-2,axis2=-1).real,
                                            multiplicity*mem.rho,atol=1e-10)
+                if method=='fd':
+                    # Discounted FD tail bound for every k < r+1.
+                    exact_ev=np.linalg.eigvalsh(exact)
+                    for top in range(r+1):
+                        tail=exact_ev[...,:d-top].sum(axis=-1)
+                        self.assertTrue(np.all(mem.rho<=(tail/(r+1-top))+1e-10))
 
     def test_output_enclosure_and_prefix(self):
         rng=np.random.default_rng(43)
