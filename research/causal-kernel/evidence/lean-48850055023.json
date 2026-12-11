@@ -1,0 +1,16 @@
+{
+  "diagnostics": "'CausalSketchLoss.difference_eq_history' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CausalSketchLoss.loss_budget' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CausalSketchLoss.gram_evaluation_budget' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CausalSketchLoss.signed_channel_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CausalSketchLoss.quotient_interval' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CausalSketchLoss.midpoint_radius' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CausalSketchLoss.tail_budget' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "expected_observation": "ELABORATES",
+  "generated_at": "2026-12-11T18:41:47.394156+00:00",
+  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "not_claimed": [
+    "This checks the abstract model, not the Python implementation.",
+    "No cache or lake project is involved; the probe is import Init only."
+  ],
+  "observation": "ELABORATES",
+  "probe_file": "/home/runner/work/theseus-math-research-lab/theseus-math-research-lab/lean-calculator/probes/causal-sketch-loss.lean",
+  "probe_sha256": "72e90dd8438d25622f9257e181cb2cc7d2b485883fbca66e7c64a8473d7e9725",
+  "returncode": 0,
+  "schema": "theseus.lean-livestore-probe-receipt.v1",
+  "status": "PASS"
+}
