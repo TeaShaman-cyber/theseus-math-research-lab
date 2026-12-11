@@ -1,0 +1,45 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+.theseus-lean-calculator-probe.lean:18:0: error: automatically included section variable(s) unused in theorem `CausalSketchSpectral.gram_psd`:
+  [Fintype n]
+  [DecidableEq n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype n] [DecidableEq n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+.theseus-lean-calculator-probe.lean:25:0: error: automatically included section variable(s) unused in theorem `CausalSketchSpectral.diagonal_bounded`:
+  [Fintype n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+.theseus-lean-calculator-probe.lean:37:28: error: This simp argument is unused:
+  Matrix.one_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [realDiagonal, Matrix.diagonal_apply, hij]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+.theseus-lean-calculator-probe.lean:37:46: error: This simp argument is unused:
+  Matrix.diagonal_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [realDiagonal, Matrix.one_apply, hij]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+.theseus-lean-calculator-probe.lean:68:0: error: automatically included section variable(s) unused in theorem `CausalSketchSpectral.bound_step`:
+  [Fintype n]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype n] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+.theseus-lean-calculator-probe.lean:77:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Complex.instRCLike', which is 'noncomputable'
+.theseus-lean-calculator-probe.lean:93:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Complex.instRCLike', which is 'noncomputable'
+'CausalSketchSpectral.gram_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.diagonal_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.unitary_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.spectral_local_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.shrink_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.spectral_shrink_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.bound_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.matrix_history_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.qform_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
