@@ -24,6 +24,7 @@ on:
           - session-search-blob-key-collision-canary
           - ranked-arithmetic-contraction
           - floatlib-guarded-contraction
+          - causal-sketch-spectral
 
 permissions:
   contents: read

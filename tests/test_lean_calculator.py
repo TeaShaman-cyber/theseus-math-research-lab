@@ -37,6 +37,7 @@ class LeanCalculatorContractTests(unittest.TestCase):
                 "session-search-blob-key-collision-canary",
                 "ranked-arithmetic-contraction",
                 "floatlib-guarded-contraction",
+                "causal-sketch-spectral",
             },
         )
         for pid, probe in reg["probes"].items():
