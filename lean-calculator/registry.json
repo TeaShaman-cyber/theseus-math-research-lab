@@ -218,6 +218,13 @@
       "intent": "PRESERVE",
       "expected_observation": "ELABORATES",
       "issue": 241
+    },
+    "causal-sketch-spectral": {
+      "source": "floatlib",
+      "probe_file": "lean-calculator/probes/causal-sketch-spectral.lean",
+      "intent": "PRESERVE",
+      "expected_observation": "ELABORATES",
+      "issue": 266
     }
   }
 }
