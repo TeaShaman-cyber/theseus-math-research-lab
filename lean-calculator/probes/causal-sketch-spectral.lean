@@ -85,6 +85,7 @@ def budget (a : ℝ) (delta : Nat → ℝ) : Nat → ℝ
   | 0 => 0
   | t+1 => a * budget a delta t + delta t
 
+omit [Fintype n] in
 theorem matrix_history_bound (a : ℝ) (L : Nat → Matrix n n ℂ) (delta : Nat → ℝ)
     (ha : 0 ≤ a) (h : ∀ t, bounded (L t) (delta t)) :
     ∀ t, bounded (matrixHistory a L t) (budget a delta t) := by
