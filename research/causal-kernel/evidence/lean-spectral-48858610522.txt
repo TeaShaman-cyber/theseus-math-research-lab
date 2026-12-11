@@ -1,0 +1,10 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'CausalSketchSpectral.gram_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.diagonal_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.unitary_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.spectral_local_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.shrink_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.spectral_shrink_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.bound_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.matrix_history_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CausalSketchSpectral.qform_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

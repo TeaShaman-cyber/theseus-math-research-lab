@@ -1,0 +1,48 @@
+{
+  "authority": "NON_SCIENTIFIC_EXECUTION_WITNESS",
+  "cache": {
+    "hit": true,
+    "key": "lean-calculator-v3-ubuntu-24.04-cae852a3ad458573386ec4574c0a46960fb5ac30-582a63f8f9c51280-8c54916547cedcaa-4d2cd1dbb2d10baa"
+  },
+  "issue": 266,
+  "mutation": {
+    "intent": "PRESERVE",
+    "probe_file": "lean-calculator/probes/causal-sketch-spectral.lean",
+    "probe_sha256": "f1db2eb96bf01c03003b6a2c7fe829e2aff610a5ad6af8cc1b898bc8cbecae12"
+  },
+  "non_claim": "A rejected probe shows only that this exact formal candidate failed in this exact environment; it does not prove mathematical impossibility.",
+  "observations": {
+    "calibration": {
+      "status": "NOT_REQUIRED"
+    },
+    "diagnostic_sha256": "576c09e5f4de8b2ea7e487e6c60a939c3fc9f8a56e5a6154c9a4f1dd15a32d2c",
+    "elaboration": "ELABORATES",
+    "preflight": {
+      "returncode": 0,
+      "status": "PASS"
+    },
+    "returncode": 0,
+    "statement_identity": {
+      "status": "NOT_CONFIGURED"
+    }
+  },
+  "oracle": {
+    "expected_observation": "ELABORATES",
+    "expected_statement_identity": null
+  },
+  "probe_id": "causal-sketch-spectral",
+  "result": "PASS",
+  "schema": "theseus.lean-calculator.v1",
+  "source": {
+    "commit": "cae852a3ad458573386ec4574c0a46960fb5ac30",
+    "identity_sha256": "9cff467aa53c00ab4032c58b4aaa8d9c8741a82d570c374f00179b0dab50f982",
+    "lake_manifest_sha256": "8c54916547cedcaa8d0cb3196fdb2faf738bb65953a2d7baef70503cffa9e99e",
+    "lean_toolchain": "leanprover/lean4:v4.36.0",
+    "lean_toolchain_sha256": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "repo": "lean-dojo/FloatLib"
+  },
+  "toolchain": {
+    "lake": "Lake version 5.0.0-src+611c117 (Lean version 4.36.0)",
+    "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+  }
+}
