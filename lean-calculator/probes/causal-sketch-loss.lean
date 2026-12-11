@@ -114,4 +114,56 @@ theorem tail_budget (ell k rho tail : Rat) (hk : k < ell)
 #print axioms quotient_interval
 #print axioms midpoint_radius
 #print axioms tail_budget
+/-! Coupled normalization: scalar algebra of the centered loss budget.
+The local spectral bounds and computed denominator bounds remain premises. -/
+theorem centered_history (a z : Rat) (num den : Nat → Rat) (t : Nat) :
+    history a (fun i => num i - z * den i) t =
+      history a num t - z * history a den t := by
+  induction t with
+  | zero => simp [history] <;> grind
+  | succ t ih =>
+    simp only [history, ih]
+    grind
+
+theorem interpolate_centered_loss (en ed z0 z1 t l0 u0 l1 u1 : Rat)
+    (ht : 0 ≤ t) (ht1 : t ≤ 1)
+    (h0 : l0 ≤ en-z0*ed ∧ en-z0*ed ≤ u0)
+    (h1 : l1 ≤ en-z1*ed ∧ en-z1*ed ≤ u1) :
+    (1-t)*l0+t*l1 ≤ en-((1-t)*z0+t*z1)*ed ∧
+    en-((1-t)*z0+t*z1)*ed ≤ (1-t)*u0+t*u1 := by
+  have ht0 : 0 ≤ 1-t := by grind
+  have a := Rat.mul_le_mul_of_nonneg_left h0.1 ht0
+  have b := Rat.mul_le_mul_of_nonneg_left h1.1 ht
+  have c := Rat.mul_le_mul_of_nonneg_left h0.2 ht0
+  have e := Rat.mul_le_mul_of_nonneg_left h1.2 ht
+  grind
+
+theorem centered_ratio_identity (n d z : Rat) (hd : 0 < d) :
+    z + (n-z*d)/d = n/d := by
+  apply Rat.le_antisymm
+  · apply Rat.le_of_mul_le_mul_right _ hd
+    simp only [Rat.add_mul, Rat.div_mul_cancel (Rat.ne_of_gt hd)]
+    grind
+  · apply Rat.le_of_mul_le_mul_right _ hd
+    simp only [Rat.add_mul, Rat.div_mul_cancel (Rat.ne_of_gt hd)]
+    grind
+
+theorem centered_ratio_interval (n d nh dh z el eu dl du : Rat)
+    (hD : 0 < dl) (hdlo : dl ≤ d) (hdhi : d ≤ du)
+    (hl : -el ≤ (n-nh)-z*(d-dh))
+    (hu : (n-nh)-z*(d-dh) ≤ eu) :
+    z + min ((nh-z*dh-el)/dl) ((nh-z*dh-el)/du) ≤ n/d ∧
+    n/d ≤ z + max ((nh-z*dh+eu)/dl) ((nh-z*dh+eu)/du) := by
+  have hd : 0 < d := by grind
+  have hfl : nh-z*dh-el ≤ n-z*d := by grind
+  have hfu : n-z*d ≤ nh-z*dh+eu := by grind
+  have h := quotient_interval (n-z*d) d (nh-z*dh-el) (nh-z*dh+eu)
+    dl du hD hdlo hdhi hfl hfu
+  rw [← centered_ratio_identity n d z hd]
+  exact ⟨Rat.add_le_add_left.mpr h.1, Rat.add_le_add_left.mpr h.2⟩
+
+#print axioms centered_history
+#print axioms interpolate_centered_loss
+#print axioms centered_ratio_identity
+#print axioms centered_ratio_interval
 end CausalSketchLoss
