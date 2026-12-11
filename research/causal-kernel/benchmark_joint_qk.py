@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import numpy as np
-from joint_qk import maps, residual_factors, residual_budget, output_bound
+from joint_qk import maps, residual_factors, residual_budget, output_bound, grouped_budget
 from kernel import direct
 from recurrence import power_mixture,recurrent_attention
 from pythia_trace import trace
@@ -62,6 +62,17 @@ def main():
                          'median_bound':float(np.median(bound.max(axis=1))),
                          'map_norms':[float(np.linalg.norm(u,2)),float(np.linalg.norm(z,2))],
                          'residual_norm':float(np.linalg.norm(np.eye(q.shape[1])-u@z.T,2))}
+                    row['groups']=[]
+                    for size in (8,4,1):
+                        bb=grouped_budget(q,k,c,d,a,w,size)
+                        gb=output_bound(y,dp,bb,v,1e-9)
+                        assert np.all(actual_b<=bb+1e-8)
+                        assert np.all(bb<=b+1e-8)
+                        assert np.all(err<=gb+1e-10)
+                        row['groups'].append({'block_size':size,
+                                              'median_bound':float(np.median(gb.max(axis=1))),
+                                              'accepted':float(np.mean(gb.max(axis=1)<=.01)),
+                                              'energy_state_bytes':len(a)*((q.shape[1]+size-1)//size)*8})
                     if (l,h)==(0,0):
                         ys,info=recurrent_attention(qp.astype(complex),kp.astype(complex),v,a,w)
                         assert info['guard_rows']==0

@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from joint_qk import maps, residual_factors, residual_budget, output_bound
+from joint_qk import maps, residual_factors, residual_budget, output_bound, grouped_budget
 
 
 class JointTests(unittest.TestCase):
@@ -40,6 +40,11 @@ class JointTests(unittest.TestCase):
         ix=np.arange(len(q))
         weights=np.where(ix[:,None]>=ix[None,:],g[np.maximum(0,ix[:,None]-ix[None,:])],0)
         np.testing.assert_array_less(np.sum(weights*err**2,axis=1),budget+1e-10)
+        for size in (1,2,5):
+            tight=grouped_budget(q,k,c,d,decay,w,size)
+            self.assertTrue(np.all(np.sum(weights*err**2,axis=1)<=tight+1e-10))
+            self.assertTrue(np.all(tight<=budget+1e-10))
+            np.testing.assert_array_equal(tight[:9],grouped_budget(q[:9],k[:9],c,d,decay,w,size))
         approx=direct((q@a).astype(complex),(k@b).astype(complex),v,g)
         ref=direct(q.astype(complex),k.astype(complex),v,g)
         bound=output_bound(approx,np.sum(weights*z**2,axis=1),budget,v,1e-9)

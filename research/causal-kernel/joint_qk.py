@@ -52,3 +52,19 @@ def output_bound(y,dp,b,v,eps):
     dlo=np.maximum(0.,np.sqrt(dp)-np.sqrt(b))**2
     cap=np.maximum.accumulate(abs(v),axis=0)+abs(y)
     return cap*np.minimum(1.,delta/(dlo+eps))[:,None]
+
+
+def grouped_budget(q,k,c,d,a,w,block_size):
+    """Weighted Minkowski and within-block Cauchy-Schwarz, exact arithmetic."""
+    if not isinstance(block_size,int) or block_size<1:
+        raise ValueError('invalid residual block size')
+    x,y=q@c,k@d
+    starts=np.arange(0,c.shape[1],block_size)
+    qe=np.add.reduceat(x*x,starts,axis=1)
+    ke=np.add.reduceat(y*y,starts,axis=1)
+    acc=np.zeros((len(a),len(starts)))
+    result=np.empty(len(q))
+    for i,e in enumerate(ke):
+        acc=a[:,None]*acc+e
+        result[i]=np.sum(np.sqrt(qe[i]*(w@acc)))**2
+    return result
