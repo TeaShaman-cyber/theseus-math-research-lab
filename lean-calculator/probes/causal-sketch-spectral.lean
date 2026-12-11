@@ -15,6 +15,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 def bounded (E : Matrix n n ℂ) (rho : ℝ) : Prop :=
   E.PosSemidef ∧ ((rho • (1 : Matrix n n ℂ)) - E).PosSemidef
 
+omit [Fintype n] [DecidableEq n] in
 theorem gram_psd {m : Type*} [Fintype m] (F : Matrix m n ℂ) :
     (Fᴴ * F).PosSemidef :=
   Matrix.posSemidef_conjTranspose_mul_self F
@@ -22,6 +23,7 @@ theorem gram_psd {m : Type*} [Fintype m] (F : Matrix m n ℂ) :
 def realDiagonal (d : n → ℝ) : Matrix n n ℂ :=
   Matrix.diagonal (fun i => (d i : ℂ))
 
+omit [Fintype n] in
 theorem diagonal_bounded (d : n → ℝ) (rho : ℝ)
     (h : ∀ i, 0 ≤ d i ∧ d i ≤ rho) : bounded (realDiagonal d) rho := by
   constructor
@@ -34,7 +36,7 @@ theorem diagonal_bounded (d : n → ℝ) (rho : ℝ)
       by_cases hij : i = j
       · subst j
         simp [realDiagonal, RCLike.real_smul_eq_coe_mul, Complex.ofReal_sub]
-      · simp [realDiagonal, Matrix.one_apply, Matrix.diagonal_apply, hij]
+      · simp [realDiagonal, hij]
     rw [he]
     apply Matrix.PosSemidef.diagonal
     intro i
@@ -65,6 +67,7 @@ theorem spectral_shrink_bounded (U : Matrix n n ℂ) (s : n → ℝ) (delta : �
     bounded (Uᴴ * realDiagonal (fun i => s i - max (s i-delta) 0) * U) delta :=
   spectral_local_loss U _ delta hu (fun i => shrink_loss (s i) delta (hs i) hd)
 
+omit [Fintype n] in
 theorem bound_step (E L : Matrix n n ℂ) (a rho delta : ℝ)
     (ha : 0 ≤ a) (hE : bounded E rho) (hL : bounded L delta) :
     bounded (a • E + L) (a*rho+delta) := by
@@ -74,7 +77,7 @@ theorem bound_step (E L : Matrix n n ℂ) (a rho delta : ℝ)
     convert hh using 1
     module
 
-def matrixHistory (a : ℝ) (L : Nat → Matrix n n ℂ) : Nat → Matrix n n ℂ
+noncomputable def matrixHistory (a : ℝ) (L : Nat → Matrix n n ℂ) : Nat → Matrix n n ℂ
   | 0 => 0
   | t+1 => a • matrixHistory a L t + L t
 
@@ -90,7 +93,7 @@ theorem matrix_history_bound (a : ℝ) (L : Nat → Matrix n n ℂ) (delta : Nat
   | zero => simp [matrixHistory, budget, bounded, Matrix.PosSemidef.zero]
   | succ t ih => exact bound_step _ _ a _ _ ha ih (h t)
 
-def qform (A : Matrix n n ℂ) (q : n → ℂ) : ℝ :=
+noncomputable def qform (A : Matrix n n ℂ) (q : n → ℂ) : ℝ :=
   RCLike.re (star q ⬝ᵥ (A *ᵥ q))
 
 theorem qform_bound (E : Matrix n n ℂ) (rho : ℝ) (h : bounded E rho) (q : n → ℂ) :
