@@ -18,7 +18,7 @@ def sketch (a : Rat) (input loss : Nat → Rat) : Nat → Rat
 theorem difference_eq_history (a : Rat) (input loss : Nat → Rat) (n : Nat) :
     history a input n - sketch a input loss n = history a loss n := by
   induction n with
-  | zero => simp [history, sketch]
+  | zero => simp [history, sketch] <;> grind
   | succ n ih =>
     simp only [history, sketch]
     grind
@@ -60,8 +60,8 @@ theorem quotient_interval (n d nl nu dl du : Rat)
     (hnlo : nl ≤ n) (hnhi : n ≤ nu) :
     min (nl / dl) (nl / du) ≤ n / d ∧
     n / d ≤ max (nu / dl) (nu / du) := by
-  have hd : 0 < d := Rat.lt_of_lt_of_le hD hdlo
-  have hu : 0 < du := Rat.lt_of_lt_of_le hd hdhi
+  have hd : 0 < d := by grind
+  have hu : 0 < du := by grind
   let l := min (nl / dl) (nl / du)
   let u := max (nu / dl) (nu / du)
   have hl1 : l ≤ nl / dl := by dsimp [l]; rw [Rat.min_def]; split <;> grind
@@ -76,18 +76,18 @@ theorem quotient_interval (n d nl nu dl du : Rat)
   rw [Rat.div_mul_cancel (Rat.ne_of_gt hu)] at h2 h4
   have low : l*d ≤ n := by
     by_cases h : 0 ≤ l
-    · exact (Rat.mul_le_mul_of_nonneg_left hdhi h).trans (h2.trans hnlo)
+    · exact Rat.le_trans (Rat.mul_le_mul_of_nonneg_left hdhi h) (Rat.le_trans h2 hnlo)
     · have hneg : 0 ≤ -l := by grind
       have hm := Rat.mul_le_mul_of_nonneg_left hdlo hneg
       rw [Rat.neg_mul, Rat.neg_mul] at hm
-      exact (Rat.neg_le_neg_iff.mp hm).trans (h1.trans hnlo)
+      exact Rat.le_trans (Rat.neg_le_neg_iff.mp hm) (Rat.le_trans h1 hnlo)
   have high : n ≤ u*d := by
     by_cases h : 0 ≤ u
-    · exact hnhi.trans (h3.trans (Rat.mul_le_mul_of_nonneg_left hdlo h))
+    · exact Rat.le_trans hnhi (Rat.le_trans h3 (Rat.mul_le_mul_of_nonneg_left hdlo h))
     · have hneg : 0 ≤ -u := by grind
       have hm := Rat.mul_le_mul_of_nonneg_left hdhi hneg
       rw [Rat.neg_mul, Rat.neg_mul] at hm
-      exact hnhi.trans (h4.trans (Rat.neg_le_neg_iff.mp hm))
+      exact Rat.le_trans hnhi (Rat.le_trans h4 (Rat.neg_le_neg_iff.mp hm))
   constructor
   · apply Rat.le_of_mul_le_mul_right _ hd
     rw [Rat.div_mul_cancel (Rat.ne_of_gt hd)]

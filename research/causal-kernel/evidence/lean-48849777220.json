@@ -1,0 +1,16 @@
+{
+  "diagnostics": "/home/runner/work/theseus-math-research-lab/theseus-math-research-lab/lean-calculator/probes/causal-sketch-loss.lean:21:9: error: unsolved goals\ncase zero\na : Rat\ninput loss : Nat \u2192 Rat\n\u22a2 0 - 0 = 0\n/home/runner/work/theseus-math-research-lab/theseus-math-research-lab/lean-calculator/probes/causal-sketch-loss.lean:63:21: error(lean.unknownIdentifier): Unknown constant `Rat.lt_of_lt_of_le`\n/home/runner/work/theseus-math-research-lab/theseus-math-research-lab/lean-calculator/probes/causal-sketch-loss.lean:64:22: error(lean.unknownIdentifier): Unknown constant `Rat.lt_of_lt_of_le`\n/home/runner/work/theseus-math-research-lab/theseus-math-research-lab/lean-calculator/probes/causal-sketch-loss.lean:79:67: error: Application type mismatch: The argument\n  hnlo\nhas type\n  nl \u2264 n\nbut is expected to have type\n  false = ?m.313\nin the application\n  Eq.trans h2 hnlo\n/home/runner/work/theseus-math-research-lab/theseus-math-research-lab/lean-calculator/probes/causal-sketch-loss.lean:83:55: error: Application type mismatch: The argument\n  hnlo\nhas type\n  nl \u2264 n\nbut is expected to have type\n  false = ?m.353\nin the application\n  Eq.trans h1 hnlo\n/home/runner/work/theseus-math-research-lab/theseus-math-research-lab/lean-calculator/probes/causal-sketch-loss.lean:86:33: error: Application type mismatch: The argument\n  Rat.mul_le_mul_of_nonneg_left hdlo h\nhas type\n  u * dl \u2264 u * d\nbut is expected to have type\n  false = ?m.383\nin the application\n  Eq.trans h3 (Rat.mul_le_mul_of_nonneg_left hdlo h)\n/home/runner/work/theseus-math-research-lab/theseus-math-research-lab/lean-calculator/probes/causal-sketch-loss.lean:90:33: error: Application type mismatch: The argument\n  Rat.neg_le_neg_iff.mp hm\nhas type\n  u * du \u2264 u * d\nbut is expected to have type\n  false = ?m.422\nin the application\n  Eq.trans h4 (Rat.neg_le_neg_iff.mp hm)\n'CausalSketchLoss.difference_eq_history' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'CausalSketchLoss.loss_budget' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CausalSketchLoss.gram_evaluation_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'CausalSketchLoss.signed_channel_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CausalSketchLoss.quotient_interval' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'CausalSketchLoss.midpoint_radius' depends on axioms: [propext, Classical.choice, Quot.sound]\n'CausalSketchLoss.tail_budget' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+  "expected_observation": "ELABORATES",
+  "generated_at": "2026-12-11T18:40:21.643253+00:00",
+  "lean": "Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)",
+  "not_claimed": [
+    "This checks the abstract model, not the Python implementation.",
+    "No cache or lake project is involved; the probe is import Init only."
+  ],
+  "observation": "LEAN_REJECTED",
+  "probe_file": "/home/runner/work/theseus-math-research-lab/theseus-math-research-lab/lean-calculator/probes/causal-sketch-loss.lean",
+  "probe_sha256": "5223a5d7972fbe41a8a89758cb1654f012fa0d13dd21614500d2ce6a63aa77ad",
+  "returncode": 1,
+  "schema": "theseus.lean-livestore-probe-receipt.v1",
+  "status": "FAIL"
+}
