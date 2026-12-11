@@ -1,0 +1,1025 @@
+{
+  "seed": 20261211,
+  "numpy": "2.4.0",
+  "n": 512,
+  "d": 16,
+  "m": 3,
+  "modes": 28,
+  "calibration_n": 256,
+  "rows": [
+    {
+      "leakage": 0.01,
+      "rank": 2,
+      "groups": [
+        2,
+        14
+      ],
+      "state_bytes": 27032,
+      "baseline_state_bytes": 16664,
+      "seconds_single_sample": 0.20109263202175498,
+      "before": {
+        "shared": {
+          "max_error": 0.00493884169684336,
+          "median_error": 0.001917906488692285,
+          "median_radius": 0.0653445638960299,
+          "accepted_fraction": 0.0078125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.0006359643643635005,
+          "median_error": 7.607097969190846e-05,
+          "median_radius": 0.004078035870698216,
+          "accepted_fraction": 0.96484375,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.0006364712492667179,
+        "raw_fraction_within_tol": 1.0
+      },
+      "after": {
+        "shared": {
+          "max_error": 1.8212667278042305,
+          "median_error": 0.1677313634113374,
+          "median_radius": 0.921977347438939,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 1.8212667278042305,
+          "median_error": 0.17821587647408182,
+          "median_radius": 0.8662660335481914,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 2.124932600741034,
+        "raw_fraction_within_tol": 0.09375
+      }
+    },
+    {
+      "leakage": 0.01,
+      "rank": 2,
+      "groups": [
+        2,
+        2,
+        4,
+        8
+      ],
+      "state_bytes": 45848,
+      "baseline_state_bytes": 16664,
+      "seconds_single_sample": 0.24282396701164544,
+      "before": {
+        "shared": {
+          "max_error": 0.00493884169684336,
+          "median_error": 0.001917906488692285,
+          "median_radius": 0.0653445638960299,
+          "accepted_fraction": 0.0078125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.0006359817551957747,
+          "median_error": 7.571686042212589e-05,
+          "median_radius": 0.00397704005414079,
+          "accepted_fraction": 0.97265625,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.0006364712492667179,
+        "raw_fraction_within_tol": 1.0
+      },
+      "after": {
+        "shared": {
+          "max_error": 1.8212667278042305,
+          "median_error": 0.1677313634113374,
+          "median_radius": 0.921977347438939,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 1.8212667278042305,
+          "median_error": 0.1789671634565269,
+          "median_radius": 0.8546924174193709,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 2.124932600741034,
+        "raw_fraction_within_tol": 0.09375
+      }
+    },
+    {
+      "leakage": 0.01,
+      "rank": 2,
+      "groups": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "state_bytes": 422168,
+      "baseline_state_bytes": 16664,
+      "seconds_single_sample": 0.5188419879414141,
+      "before": {
+        "shared": {
+          "max_error": 0.00493884169684336,
+          "median_error": 0.001917906488692285,
+          "median_radius": 0.0653445638960299,
+          "accepted_fraction": 0.0078125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.0006361487153285772,
+          "median_error": 7.512109626889307e-05,
+          "median_radius": 0.0029002876290350477,
+          "accepted_fraction": 0.98828125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.0006364712492667179,
+        "raw_fraction_within_tol": 1.0
+      },
+      "after": {
+        "shared": {
+          "max_error": 1.8212667278042305,
+          "median_error": 0.1677313634113374,
+          "median_radius": 0.921977347438939,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 1.8212667278042305,
+          "median_error": 0.16732752754516195,
+          "median_radius": 0.770901630738074,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 2.124932600741034,
+        "raw_fraction_within_tol": 0.09375
+      }
+    },
+    {
+      "leakage": 0.01,
+      "rank": 4,
+      "groups": [
+        2,
+        14
+      ],
+      "state_bytes": 65176,
+      "baseline_state_bytes": 54808,
+      "seconds_single_sample": 0.3122524470090866,
+      "before": {
+        "shared": {
+          "max_error": 0.0037922776008414982,
+          "median_error": 0.001458929035463026,
+          "median_radius": 0.05786329015084861,
+          "accepted_fraction": 0.01953125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.000329343415979233,
+          "median_error": 6.346379503528732e-05,
+          "median_radius": 0.0035276339871734147,
+          "accepted_fraction": 0.984375,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.00035262621976231423,
+        "raw_fraction_within_tol": 1.0
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.7250416296088182,
+          "median_error": 0.0036309835935376122,
+          "median_radius": 0.08013522007946228,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.90234375,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.00951704286457411,
+          "median_error": 0.00319214727128804,
+          "median_radius": 0.07945827171211904,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.003169166595529793,
+        "raw_fraction_within_tol": 1.0
+      }
+    },
+    {
+      "leakage": 0.01,
+      "rank": 4,
+      "groups": [
+        2,
+        2,
+        4,
+        8
+      ],
+      "state_bytes": 83992,
+      "baseline_state_bytes": 54808,
+      "seconds_single_sample": 0.2918087999569252,
+      "before": {
+        "shared": {
+          "max_error": 0.0037922776008414982,
+          "median_error": 0.001458929035463026,
+          "median_radius": 0.05786329015084861,
+          "accepted_fraction": 0.01953125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.0003299896719746731,
+          "median_error": 6.285328806314786e-05,
+          "median_radius": 0.003390569404271449,
+          "accepted_fraction": 0.984375,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.00035262621976231423,
+        "raw_fraction_within_tol": 1.0
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.7250416296088182,
+          "median_error": 0.0036309835935376122,
+          "median_radius": 0.08013522007946228,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.90234375,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.009076362816801131,
+          "median_error": 0.0031463846984101027,
+          "median_radius": 0.0790964388330431,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.003169166595529793,
+        "raw_fraction_within_tol": 1.0
+      }
+    },
+    {
+      "leakage": 0.01,
+      "rank": 4,
+      "groups": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "state_bytes": 460312,
+      "baseline_state_bytes": 54808,
+      "seconds_single_sample": 0.6050757609773427,
+      "before": {
+        "shared": {
+          "max_error": 0.0037922776008414982,
+          "median_error": 0.001458929035463026,
+          "median_radius": 0.05786329015084861,
+          "accepted_fraction": 0.01953125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.00034019400938806177,
+          "median_error": 6.236816531106013e-05,
+          "median_radius": 0.0025071672635499044,
+          "accepted_fraction": 0.99609375,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.00035262621976231423,
+        "raw_fraction_within_tol": 1.0
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.7250416296088182,
+          "median_error": 0.0036309835935376122,
+          "median_radius": 0.08013522007946228,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.90234375,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.0069668771486395276,
+          "median_error": 0.0028162033807820896,
+          "median_radius": 0.07466490043721227,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.003169166595529793,
+        "raw_fraction_within_tol": 1.0
+      }
+    },
+    {
+      "leakage": 0.01,
+      "rank": 8,
+      "groups": [
+        2,
+        14
+      ],
+      "state_bytes": 216728,
+      "baseline_state_bytes": 206360,
+      "seconds_single_sample": 0.40485929197166115,
+      "before": {
+        "shared": {
+          "max_error": 0.0021293058155360534,
+          "median_error": 0.000772795569480747,
+          "median_radius": 0.04248715840897609,
+          "accepted_fraction": 0.05078125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.000295264962580144,
+          "median_error": 4.091031420149632e-05,
+          "median_radius": 0.002547044604702453,
+          "accepted_fraction": 0.9921875,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.00029051248523503936,
+        "raw_fraction_within_tol": 1.0
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.7497841012592492,
+          "median_error": 0.0020804483223662573,
+          "median_radius": 0.06157371338391769,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.9453125,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.0089975525385253,
+          "median_error": 0.0017868524809569186,
+          "median_radius": 0.0609891797009573,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.0020764676874307497,
+        "raw_fraction_within_tol": 1.0
+      }
+    },
+    {
+      "leakage": 0.01,
+      "rank": 8,
+      "groups": [
+        2,
+        2,
+        4,
+        8
+      ],
+      "state_bytes": 235544,
+      "baseline_state_bytes": 206360,
+      "seconds_single_sample": 0.40541629993822426,
+      "before": {
+        "shared": {
+          "max_error": 0.0021293058155360534,
+          "median_error": 0.000772795569480747,
+          "median_radius": 0.04248715840897609,
+          "accepted_fraction": 0.05078125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.0002950373772724335,
+          "median_error": 4.0866351265336776e-05,
+          "median_radius": 0.00247438966605551,
+          "accepted_fraction": 0.99609375,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.00029051248523503936,
+        "raw_fraction_within_tol": 1.0
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.7497841012592492,
+          "median_error": 0.0020804483223662573,
+          "median_radius": 0.06157371338391769,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.9453125,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.008405809144564458,
+          "median_error": 0.0017640218168557056,
+          "median_radius": 0.06072604572790803,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.0020764676874307497,
+        "raw_fraction_within_tol": 1.0
+      }
+    },
+    {
+      "leakage": 0.01,
+      "rank": 8,
+      "groups": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "state_bytes": 611864,
+      "baseline_state_bytes": 206360,
+      "seconds_single_sample": 0.702120344969444,
+      "before": {
+        "shared": {
+          "max_error": 0.0021293058155360534,
+          "median_error": 0.000772795569480747,
+          "median_radius": 0.04248715840897609,
+          "accepted_fraction": 0.05078125,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.0002925863000636797,
+          "median_error": 3.987847815577206e-05,
+          "median_radius": 0.0017989528787197145,
+          "accepted_fraction": 1.0,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.00029051248523503936,
+        "raw_fraction_within_tol": 1.0
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.7497841012592492,
+          "median_error": 0.0020804483223662573,
+          "median_radius": 0.06157371338391769,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.9453125,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.006233924045474071,
+          "median_error": 0.0016131978196820829,
+          "median_radius": 0.056693262341980466,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 1.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.0020764676874307497,
+        "raw_fraction_within_tol": 1.0
+      }
+    },
+    {
+      "leakage": 1.0,
+      "rank": 2,
+      "groups": [
+        2,
+        14
+      ],
+      "state_bytes": 27032,
+      "baseline_state_bytes": 16664,
+      "seconds_single_sample": 0.21647656499408185,
+      "before": {
+        "shared": {
+          "max_error": 0.8725167593970256,
+          "median_error": 0.22728783646342374,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.0078125,
+          "actual_fraction_within_tol": 0.0078125,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.8725167593970256,
+          "median_error": 0.22728783646342374,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.0078125,
+          "actual_fraction_within_tol": 0.0078125,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.6695271319071608,
+        "raw_fraction_within_tol": 0.0078125
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.6316170986806876,
+        "raw_fraction_within_tol": 0.0
+      }
+    },
+    {
+      "leakage": 1.0,
+      "rank": 2,
+      "groups": [
+        2,
+        2,
+        4,
+        8
+      ],
+      "state_bytes": 45848,
+      "baseline_state_bytes": 16664,
+      "seconds_single_sample": 0.2958585930755362,
+      "before": {
+        "shared": {
+          "max_error": 0.8725167593970256,
+          "median_error": 0.22728783646342374,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.0078125,
+          "actual_fraction_within_tol": 0.0078125,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.8725167593970256,
+          "median_error": 0.22728783646342374,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.0078125,
+          "actual_fraction_within_tol": 0.0078125,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.6695271319071608,
+        "raw_fraction_within_tol": 0.0078125
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.6316170986806876,
+        "raw_fraction_within_tol": 0.0
+      }
+    },
+    {
+      "leakage": 1.0,
+      "rank": 2,
+      "groups": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "state_bytes": 422168,
+      "baseline_state_bytes": 16664,
+      "seconds_single_sample": 0.41792709403671324,
+      "before": {
+        "shared": {
+          "max_error": 0.8725167593970256,
+          "median_error": 0.22728783646342374,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.0078125,
+          "actual_fraction_within_tol": 0.0078125,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.8725167593970256,
+          "median_error": 0.22728783646342374,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.0078125,
+          "actual_fraction_within_tol": 0.0078125,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.6695271319071608,
+        "raw_fraction_within_tol": 0.0078125
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.6316170986806876,
+        "raw_fraction_within_tol": 0.0
+      }
+    },
+    {
+      "leakage": 1.0,
+      "rank": 4,
+      "groups": [
+        2,
+        14
+      ],
+      "state_bytes": 65176,
+      "baseline_state_bytes": 54808,
+      "seconds_single_sample": 0.2259784439811483,
+      "before": {
+        "shared": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.22388793228245674,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.015625,
+          "actual_fraction_within_tol": 0.015625,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.22388793228245674,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.015625,
+          "actual_fraction_within_tol": 0.015625,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.8120019100912558,
+        "raw_fraction_within_tol": 0.015625
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.6094058809473349,
+        "raw_fraction_within_tol": 0.0
+      }
+    },
+    {
+      "leakage": 1.0,
+      "rank": 4,
+      "groups": [
+        2,
+        2,
+        4,
+        8
+      ],
+      "state_bytes": 83992,
+      "baseline_state_bytes": 54808,
+      "seconds_single_sample": 0.25324181106407195,
+      "before": {
+        "shared": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.22388793228245674,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.015625,
+          "actual_fraction_within_tol": 0.015625,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.22388793228245674,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.015625,
+          "actual_fraction_within_tol": 0.015625,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.8120019100912558,
+        "raw_fraction_within_tol": 0.015625
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.6094058809473349,
+        "raw_fraction_within_tol": 0.0
+      }
+    },
+    {
+      "leakage": 1.0,
+      "rank": 4,
+      "groups": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "state_bytes": 460312,
+      "baseline_state_bytes": 54808,
+      "seconds_single_sample": 0.4830240799346939,
+      "before": {
+        "shared": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.22388793228245674,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.015625,
+          "actual_fraction_within_tol": 0.015625,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.22388793228245674,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.015625,
+          "actual_fraction_within_tol": 0.015625,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.8120019100912558,
+        "raw_fraction_within_tol": 0.015625
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.6094058809473349,
+        "raw_fraction_within_tol": 0.0
+      }
+    },
+    {
+      "leakage": 1.0,
+      "rank": 8,
+      "groups": [
+        2,
+        14
+      ],
+      "state_bytes": 216728,
+      "baseline_state_bytes": 206360,
+      "seconds_single_sample": 0.38601204799488187,
+      "before": {
+        "shared": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.21883639951117934,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.03125,
+          "actual_fraction_within_tol": 0.03125,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.21883639951117934,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.03125,
+          "actual_fraction_within_tol": 0.03125,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.5062716833568752,
+        "raw_fraction_within_tol": 0.03125
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.4141151606547536,
+        "raw_fraction_within_tol": 0.0
+      }
+    },
+    {
+      "leakage": 1.0,
+      "rank": 8,
+      "groups": [
+        2,
+        2,
+        4,
+        8
+      ],
+      "state_bytes": 235544,
+      "baseline_state_bytes": 206360,
+      "seconds_single_sample": 0.43793102307245135,
+      "before": {
+        "shared": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.21883639951117934,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.03125,
+          "actual_fraction_within_tol": 0.03125,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.21883639951117934,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.03125,
+          "actual_fraction_within_tol": 0.03125,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.5062716833568752,
+        "raw_fraction_within_tol": 0.03125
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.4141151606547536,
+        "raw_fraction_within_tol": 0.0
+      }
+    },
+    {
+      "leakage": 1.0,
+      "rank": 8,
+      "groups": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "state_bytes": 611864,
+      "baseline_state_bytes": 206360,
+      "seconds_single_sample": 0.6905593320261687,
+      "before": {
+        "shared": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.21883639951117934,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.03125,
+          "actual_fraction_within_tol": 0.03125,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.7751675858610665,
+          "median_error": 0.21883639951117934,
+          "median_radius": 2.8693342827081527,
+          "accepted_fraction": 0.03125,
+          "actual_fraction_within_tol": 0.03125,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.5062716833568752,
+        "raw_fraction_within_tol": 0.03125
+      },
+      "after": {
+        "shared": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "directional": {
+          "max_error": 0.560748875118969,
+          "median_error": 0.19490751080880053,
+          "median_radius": 3.831263069138449,
+          "accepted_fraction": 0.0,
+          "actual_fraction_within_tol": 0.0,
+          "false_accepts_observed": 0
+        },
+        "raw_max_error": 0.4141151606547536,
+        "raw_fraction_within_tol": 0.0
+      }
+    }
+  ]
+}
