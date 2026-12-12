@@ -166,4 +166,41 @@ theorem centered_ratio_interval (n d nh dh z el eu dl du : Rat)
 #print axioms interpolate_centered_loss
 #print axioms centered_ratio_identity
 #print axioms centered_ratio_interval
+/-! Weighted range bound with the epsilon-weighted zero observation. -/
+theorem weighted_range_point (w v l u : Rat)
+    (hw : 0 ≤ w) (hl : l ≤ v) (hu : v ≤ u) :
+    w*(v*v) ≤ (l+u)*(w*v)-l*u*w := by
+  have h1 : 0 ≤ v-l := by grind
+  have h2 : 0 ≤ u-v := by grind
+  have h3 := Rat.mul_nonneg h1 h2
+  have h4 := Rat.mul_nonneg hw h3
+  grind
+
+theorem discounted_range_moments (a l u : Rat) (w v : Nat → Rat)
+    (ha : 0 ≤ a) (hw : ∀ i, 0 ≤ w i)
+    (hv : ∀ i, l ≤ v i ∧ v i ≤ u) :
+    ∀ t, history a (fun i => w i*(v i*v i)) t ≤
+      (l+u)*history a (fun i => w i*v i) t-l*u*history a w t := by
+  intro t
+  induction t with
+  | zero => simp [history] <;> grind
+  | succ t ih =>
+    have h1 := Rat.mul_le_mul_of_nonneg_left ih ha
+    have h2 := weighted_range_point (w t) (v t) l u (hw t) (hv t).1 (hv t).2
+    simp only [history]
+    grind
+
+theorem centered_variance_epsilon (mass first second y eps l u : Rat)
+    (he : 0 ≤ eps) (hl : l ≤ 0) (hu : 0 ≤ u)
+    (hmean : first = y*(mass+eps))
+    (hmoment : second ≤ (l+u)*first-l*u*mass) :
+    second-2*y*first+y*y*mass ≤
+      (mass+eps)*(u-y)*(y-l)-eps*y*y := by
+  have hneg : 0 ≤ -l := by grind
+  have hprod := Rat.mul_nonneg (Rat.mul_nonneg hneg hu) he
+  grind
+
+#print axioms weighted_range_point
+#print axioms discounted_range_moments
+#print axioms centered_variance_epsilon
 end CausalSketchLoss
