@@ -1,0 +1,416 @@
+{
+  "witness-guard-stats.json": [
+    {
+      "calLag": 0,
+      "testLag": 0,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 0.5255182881373723,
+        "worse": 0,
+        "active": 4,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 0.534869001826923,
+        "worse": 0,
+        "active": 4,
+        "meanGain": 0.4111920283445246,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.9988541072305788,
+        "worse": 0,
+        "active": 2,
+        "meanGain": 0.12706089317534555,
+        "maxGain": 0.5
+      },
+      "ratio_guard": {
+        "ratio": 0.9819601334378747,
+        "worse": 0,
+        "active": 2,
+        "meanGain": 0.25,
+        "maxGain": 0.5
+      },
+      "rect_premise": 2,
+      "ratio_premise": 4
+    },
+    {
+      "calLag": 1,
+      "testLag": 1,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 0.6457878670787077,
+        "worse": 0,
+        "active": 4,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 0.6863918073384058,
+        "worse": 0,
+        "active": 3,
+        "meanGain": 0.3508735006423614,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.999346110858957,
+        "worse": 0,
+        "active": 1,
+        "meanGain": 0.125,
+        "maxGain": 0.5
+      },
+      "ratio_guard": {
+        "ratio": 0.999346110858957,
+        "worse": 0,
+        "active": 1,
+        "meanGain": 0.125,
+        "maxGain": 0.5
+      },
+      "rect_premise": 2,
+      "ratio_premise": 3
+    },
+    {
+      "calLag": 2,
+      "testLag": 2,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 0.8859613870943054,
+        "worse": 1,
+        "active": 4,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 0.8409726949585467,
+        "worse": 0,
+        "active": 2,
+        "meanGain": 0.21703578073167956,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.9995558815520648,
+        "worse": 0,
+        "active": 1,
+        "meanGain": 0.125,
+        "maxGain": 0.5
+      },
+      "ratio_guard": {
+        "ratio": 0.9995558815520648,
+        "worse": 0,
+        "active": 1,
+        "meanGain": 0.125,
+        "maxGain": 0.5
+      },
+      "rect_premise": 2,
+      "ratio_premise": 4
+    },
+    {
+      "calLag": 5,
+      "testLag": 5,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 1.2177495149530384,
+        "worse": 3,
+        "active": 4,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 0.9768469212266441,
+        "worse": 0,
+        "active": 2,
+        "meanGain": 0.14240769590853503,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.9995289054804771,
+        "worse": 0,
+        "active": 1,
+        "meanGain": 0.09735461326595295,
+        "maxGain": 0.3894184530638118
+      },
+      "ratio_guard": {
+        "ratio": 0.9994276120133019,
+        "worse": 0,
+        "active": 1,
+        "meanGain": 0.125,
+        "maxGain": 0.5
+      },
+      "rect_premise": 2,
+      "ratio_premise": 4
+    },
+    {
+      "calLag": 0,
+      "testLag": 5,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 1.2177495149530384,
+        "worse": 3,
+        "active": 4,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 1.2124917810218943,
+        "worse": 3,
+        "active": 4,
+        "meanGain": 0.4111920283445246,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.9994656872550916,
+        "worse": 1,
+        "active": 2,
+        "meanGain": 0.12706089317534555,
+        "maxGain": 0.5
+      },
+      "ratio_guard": {
+        "ratio": 1.0033079370112896,
+        "worse": 1,
+        "active": 2,
+        "meanGain": 0.25,
+        "maxGain": 0.5
+      },
+      "rect_premise": 0,
+      "ratio_premise": 2
+    }
+  ],
+  "witness-guard-secondary.json": [
+    {
+      "calLag": 0,
+      "testLag": 0,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 0.6306936243687278,
+        "worse": 1,
+        "active": 10,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 0.6427277169970207,
+        "worse": 1,
+        "active": 10,
+        "meanGain": 0.4859969834302075,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.9101844484233965,
+        "worse": 1,
+        "active": 6,
+        "meanGain": 0.145112367777757,
+        "maxGain": 0.5
+      },
+      "ratio_guard": {
+        "ratio": 0.854334399838184,
+        "worse": 1,
+        "active": 6,
+        "meanGain": 0.24647362097613162,
+        "maxGain": 0.5
+      },
+      "rect_premise": 3,
+      "ratio_premise": 7
+    },
+    {
+      "calLag": 1,
+      "testLag": 1,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 0.6585762353821362,
+        "worse": 1,
+        "active": 10,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 0.6673892759681387,
+        "worse": 1,
+        "active": 10,
+        "meanGain": 0.48556089764671595,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.8986708136717598,
+        "worse": 1,
+        "active": 9,
+        "meanGain": 0.141897407324424,
+        "maxGain": 0.5
+      },
+      "ratio_guard": {
+        "ratio": 0.7731606387618711,
+        "worse": 1,
+        "active": 9,
+        "meanGain": 0.3467423324556087,
+        "maxGain": 0.5
+      },
+      "rect_premise": 5,
+      "ratio_premise": 6
+    },
+    {
+      "calLag": 2,
+      "testLag": 2,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 0.7311233246905533,
+        "worse": 1,
+        "active": 10,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 0.8460682115459739,
+        "worse": 1,
+        "active": 10,
+        "meanGain": 0.3961336272532545,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.9461511945538713,
+        "worse": 1,
+        "active": 9,
+        "meanGain": 0.1063948718953794,
+        "maxGain": 0.5
+      },
+      "ratio_guard": {
+        "ratio": 0.9026763886351553,
+        "worse": 1,
+        "active": 9,
+        "meanGain": 0.23189618398629222,
+        "maxGain": 0.5
+      },
+      "rect_premise": 4,
+      "ratio_premise": 9
+    },
+    {
+      "calLag": 5,
+      "testLag": 5,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 0.9925397171791954,
+        "worse": 6,
+        "active": 10,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 1.0067052683534288,
+        "worse": 4,
+        "active": 6,
+        "meanGain": 0.19946296717749346,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.9980725996720281,
+        "worse": 1,
+        "active": 4,
+        "meanGain": 0.10045031672943909,
+        "maxGain": 0.5
+      },
+      "ratio_guard": {
+        "ratio": 0.9990991373170461,
+        "worse": 1,
+        "active": 4,
+        "meanGain": 0.11470671320219236,
+        "maxGain": 0.5
+      },
+      "rect_premise": 4,
+      "ratio_premise": 6
+    },
+    {
+      "calLag": 0,
+      "testLag": 5,
+      "raw": {
+        "ratio": 1.0,
+        "worse": 0,
+        "active": 0,
+        "meanGain": 0.0,
+        "maxGain": 0.0
+      },
+      "fixed": {
+        "ratio": 0.9925397171791954,
+        "worse": 6,
+        "active": 10,
+        "meanGain": 0.5,
+        "maxGain": 0.5
+      },
+      "local": {
+        "ratio": 0.9928193292478603,
+        "worse": 6,
+        "active": 10,
+        "meanGain": 0.4859969834302075,
+        "maxGain": 0.5
+      },
+      "guard": {
+        "ratio": 0.9976632446228642,
+        "worse": 4,
+        "active": 6,
+        "meanGain": 0.145112367777757,
+        "maxGain": 0.5
+      },
+      "ratio_guard": {
+        "ratio": 1.0130840461957935,
+        "worse": 4,
+        "active": 6,
+        "meanGain": 0.24647362097613162,
+        "maxGain": 0.5
+      },
+      "rect_premise": 2,
+      "ratio_premise": 6
+    }
+  ]
+}
