@@ -1,0 +1,338 @@
+{
+  "camera": {
+    "lambda": 0.001,
+    "validation": {
+      "0.001": 0.0027067757005828047,
+      "0.01": 0.0027226386377658934,
+      "0.1": 0.0030904984391813307,
+      "1.0": 0.00404426996235108
+    },
+    "rows": {
+      "train": 3360,
+      "validation": 960,
+      "test": 1440
+    },
+    "off_test": {
+      "count": 708,
+      "raw_mOD_rms": 15.607940602566785,
+      "corrected_mOD_rms": 12.40629717036877,
+      "ratio": 0.7948708600498202,
+      "roi_ratio": 0.41034220209466316,
+      "absolute_prediction_rms": 0.004394600487670305
+    },
+    "ON": {
+      "NN": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.0020764400251209736,
+        "all": {
+          "pooled_std_mOD": 10.028495014653778,
+          "pooled_ratio": 0.5746305942674326,
+          "roi_ratio": 0.22217902696662298,
+          "energy_mean_std_ratio": 0.5232054755605318,
+          "rms_energy_mean_std_ratio": 0.5750274427246014,
+          "improved_chunks": 48,
+          "improved_pixels": 406,
+          "mean_map_rms_mOD": 3.9030715499666027,
+          "mean_map_change_mOD": 1.098419925288658,
+          "relative_map_change": 0.2784293022771844
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 9.79162969587567,
+          "pooled_ratio": 0.5915223492254272,
+          "roi_ratio": 0.2481408130536856,
+          "energy_mean_std_ratio": 0.5452640017548409,
+          "rms_energy_mean_std_ratio": 0.5917017695578972,
+          "improved_chunks": 12,
+          "improved_pixels": 404,
+          "mean_map_rms_mOD": 4.6080596924307855,
+          "mean_map_change_mOD": 0.8960382055533831,
+          "relative_map_change": 0.19318728673080865
+        }
+      },
+      "frozen": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.0020854437932881767,
+        "all": {
+          "pooled_std_mOD": 10.98723898407802,
+          "pooled_ratio": 0.6295664162522421,
+          "roi_ratio": 0.3322392811369572,
+          "energy_mean_std_ratio": 0.6000629880657024,
+          "rms_energy_mean_std_ratio": 0.6256408432643442,
+          "improved_chunks": 48,
+          "improved_pixels": 394,
+          "mean_map_rms_mOD": 9.908515616485515,
+          "mean_map_change_mOD": 9.367263426898402,
+          "relative_map_change": 2.374429451024854
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 11.982884864573323,
+          "pooled_ratio": 0.7238983116953271,
+          "roi_ratio": 0.41785927380040233,
+          "energy_mean_std_ratio": 0.7126780190248766,
+          "rms_energy_mean_std_ratio": 0.717764331626588,
+          "improved_chunks": 12,
+          "improved_pixels": 344,
+          "mean_map_rms_mOD": 16.50071880202805,
+          "mean_map_change_mOD": 15.956265178327365,
+          "relative_map_change": 3.440196586544655
+        }
+      },
+      "frozen_anchor": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.0017784191151504949,
+        "all": {
+          "pooled_std_mOD": 14.030506810432827,
+          "pooled_ratio": 0.8039450041677683,
+          "roi_ratio": 0.4013837844671325,
+          "energy_mean_std_ratio": 0.7442051386397427,
+          "rms_energy_mean_std_ratio": 0.8048988960022508,
+          "improved_chunks": 48,
+          "improved_pixels": 398,
+          "mean_map_rms_mOD": 3.8722705692147423,
+          "mean_map_change_mOD": 0.8940947970392867,
+          "relative_map_change": 0.2266366302886293
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 14.114978693512986,
+          "pooled_ratio": 0.8527002772143711,
+          "roi_ratio": 0.4809643732052966,
+          "energy_mean_std_ratio": 0.8061761544437133,
+          "rms_energy_mean_std_ratio": 0.8531132879780162,
+          "improved_chunks": 12,
+          "improved_pixels": 369,
+          "mean_map_rms_mOD": 4.572770355401064,
+          "mean_map_change_mOD": 0.7618922099885391,
+          "relative_map_change": 0.16426519306520396
+        }
+      },
+      "all_OFF": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.002078762322127215,
+        "all": {
+          "pooled_std_mOD": 10.777869635134596,
+          "pooled_ratio": 0.6175695978633465,
+          "roi_ratio": 0.3297464337828273,
+          "energy_mean_std_ratio": 0.5904262314046957,
+          "rms_energy_mean_std_ratio": 0.6167819604711262,
+          "improved_chunks": 48,
+          "improved_pixels": 395,
+          "mean_map_rms_mOD": 5.037322261974311,
+          "mean_map_change_mOD": 3.751534269269946,
+          "relative_map_change": 0.9509451212725224
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 10.809852736440654,
+          "pooled_ratio": 0.6530342429242005,
+          "roi_ratio": 0.3818469301689987,
+          "energy_mean_std_ratio": 0.6354568297706564,
+          "rms_energy_mean_std_ratio": 0.65161207865667,
+          "improved_chunks": 12,
+          "improved_pixels": 387,
+          "mean_map_rms_mOD": 5.728495199326485,
+          "mean_map_change_mOD": 3.647737033342743,
+          "relative_map_change": 0.7864580057094342
+        }
+      },
+      "all_OFF_anchor": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.0018064661816619403,
+        "all": {
+          "pooled_std_mOD": 13.98919185122166,
+          "pooled_ratio": 0.8015776659451379,
+          "roi_ratio": 0.4012881378015102,
+          "energy_mean_std_ratio": 0.7434455321804511,
+          "rms_energy_mean_std_ratio": 0.8026941348676339,
+          "improved_chunks": 48,
+          "improved_pixels": 394,
+          "mean_map_rms_mOD": 3.876434346527396,
+          "mean_map_change_mOD": 0.8809168959581972,
+          "relative_map_change": 0.22329627409241293
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 13.809871177236264,
+          "pooled_ratio": 0.8342684205776398,
+          "roi_ratio": 0.4630400801897174,
+          "energy_mean_std_ratio": 0.7859223584857158,
+          "rms_energy_mean_std_ratio": 0.8350160621732521,
+          "improved_chunks": 12,
+          "improved_pixels": 385,
+          "mean_map_rms_mOD": 4.575420987857523,
+          "mean_map_change_mOD": 0.7266935512687975,
+          "relative_map_change": 0.15667630530072404
+        }
+      }
+    },
+    "baseline": {
+      "all_mOD_std": 17.45207288769335,
+      "heldout_mOD_std": 16.553270909708456
+    }
+  },
+  "external_pooled": {
+    "lambda": 0.001,
+    "validation": {
+      "0.001": 0.0028480344417359956,
+      "0.01": 0.003085781208234263,
+      "0.1": 0.00353415890031964,
+      "1.0": 0.004188251838385633
+    },
+    "rows": {
+      "train": 3360,
+      "validation": 960,
+      "test": 1440
+    },
+    "off_test": {
+      "count": 708,
+      "raw_mOD_rms": 15.607940602566785,
+      "corrected_mOD_rms": 12.395373113222206,
+      "ratio": 0.7941709562364518,
+      "roi_ratio": 0.37273928131972445,
+      "absolute_prediction_rms": 0.004825502207673218
+    },
+    "ON": {
+      "NN": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.0020764400251209736,
+        "all": {
+          "pooled_std_mOD": 10.028495014653778,
+          "pooled_ratio": 0.5746305942674326,
+          "roi_ratio": 0.22217902696662298,
+          "energy_mean_std_ratio": 0.5232054755605318,
+          "rms_energy_mean_std_ratio": 0.5750274427246014,
+          "improved_chunks": 48,
+          "improved_pixels": 406,
+          "mean_map_rms_mOD": 3.9030715499666027,
+          "mean_map_change_mOD": 1.098419925288658,
+          "relative_map_change": 0.2784293022771844
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 9.79162969587567,
+          "pooled_ratio": 0.5915223492254272,
+          "roi_ratio": 0.2481408130536856,
+          "energy_mean_std_ratio": 0.5452640017548409,
+          "rms_energy_mean_std_ratio": 0.5917017695578972,
+          "improved_chunks": 12,
+          "improved_pixels": 404,
+          "mean_map_rms_mOD": 4.6080596924307855,
+          "mean_map_change_mOD": 0.8960382055533831,
+          "relative_map_change": 0.19318728673080865
+        }
+      },
+      "frozen": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.0020879416749222,
+        "all": {
+          "pooled_std_mOD": 11.025750770433572,
+          "pooled_ratio": 0.6317731332768259,
+          "roi_ratio": 0.3024439720307089,
+          "energy_mean_std_ratio": 0.5933135445310325,
+          "rms_energy_mean_std_ratio": 0.6245113232781011,
+          "improved_chunks": 48,
+          "improved_pixels": 399,
+          "mean_map_rms_mOD": 12.130995982764162,
+          "mean_map_change_mOD": 11.70090591770462,
+          "relative_map_change": 2.9659650154482824
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 12.36864870711407,
+          "pooled_ratio": 0.7472026993686116,
+          "roi_ratio": 0.39371423366858566,
+          "energy_mean_std_ratio": 0.722489247530338,
+          "rms_energy_mean_std_ratio": 0.7372537983261698,
+          "improved_chunks": 12,
+          "improved_pixels": 335,
+          "mean_map_rms_mOD": 21.405321748263596,
+          "mean_map_change_mOD": 21.12036978129455,
+          "relative_map_change": 4.553585893449464
+        }
+      },
+      "frozen_anchor": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.0018416390593437105,
+        "all": {
+          "pooled_std_mOD": 13.910346125533566,
+          "pooled_ratio": 0.7970598229246855,
+          "roi_ratio": 0.35212397126274286,
+          "energy_mean_std_ratio": 0.7302177180067317,
+          "rms_energy_mean_std_ratio": 0.7979952329942205,
+          "improved_chunks": 48,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 3.874314363275332,
+          "mean_map_change_mOD": 0.8568865463141673,
+          "relative_map_change": 0.21720502125656715
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 14.112768028054097,
+          "pooled_ratio": 0.8525667286564488,
+          "roi_ratio": 0.4266137628396129,
+          "energy_mean_std_ratio": 0.7988703985252934,
+          "rms_energy_mean_std_ratio": 0.8530202997414782,
+          "improved_chunks": 12,
+          "improved_pixels": 357,
+          "mean_map_rms_mOD": 4.544290850264193,
+          "mean_map_change_mOD": 0.7688122535467984,
+          "relative_map_change": 0.16575716565163345
+        }
+      },
+      "all_OFF": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.002110820147364618,
+        "all": {
+          "pooled_std_mOD": 10.5042801903374,
+          "pooled_ratio": 0.6018929818786561,
+          "roi_ratio": 0.29015098110453125,
+          "energy_mean_std_ratio": 0.5685811300258121,
+          "rms_energy_mean_std_ratio": 0.6016117700616269,
+          "improved_chunks": 48,
+          "improved_pixels": 403,
+          "mean_map_rms_mOD": 4.236386417500403,
+          "mean_map_change_mOD": 2.2414851879917883,
+          "relative_map_change": 0.5681753786405402
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 10.509001759943837,
+          "pooled_ratio": 0.6348595282023888,
+          "roi_ratio": 0.3408384789558243,
+          "energy_mean_std_ratio": 0.6121107900997941,
+          "rms_energy_mean_std_ratio": 0.6339768844225444,
+          "improved_chunks": 12,
+          "improved_pixels": 394,
+          "mean_map_rms_mOD": 4.953815048453392,
+          "mean_map_change_mOD": 2.120665022844391,
+          "relative_map_change": 0.45721880974396517
+        }
+      },
+      "all_OFF_anchor": {
+        "nonpositive_block_pixels": 0,
+        "min_reference": 0.0018450458136423879,
+        "all": {
+          "pooled_std_mOD": 13.807648259918215,
+          "pooled_ratio": 0.7911752574477804,
+          "roi_ratio": 0.3524379475642574,
+          "energy_mean_std_ratio": 0.727320485003481,
+          "rms_energy_mean_std_ratio": 0.792348886360461,
+          "improved_chunks": 48,
+          "improved_pixels": 399,
+          "mean_map_rms_mOD": 3.878530334856701,
+          "mean_map_change_mOD": 0.8492825767330979,
+          "relative_map_change": 0.21527755445061159
+        },
+        "heldout_chunks": {
+          "pooled_std_mOD": 13.603072200007752,
+          "pooled_ratio": 0.8217754831783476,
+          "roi_ratio": 0.40209641151274056,
+          "energy_mean_std_ratio": 0.7673484779008833,
+          "rms_energy_mean_std_ratio": 0.8225069275976912,
+          "improved_chunks": 12,
+          "improved_pixels": 386,
+          "mean_map_rms_mOD": 4.558060557403728,
+          "mean_map_change_mOD": 0.70513929710697,
+          "relative_map_change": 0.1520291732328921
+        }
+      }
+    },
+    "baseline": {
+      "all_mOD_std": 17.45207288769335,
+      "heldout_mOD_std": 16.553270909708456
+    }
+  }
+}

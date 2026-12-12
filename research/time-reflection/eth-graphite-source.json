@@ -1,0 +1,160 @@
+{
+  "members": {
+    "TS0036_ATAS_training_data.npz.receipt.json": {
+      "member": "ETH_Research_Collection/Code/TrainingDataSets/TrainingSetATAS/TS0036_ATAS_training_data.npz",
+      "offset": 10416474,
+      "compressed": 756157497,
+      "size": 964665912,
+      "crc32": 1949249263,
+      "method": 8,
+      "sha256": "b5823eddbb0cef45f86227b63bcb61046a91b765695cdfe83d62eb2dff586cec"
+    },
+    "TS0036_metrics.json.receipt.json": {
+      "member": "ETH_Research_Collection/Code/TrainingDataSets/TrainingSetATAS/TS0036_saved_models_and_metrics_2025_08_17_11_21_09/TS0036_metrics.json",
+      "offset": 1623353899,
+      "compressed": 39022,
+      "size": 163245,
+      "crc32": 2397828352,
+      "method": 8,
+      "sha256": "1c5c0f353d9ea83b1d8c369e21bf782af9826896232207f4af5335e424e8367a"
+    },
+    "TS0036_targets_and_predictions.npz.receipt.json": {
+      "member": "ETH_Research_Collection/Code/TrainingDataSets/TrainingSetATAS/TS0036_saved_models_and_metrics_2025_08_17_11_21_09/TS0036_targets_and_predictions.npz",
+      "offset": 1457830605,
+      "compressed": 164670091,
+      "size": 164639593,
+      "crc32": 3603877557,
+      "method": 8,
+      "sha256": "9d684ead049da8843480b99b2e0c280120b04bb363b00ed828bf2920fb0eb24a"
+    }
+  },
+  "preparation": {
+    "target0": {
+      "shape": [
+        5760,
+        406
+      ],
+      "counts": {
+        "6": 5,
+        "7": 326,
+        "8": 5429
+      },
+      "audit": {
+        "nonpositive": 0,
+        "min": 0.0011349867563694715,
+        "max": 0.768109917640686
+      }
+    },
+    "target1": {
+      "shape": [
+        5760,
+        406
+      ],
+      "counts": {
+        "5": 1,
+        "6": 5,
+        "7": 322,
+        "8": 5432
+      },
+      "audit": {
+        "nonpositive": 0,
+        "min": 0.0012423503212630749,
+        "max": 0.7670056223869324
+      }
+    },
+    "nn1": {
+      "shape": [
+        5760,
+        406
+      ],
+      "counts": {
+        "5": 1,
+        "6": 5,
+        "7": 322,
+        "8": 5432
+      },
+      "audit": {
+        "nonpositive": 10,
+        "min": -0.007409438490867615,
+        "max": 0.7607851624488831
+      }
+    },
+    "camera0": {
+      "shape": [
+        5760,
+        153
+      ],
+      "counts": {
+        "6": 5,
+        "7": 326,
+        "8": 5429
+      },
+      "audit": {
+        "saturated": 0,
+        "zero": 0,
+        "max": 3146
+      }
+    },
+    "camera1": {
+      "shape": [
+        5760,
+        153
+      ],
+      "counts": {
+        "5": 1,
+        "6": 5,
+        "7": 322,
+        "8": 5432
+      },
+      "audit": {
+        "saturated": 0,
+        "zero": 0,
+        "max": 3154
+      }
+    },
+    "IR0": {
+      "shape": [
+        5760,
+        840
+      ],
+      "counts": {
+        "6": 5,
+        "7": 326,
+        "8": 5429
+      },
+      "audit": {
+        "saturated": 0,
+        "zero": 0,
+        "max": 13340
+      }
+    },
+    "IR1": {
+      "shape": [
+        5760,
+        840
+      ],
+      "counts": {
+        "5": 1,
+        "6": 5,
+        "7": 322,
+        "8": 5432
+      },
+      "audit": {
+        "saturated": 0,
+        "zero": 0,
+        "max": 13122
+      }
+    }
+  },
+  "raw_target_minmax": [
+    336,
+    65535
+  ],
+  "target_row_alignment_max_error": 0,
+  "raw_rows": 108217,
+  "state_counts": {
+    "0": 45744,
+    "1": 45745,
+    "2": 16728
+  }
+}
