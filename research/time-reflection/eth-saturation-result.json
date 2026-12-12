@@ -1,0 +1,138 @@
+{
+  "XUV_spectra": {
+    "0": {
+      "rows": 32800,
+      "values": 14792800,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 50832
+    },
+    "1": {
+      "rows": 32800,
+      "values": 14792800,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 51104
+    },
+    "2": {
+      "rows": 15447,
+      "values": 6966597,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 52600
+    },
+    "3": {
+      "rows": 369,
+      "values": 166419,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 47904
+    }
+  },
+  "IR_spectra": {
+    "0": {
+      "rows": 32800,
+      "values": 15383200,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 14254
+    },
+    "1": {
+      "rows": 32800,
+      "values": 15383200,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 14395
+    },
+    "2": {
+      "rows": 15447,
+      "values": 7244643,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 14005
+    },
+    "3": {
+      "rows": 369,
+      "values": 173061,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 13379
+    }
+  },
+  "XUV_edge_spectra": {
+    "0": {
+      "rows": 32800,
+      "values": 5740000,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 2035
+    },
+    "1": {
+      "rows": 32800,
+      "values": 5740000,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 2122
+    },
+    "2": {
+      "rows": 15447,
+      "values": 2703225,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 1056
+    },
+    "3": {
+      "rows": 369,
+      "values": 64575,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 547
+    }
+  },
+  "CAMERA_images": {
+    "0": {
+      "rows": 32800,
+      "values": 64944000,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 2631
+    },
+    "1": {
+      "rows": 32800,
+      "values": 64944000,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 2620
+    },
+    "2": {
+      "rows": 15447,
+      "values": 30585060,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 2680
+    },
+    "3": {
+      "rows": 369,
+      "values": 730620,
+      "saturated": 0,
+      "rows_saturated": 0,
+      "zeros": 0,
+      "max": 2569
+    }
+  }
+}
