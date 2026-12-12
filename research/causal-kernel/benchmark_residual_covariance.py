@@ -58,16 +58,26 @@ def main():
                 var=np.einsum('ts,tsm->tm',ww,(v[None,:,:]-y[:,None,:])**2)
                 cap=np.maximum.accumulate(abs(v),axis=0)+abs(y)
                 group=grouped_budget(q,k,c,d,a,w,1)
+                # Residual energies can be large in trained heads. Record
+                # actual comparison discrepancies, use a relative test slack.
+                scale=np.maximum(1.,exact_b)
+                fact_b=np.sum(env*((q@c)@(k@d).T)**2,axis=1)
                 row={'passage':name,'layer':l,'head':h,'rms_error':float(np.sqrt(np.mean(err**2))),
-                     'actual':float(np.mean(err.max(axis=1)<=.01)),'methods':[]}
+                     'actual':float(np.mean(err.max(axis=1)<=.01)),
+                     'max_residual_energy':float(exact_b.max()),
+                     'factor_relative_discrepancy':float(np.max(abs(fact_b-exact_b)/scale)),
+                     'methods':[]}
                 for r in (0,4,8,16,32):
+                    lower_excess=upper_deficit=0.
                     if r==0:
                         b=group
                         size=len(a)*q.shape[1]*8
                     else:
                         low,up,size=covariance_budget(q@c,k@d,a,w,r)
-                        assert np.all(low<=exact_b+1e-8)
-                        assert np.all(exact_b<=up+1e-8)
+                        lower_excess=float(np.maximum(0.,(low-exact_b)/scale).max())
+                        upper_deficit=float(np.maximum(0.,(exact_b-up)/scale).max())
+                        assert lower_excess<=1e-9, (name,l,h,r,lower_excess)
+                        assert upper_deficit<=1e-9, (name,l,h,r,upper_deficit)
                         b=np.minimum(group,up)
                         if r==32:
                             np.testing.assert_allclose(up,exact_b,atol=1e-8,rtol=1e-8)
@@ -78,6 +88,7 @@ def main():
                     row['methods'].append({'rank':r,'state_bytes':size,
                          'accepted':int(np.sum(bound.max(axis=1)<=.01)),
                          'variance_accepted':int(np.sum(vb.max(axis=1)<=.01)),
+                         'lower_relative_excess':lower_excess,'upper_relative_deficit':upper_deficit,
                          'median_bound':float(np.median(bound.max(axis=1))),
                          'variance_median_bound':float(np.median(vb.max(axis=1)))})
                 rows.append(row)
