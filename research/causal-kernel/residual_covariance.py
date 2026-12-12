@@ -50,3 +50,10 @@ def centered_variance_bound(dp,b,var,cap,eps):
     low=np.maximum(0.,np.sqrt(dp)-np.sqrt(b))**2+eps
     err=2*np.sqrt(b[:,None]*np.maximum(var,0.))+b[:,None]*cap
     return np.minimum(cap,err/low[:,None])
+
+
+def range_variance(y,dp,v,eps):
+    """Bhatia-Davis upper bound including the epsilon-weighted zero value."""
+    lo=np.minimum(0.,np.minimum.accumulate(v,axis=0))
+    hi=np.maximum(0.,np.maximum.accumulate(v,axis=0))
+    return np.maximum(0.,(dp+eps)[:,None]*(hi-y)*(y-lo)-eps*y*y)

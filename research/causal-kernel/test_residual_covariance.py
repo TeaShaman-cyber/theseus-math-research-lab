@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from residual_covariance import CovarianceBudget, covariance_budget, centered_variance_bound
+from residual_covariance import CovarianceBudget, covariance_budget, centered_variance_bound, range_variance
 from joint_qk import maps, residual_factors
 
 
@@ -57,5 +57,8 @@ class ResidualCovarianceTests(unittest.TestCase):
         exact=(g*(a+e)**2)@v/(np.sum(g*(a+e)**2,axis=1)+eps)[:,None]
         var=np.einsum('ts,tsm->tm',g*a*a,(v[None,:,:]-y[:,None,:])**2)
         cap=np.maximum.accumulate(abs(v),axis=0)+abs(y)
+        coarse=range_variance(y,dp,v,eps)
+        self.assertTrue(np.all(var<=coarse+1e-10))
         bound=centered_variance_bound(dp,b,var,cap,eps)
+        self.assertTrue(np.all(abs(exact-y)<=centered_variance_bound(dp,b,coarse,cap,eps)+1e-10))
         self.assertTrue(np.all(abs(exact-y)<=bound+1e-10))

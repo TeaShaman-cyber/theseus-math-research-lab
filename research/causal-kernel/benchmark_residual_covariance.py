@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import numpy as np
 from joint_qk import maps,residual_factors,grouped_budget,output_bound
-from residual_covariance import covariance_budget,centered_variance_bound
+from residual_covariance import covariance_budget,centered_variance_bound,range_variance
 from kernel import direct
 from pythia_trace import trace
 from recurrence import power_mixture
@@ -57,6 +57,8 @@ def main():
                 exact_b=np.sum(env*(exact-amp)**2,axis=1)
                 var=np.einsum('ts,tsm->tm',ww,(v[None,:,:]-y[:,None,:])**2)
                 cap=np.maximum.accumulate(abs(v),axis=0)+abs(y)
+                coarse=range_variance(y,dp,v,1e-9)
+                np.testing.assert_array_less(var,coarse+1e-8*np.maximum(1.,var))
                 group=grouped_budget(q,k,c,d,a,w,1)
                 # Residual energies can be large in trained heads. Record
                 # actual comparison discrepancies, use a relative test slack.
@@ -83,11 +85,15 @@ def main():
                             np.testing.assert_allclose(up,exact_b,atol=1e-8,rtol=1e-8)
                     bound=output_bound(y,dp,b,v,1e-9)
                     vb=np.minimum(bound,centered_variance_bound(dp,b,var,cap,1e-9))
+                    rb=np.minimum(bound,centered_variance_bound(dp,b,coarse,cap,1e-9))
+                    assert np.all(err<=rb+1e-10)
                     assert np.all(err<=bound+1e-10)
                     assert np.all(err<=vb+1e-10)
                     row['methods'].append({'rank':r,'state_bytes':size,
                          'accepted':int(np.sum(bound.max(axis=1)<=.01)),
                          'variance_accepted':int(np.sum(vb.max(axis=1)<=.01)),
+                         'range_accepted':int(np.sum(rb.max(axis=1)<=.01)),
+                         'range_median_bound':float(np.median(rb.max(axis=1))),
                          'lower_relative_excess':lower_excess,'upper_relative_deficit':upper_deficit,
                          'median_bound':float(np.median(bound.max(axis=1))),
                          'variance_median_bound':float(np.median(vb.max(axis=1)))})
@@ -96,7 +102,7 @@ def main():
         for i in range(5):
             rr=[r['methods'][i] for r in rows if r['passage']==name]
             print(name,rr[0]['rank'],rr[0]['state_bytes'],sum(x['accepted'] for x in rr),
-                  sum(x['variance_accepted'] for x in rr),
+                  sum(x['variance_accepted'] for x in rr),sum(x['range_accepted'] for x in rr),
                   np.median([x['median_bound'] for x in rr]),
                   np.median([x['variance_median_bound'] for x in rr]),flush=True)
     args.output.write_text(json.dumps({'model_revision':old['revision'],'weights_sha256':old['weights_sha256'],
