@@ -198,7 +198,13 @@ theorem centered_variance_epsilon (mass first second y eps l u : Rat)
       (mass+eps)*(u-y)*(y-l)-eps*y*y := by
   have hneg : 0 ≤ -l := by grind
   have hprod := Rat.mul_nonneg (Rat.mul_nonneg hneg hu) he
-  grind
+  calc
+    second-2*y*first+y*y*mass ≤
+        (l+u)*first-l*u*mass-2*y*first+y*y*mass := by grind
+    _ = (mass+eps)*(u-y)*(y-l)-eps*y*y+l*u*eps := by
+      rw [hmean]
+      grind
+    _ ≤ (mass+eps)*(u-y)*(y-l)-eps*y*y := by grind
 
 #print axioms weighted_range_point
 #print axioms discounted_range_moments
