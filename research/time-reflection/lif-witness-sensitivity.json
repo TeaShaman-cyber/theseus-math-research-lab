@@ -1,0 +1,74 @@
+{
+  "author_full_data": {
+    "raw_rms_mOD": 7.797217436970541,
+    "processed_rms_mOD": 6.629940321439047,
+    "spectral_norm": 2.5413636388480456
+  },
+  "sensitivity": {
+    "ref": [
+      200,
+      899
+    ],
+    "target": [
+      1000,
+      1129
+    ],
+    "saturation_pixels": 0,
+    "models": {
+      "author_train": {
+        "noise_ratio": [
+          0.6511042286452411,
+          0.6428327137657912
+        ],
+        "pump_diff_ratio": 0.6617774772823193,
+        "norm": 4.249325080458545,
+        "worst_injected_relative_error": 0.4249325080458548
+      },
+      "author_train_cap": {
+        "noise_ratio": [
+          0.8959790779303657,
+          0.8966409691099884
+        ],
+        "pump_diff_ratio": 0.8916575496633002,
+        "norm": 0.5000000000000018,
+        "worst_injected_relative_error": 0.05000000000000009
+      },
+      "rank4": {
+        "noise_ratio": [
+          0.5980624016905076,
+          0.5902470094641142
+        ],
+        "pump_diff_ratio": 0.5989151871344456,
+        "norm": 0.8067975483603153,
+        "worst_injected_relative_error": 0.08067975483603147
+      },
+      "rank4_cap": {
+        "noise_ratio": [
+          0.6521091882864083,
+          0.6471664906016108
+        ],
+        "pump_diff_ratio": 0.6430371129065979,
+        "norm": 0.5000000000000002,
+        "worst_injected_relative_error": 0.04999999999999997
+      },
+      "rank16": {
+        "noise_ratio": [
+          0.5697363924109828,
+          0.5626206082862505
+        ],
+        "pump_diff_ratio": 0.5772095203546035,
+        "norm": 1.7929131730765655,
+        "worst_injected_relative_error": 0.17929131730765666
+      },
+      "rank16_cap": {
+        "noise_ratio": [
+          0.7815050265044186,
+          0.7831158913630942
+        ],
+        "pump_diff_ratio": 0.7762102379149555,
+        "norm": 0.5000000000000003,
+        "worst_injected_relative_error": 0.05000000000000005
+      }
+    }
+  }
+}

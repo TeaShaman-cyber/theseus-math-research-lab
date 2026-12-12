@@ -1,0 +1,30 @@
+[
+  {
+    "name": "LiFChop12_stabilized_adprun0_sample_scan_000_2024_05_16_15_26_15.hdf5",
+    "path": "/dev/shm/math270-lif.htsYWK/sample0.h5",
+    "size": 12924584,
+    "md5": "md5:63a4552cce1e53896ec4444663994d07",
+    "sha256": "2476a381aaa8590d4497d92ca436694b6fff3922a4042e1cbfcd9503e13dfadc"
+  },
+  {
+    "name": "LiFChop12_stabilized_adprun0_sample_scan_001_2024_05_16_15_50_09.hdf5",
+    "path": "/dev/shm/math270-lif.htsYWK/sample1.h5",
+    "size": 12924584,
+    "md5": "md5:e5a503050b07c00b612a45a3d78671fe",
+    "sha256": "f57b538b9732a9e62191ab67f85ce26536cb293d17752d287f20a1097a55cc22"
+  },
+  {
+    "name": "LiFChop12_stabilized_adprun0_sample_scan_002_2024_05_16_16_35_21.hdf5",
+    "path": "/dev/shm/math270-lif.htsYWK/sample2.h5",
+    "size": 12924584,
+    "md5": "md5:04062bd9f9485a313844bb93ae80436a",
+    "sha256": "0d5ddcfddf3e6877a64f24ce71fc7f4f1cdd7e985600016cd9f02184bde6ca86"
+  },
+  {
+    "name": "LiFChop12_stabilized_adprun0_sample_scan_003_2024_05_16_16_59_14.hdf5",
+    "path": "/dev/shm/math270-lif.htsYWK/sample3.h5",
+    "size": 12924584,
+    "md5": "md5:3b5db4dc5a1d0949a0e1afde13d4318e",
+    "sha256": "db7462f8eecc3c289ef6af7c5444d23e26b86dd99ecfc34e3ded423be3e956ca"
+  }
+]
