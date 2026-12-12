@@ -1,0 +1,425 @@
+{
+  "frozen_sha256": "2c19ddf44f25da992ee0f6da525824f242d5043be337b9804940035696bd57f3",
+  "rows": [
+    {
+      "file": "pol0.h5",
+      "shape": [
+        100,
+        2,
+        10,
+        830
+      ],
+      "states": [
+        {
+          "angle_index": 0,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.55262462739948,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.9584115484638669,
+            "cap": 0.9359541442173996
+          }
+        },
+        {
+          "angle_index": 1,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.75969526357361,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.9590008687904832,
+            "cap": 0.9337866418146136
+          }
+        }
+      ]
+    },
+    {
+      "file": "pol1.h5",
+      "shape": [
+        100,
+        2,
+        10,
+        830
+      ],
+      "states": [
+        {
+          "angle_index": 0,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.393323413037567,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8758195950538439,
+            "cap": 0.8732939320356881
+          }
+        },
+        {
+          "angle_index": 1,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.31514054775889,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8936076340086506,
+            "cap": 0.881568227708287
+          }
+        }
+      ]
+    },
+    {
+      "file": "pol2.h5",
+      "shape": [
+        100,
+        2,
+        10,
+        830
+      ],
+      "states": [
+        {
+          "angle_index": 0,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.433365563554208,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8461825552798565,
+            "cap": 0.846262711086911
+          }
+        },
+        {
+          "angle_index": 1,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.58582584681919,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8248192682397275,
+            "cap": 0.832116828120241
+          }
+        }
+      ]
+    },
+    {
+      "file": "pol3.h5",
+      "shape": [
+        100,
+        2,
+        10,
+        830
+      ],
+      "states": [
+        {
+          "angle_index": 0,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.55066615308144,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8291308074788376,
+            "cap": 0.8326037691976479
+          }
+        },
+        {
+          "angle_index": 1,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.723145669421932,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8140396712467624,
+            "cap": 0.8317693733525389
+          }
+        }
+      ]
+    },
+    {
+      "file": "pol4.h5",
+      "shape": [
+        100,
+        2,
+        10,
+        830
+      ],
+      "states": [
+        {
+          "angle_index": 0,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.44645502045522,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8309013880430988,
+            "cap": 0.8384153808867076
+          }
+        },
+        {
+          "angle_index": 1,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 18.86379193491877,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8391209926779101,
+            "cap": 0.8498565896191902
+          }
+        }
+      ]
+    },
+    {
+      "file": "pol5.h5",
+      "shape": [
+        100,
+        2,
+        10,
+        830
+      ],
+      "states": [
+        {
+          "angle_index": 0,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.127074011376262,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8069406358990928,
+            "cap": 0.8227624601450804
+          }
+        },
+        {
+          "angle_index": 1,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.339158680709048,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.8069560299740811,
+            "cap": 0.8206098167990604
+          }
+        }
+      ]
+    },
+    {
+      "file": "pol6.h5",
+      "shape": [
+        100,
+        2,
+        10,
+        830
+      ],
+      "states": [
+        {
+          "angle_index": 0,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 18.939663330824242,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.7997571772623691,
+            "cap": 0.8144099438931482
+          }
+        },
+        {
+          "angle_index": 1,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.493595073451786,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.7732191203563493,
+            "cap": 0.7989803337637843
+          }
+        }
+      ]
+    },
+    {
+      "file": "pol7.h5",
+      "shape": [
+        100,
+        2,
+        10,
+        830
+      ],
+      "states": [
+        {
+          "angle_index": 0,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 20.111878125580912,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.7864486880265954,
+            "cap": 0.8003607422194632
+          }
+        },
+        {
+          "angle_index": 1,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 19.667089530825923,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.7928030486785514,
+            "cap": 0.8111610343486045
+          }
+        }
+      ]
+    },
+    {
+      "file": "pol8.h5",
+      "shape": [
+        100,
+        2,
+        10,
+        830
+      ],
+      "states": [
+        {
+          "angle_index": 0,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 20.799736382123363,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.7686417180968079,
+            "cap": 0.7900602026958942
+          }
+        },
+        {
+          "angle_index": 1,
+          "pairs": 500,
+          "possible": 500,
+          "pump_valid": 1000,
+          "pump_possible": 1000,
+          "raw_noise_mOD": 20.83891146273891,
+          "noise": {
+            "raw": 1.0,
+            "rank4": 0.7875261498569626,
+            "cap": 0.8027415674835809
+          }
+        }
+      ]
+    }
+  ],
+  "methods": {
+    "raw": {
+      "scan_dispersion_ratio": 1.0,
+      "odd_even_ratio": 1.0,
+      "polarization_change_ratio": 0.0,
+      "polarization_band_means_mOD": [
+        -0.5106075016948345,
+        -0.11210586773745554,
+        9.854403999822654,
+        -10.662910175631788,
+        3.0941138343505545
+      ],
+      "mean_polarization_near_mOD": 12.887673158554055,
+      "mean_pump_change_ratio": 0.0,
+      "pooled_noise_ratio": 1.0,
+      "noise_ratio_range": [
+        1.0,
+        1.0
+      ],
+      "band_directional_gains": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rank4": {
+      "scan_dispersion_ratio": 0.8476188657407173,
+      "odd_even_ratio": 0.8517367341585559,
+      "polarization_change_ratio": 0.17881278030543182,
+      "polarization_band_means_mOD": [
+        -1.6357175960904975,
+        -1.2546358312081893,
+        9.257616062119746,
+        -10.969990110025234,
+        2.44612365785983
+      ],
+      "mean_polarization_near_mOD": 12.721203275277869,
+      "mean_pump_change_ratio": 0.27443352456174447,
+      "pooled_noise_ratio": 0.834000418905624,
+      "noise_ratio_range": [
+        0.7686417180968079,
+        0.9590008687904832
+      ],
+      "band_directional_gains": [
+        0.3425666249690967,
+        0.35254906744878745,
+        0.3702328110174381,
+        0.42694110747711034,
+        0.3390976084274942
+      ]
+    },
+    "cap": {
+      "scan_dispersion_ratio": 0.8494863045796808,
+      "odd_even_ratio": 0.8425737238952689,
+      "polarization_change_ratio": 0.12197934544576766,
+      "polarization_band_means_mOD": [
+        -1.387342761557943,
+        -1.005084147596143,
+        9.537411610248897,
+        -10.634044526524555,
+        2.723985257633668
+      ],
+      "mean_polarization_near_mOD": 12.730217819646645,
+      "mean_pump_change_ratio": 0.19115517242301308,
+      "pooled_noise_ratio": 0.8401930843064872,
+      "noise_ratio_range": [
+        0.7900602026958942,
+        0.9359541442173996
+      ],
+      "band_directional_gains": [
+        0.2407490251756205,
+        0.2583275635742245,
+        0.2602553180310752,
+        0.2869080585299316,
+        0.2226570244431854
+      ]
+    }
+  },
+  "observed_reference_target_norm_ratio": 0.7695974864649965,
+  "validity": {
+    "pump_valid": 18000,
+    "pump_possible": 18000,
+    "noise_pairs": 9000,
+    "noise_possible": 9000
+  }
+}

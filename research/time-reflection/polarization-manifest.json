@@ -1,0 +1,83 @@
+{
+  "train": [
+    {
+      "name": "train0.h5",
+      "key": "LiFChop12_stabilized_adprun0_sample_scan_000_2024_05_16_15_26_15.hdf5",
+      "size": 12924584,
+      "md5": "md5:63a4552cce1e53896ec4444663994d07",
+      "sha256": "2476a381aaa8590d4497d92ca436694b6fff3922a4042e1cbfcd9503e13dfadc"
+    },
+    {
+      "name": "train1.h5",
+      "key": "LiFChop12_stabilized_adprun0_sample_scan_001_2024_05_16_15_50_09.hdf5",
+      "size": 12924584,
+      "md5": "md5:e5a503050b07c00b612a45a3d78671fe",
+      "sha256": "f57b538b9732a9e62191ab67f85ce26536cb293d17752d287f20a1097a55cc22"
+    }
+  ],
+  "pol": [
+    {
+      "name": "pol0.h5",
+      "key": "transient_LiF_nirlinpol_run6_scan_000_2024_05_07_16_29_09.hdf5",
+      "size": 10790240,
+      "md5": "md5:886c319de6368f99e74388707e74da82",
+      "sha256": "cd7c3c0705c43f23af9f0a3e7369ba99b32553110afeec95776340c14ededbfe"
+    },
+    {
+      "name": "pol1.h5",
+      "key": "transient_LiF_nirlinpol_run6_scan_001_2024_05_07_16_50_10.hdf5",
+      "size": 10790240,
+      "md5": "md5:c34284162d5616ed186dc69a693d5da2",
+      "sha256": "bf6a85e8f22ab668496bc99ed2015eed112b708694e155e8f85ffcb50e029acd"
+    },
+    {
+      "name": "pol2.h5",
+      "key": "transient_LiF_nirlinpol_run6_scan_002_2024_05_07_17_11_51.hdf5",
+      "size": 10790240,
+      "md5": "md5:5d0dc3e9a748a4092d17774ad369acb8",
+      "sha256": "089dab95633a036486e7a0d7739a513f9e3b865d13713e4e81e6e5eaef51c3bd"
+    },
+    {
+      "name": "pol3.h5",
+      "key": "transient_LiF_nirlinpol_run6_scan_003_2024_05_07_17_32_56.hdf5",
+      "size": 10790240,
+      "md5": "md5:8b5e5b6498e7d425d26ae04d6b94fe03",
+      "sha256": "0571f14f7fb2d15cc0e278807f4142497d6195e54b58f196828a68c3f8fbf5b2"
+    },
+    {
+      "name": "pol4.h5",
+      "key": "transient_LiF_nirlinpol_run6_scan_004_2024_05_07_17_54_41.hdf5",
+      "size": 10790240,
+      "md5": "md5:58756c9bbede051a3e0b9507e6ffaaf5",
+      "sha256": "b7f6d44870d952af8a9017353d05487ede2bd11a5d2c3051c922f9e62bbc73a6"
+    },
+    {
+      "name": "pol5.h5",
+      "key": "transient_LiF_nirlinpol_run6_scan_005_2024_05_07_18_15_46.hdf5",
+      "size": 10790240,
+      "md5": "md5:8695e3725f238fb329cc5db2f04b9103",
+      "sha256": "5f3beeaf38b03bb42239ae7a44dffe1afeb85b2fb07ed19d83e91e8287499333"
+    },
+    {
+      "name": "pol6.h5",
+      "key": "transient_LiF_nirlinpol_run6_scan_006_2024_05_07_18_37_28.hdf5",
+      "size": 10790240,
+      "md5": "md5:95f0667c3715a08bd50120380825498a",
+      "sha256": "71bfc17df512985547f276855a0fa86a6b2fd36aed36548fd13dbae0127b00b4"
+    },
+    {
+      "name": "pol7.h5",
+      "key": "transient_LiF_nirlinpol_run6_scan_007_2024_05_07_18_58_32.hdf5",
+      "size": 10790240,
+      "md5": "md5:c274ef25b8bde1ecff078ea1fc2455cd",
+      "sha256": "7b81440479a7d40e4fc777aea18eac94d0cb57e448c7f5dc2c3d2d6a2f25aa5a"
+    },
+    {
+      "name": "pol8.h5",
+      "key": "transient_LiF_nirlinpol_run6_scan_008_2024_05_07_19_20_17.hdf5",
+      "size": 10790240,
+      "md5": "md5:469876cbf4fc02266dea2a4f0b75ba84",
+      "sha256": "06df28be18a9fb98020c7ec8716b15a8308d3659532871c50f75d30a206e962f"
+    }
+  ]
+}
