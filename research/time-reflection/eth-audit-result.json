@@ -1,0 +1,121 @@
+{
+  "noise": {
+    "all": {
+      "pixels": 406,
+      "pooled_std_ratio": 0.566184109609958,
+      "pointwise_ratio": {
+        "min": 0.16658602702268638,
+        "median": 0.49345123747700814,
+        "max": 0.854317531753627
+      },
+      "nn_shot_ratio": {
+        "min": 1.0396487643582548,
+        "median": 1.4247911045568942,
+        "max": 2.293294665691544
+      },
+      "fraction_within_2_shot": 0.9876847290640394,
+      "improved": 406
+    },
+    "41.5-42.5": {
+      "pixels": 14,
+      "pooled_std_ratio": 0.2094943334598229,
+      "pointwise_ratio": {
+        "min": 0.16658602702268638,
+        "median": 0.19001871948023402,
+        "max": 0.2964512801380569
+      },
+      "nn_shot_ratio": {
+        "min": 1.3689308026310418,
+        "median": 1.4546026126754361,
+        "max": 1.6214154351810446
+      },
+      "fraction_within_2_shot": 1.0,
+      "improved": 14
+    }
+  },
+  "lineout": {
+    "error_ratio": {
+      "min": 0.201202825500901,
+      "median": 0.27088907110517646,
+      "max": 0.3894206615728649
+    },
+    "pooled_error_ratio": 0.273445157329048,
+    "before_zero_mean_change": 0.03435230440456385,
+    "after_zero_mean_change": -0.019659876045452756
+  },
+  "correlation": {
+    "all": {
+      "pixels": 451,
+      "max_abs_r_by_channel": [
+        {
+          "min": 0.075844266,
+          "median": 0.22531725,
+          "max": 0.89176846
+        },
+        {
+          "min": 0.1772034287298587,
+          "median": 0.3759647428404138,
+          "max": 0.9134708853900915
+        },
+        {
+          "min": 0.09651928111474024,
+          "median": 0.3435605525091932,
+          "max": 0.9264682843545216
+        }
+      ],
+      "best_single_feature_residual_rms": {
+        "min": 0.37637284451085123,
+        "median": 0.9211375962101808,
+        "max": 0.9841742451651445
+      },
+      "best_channel_counts": [
+        50,
+        313,
+        88
+      ]
+    },
+    "41.5-42.5": {
+      "pixels": 14,
+      "max_abs_r_by_channel": [
+        {
+          "min": 0.21513467,
+          "median": 0.37838903,
+          "max": 0.6705847
+        },
+        {
+          "min": 0.4266163817974075,
+          "median": 0.710940821045671,
+          "max": 0.8318207643712975
+        },
+        {
+          "min": 0.4119973559264238,
+          "median": 0.7095020905206219,
+          "max": 0.8271336412673398
+        }
+      ],
+      "best_single_feature_residual_rms": {
+        "min": 0.5550443369324205,
+        "median": 0.6992682810733203,
+        "max": 0.9044326745435995
+      },
+      "best_channel_counts": [
+        0,
+        12,
+        2
+      ]
+    }
+  },
+  "figure_residual_check": {
+    "shape": [
+      406,
+      48
+    ],
+    "nn_minus_onoff_rms": 0.2529205366564215,
+    "fig4_residual_rms": 0.4978859056395493,
+    "difference_rms": 0.4288294113871723,
+    "opposite_difference_rms": 0.6631920398523374,
+    "correlation": 0.6189212085919653,
+    "time_centered_difference_rms": 8.420208948653836e-17
+  },
+  "limits": "Published aggregate tables only; no joint input covariance, chronological raw split, or true-signal labels."
+}

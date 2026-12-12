@@ -1,0 +1,86 @@
+[
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig3/ATAS_data_lineouts.csv",
+    "name": "ATAS_data_lineouts.csv",
+    "size": 6112,
+    "crc32": "b189e694",
+    "sha256": "e16a9b2a97351d8d80f0a6c893e09be6ea4e681fd4f68f39359c03599d51f12b"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig3/ATAS_data_neural_network.csv",
+    "name": "ATAS_data_neural_network.csv",
+    "size": 387888,
+    "crc32": "dce5ab29",
+    "sha256": "f1449c400cdc8d6fee9c586b24caa2b9c0c094da1b78a37975838a26419b0073"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig3/ATAS_data_on_off.csv",
+    "name": "ATAS_data_on_off.csv",
+    "size": 387684,
+    "crc32": "5cb8886d",
+    "sha256": "3e0eb990152b2be45d3459cd23cc7312c63b19d7c3c8dbaefcf68df8fffaa74a"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig1/camera_correlation_x.csv",
+    "name": "camera_correlation_x.csv",
+    "size": 1279070,
+    "crc32": "e10c4884",
+    "sha256": "637fd7238937df0f72fd5fa9e6705be82be30f038bd25b0bd0bd4dbe0f628114"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig1/camera_correlation_y.csv",
+    "name": "camera_correlation_y.csv",
+    "size": 1701253,
+    "crc32": "73a3c08a",
+    "sha256": "59eb5bc19574d54b7c4be1d6a2fccdd93af93eb21a0076f9b3515d8c50aa88c7"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig4/denoising_residual_map.csv",
+    "name": "denoising_residual_map.csv",
+    "size": 387934,
+    "crc32": "a00a8ec2",
+    "sha256": "c87df082015c06e43e5c6f0b4954a09e2fd0ece6bd80a9218cbad6830bed2fd2"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig1/ir_energies.csv",
+    "name": "ir_energies.csv",
+    "size": 30238,
+    "crc32": "df4f874d",
+    "sha256": "afc7023f2156ae9a757052d7e18d17c4fd76774066ed39142c198ba4d7a3404b"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig1/ir_xuv_correlation_map.csv",
+    "name": "ir_xuv_correlation_map.csv",
+    "size": 6879499,
+    "crc32": "f1bd760f",
+    "sha256": "6e14600790afbc2ee45d787469ff472248f46f32c2a7f6ce341d736b700ea1ea"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig4/noise_floor_std_deviations.csv",
+    "name": "noise_floor_std_deviations.csv",
+    "size": 30491,
+    "crc32": "5c1983c5",
+    "sha256": "9ef3968dc1b0aedb4845566f64bff8fa64fe9e7c5c6f8b9421d7a2282bfc36ff"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig4/shot_noise_floor.csv",
+    "name": "shot_noise_floor.csv",
+    "size": 65535,
+    "crc32": "03f8caf6",
+    "sha256": "f084435b0d2c8d89a14a97c30dc9355de339246f7baee4760ed14e2239e51f47"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig1/xuv_camera_energies.csv",
+    "name": "xuv_camera_energies.csv",
+    "size": 11296,
+    "crc32": "d9ba45c0",
+    "sha256": "87bc325abfe8d0a5c36d0c6a303f321ded7c45f706ea93a02c3419b3514de7e3"
+  },
+  {
+    "member": "ETH_Research_Collection/PlotData/Fig1/xuv_energies_main.csv",
+    "name": "xuv_energies_main.csv",
+    "size": 11289,
+    "crc32": "721101ed",
+    "sha256": "b9df69f11ec16ec180ff268d769c17319eccb7dbc9262b7afef63b3e79aa11a0"
+  }
+]
