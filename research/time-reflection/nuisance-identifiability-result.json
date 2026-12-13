@@ -1,0 +1,278 @@
+{
+  "scope": "synthetic only",
+  "H": [
+    [
+      2.0,
+      1.0,
+      1.0
+    ],
+    [
+      1.0,
+      3.0,
+      -1.0
+    ],
+    [
+      1.0,
+      -1.0,
+      2.0
+    ]
+  ],
+  "U": [
+    [
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      1.0
+    ],
+    [
+      0.0,
+      0.0
+    ]
+  ],
+  "m": [
+    3.0,
+    2.0,
+    4.0
+  ],
+  "d": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "anchors": [
+    [
+      0.0,
+      0.0,
+      0.5
+    ],
+    [
+      0.0,
+      0.0,
+      -0.5
+    ]
+  ],
+  "offset": [
+    2.0,
+    -1.0
+  ],
+  "response_map": [
+    [
+      2.0,
+      -2.0
+    ],
+    [
+      4.0,
+      2.0
+    ]
+  ],
+  "baseline": {
+    "true": 19.5,
+    "uncorrected": 25.5,
+    "full_centering": 1.5,
+    "selective": 17.5,
+    "selective_plus_independent_calibration": 19.5,
+    "stable_state_only_true": 17.5,
+    "stable_state_only_selective": 17.5
+  },
+  "indistinguishable_worlds": [
+    {
+      "state": [
+        2.0,
+        3.0,
+        4.0
+      ],
+      "offset": [
+        3.0,
+        -2.0
+      ],
+      "observed": [
+        5.0,
+        1.0,
+        4.0
+      ],
+      "blind_calibration": [
+        5.0
+      ],
+      "targeted_calibration": [
+        -1.0
+      ],
+      "response": 15.5
+    },
+    {
+      "state": [
+        4.0,
+        1.0,
+        4.0
+      ],
+      "offset": [
+        1.0,
+        0.0
+      ],
+      "observed": [
+        5.0,
+        1.0,
+        4.0
+      ],
+      "blind_calibration": [
+        5.0
+      ],
+      "targeted_calibration": [
+        3.0
+      ],
+      "response": 23.5
+    }
+  ],
+  "unit_ball": {
+    "center": 25.5,
+    "radius": 2.8284271247461903,
+    "endpoints": [
+      22.67157287525381,
+      28.32842712474619
+    ]
+  },
+  "calibration": [
+    {
+      "name": "targeted",
+      "B": [
+        [
+          1.0,
+          -1.0
+        ]
+      ],
+      "one_recoverable": true,
+      "two_recoverable": false,
+      "one_noise_gain": 1.9999999999999993,
+      "two_noise_gain": null
+    },
+    {
+      "name": "blind",
+      "B": [
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "one_recoverable": false,
+      "two_recoverable": false,
+      "one_noise_gain": null,
+      "two_noise_gain": null
+    },
+    {
+      "name": "two_independent",
+      "B": [
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "one_recoverable": true,
+      "two_recoverable": true,
+      "one_noise_gain": 2.8284271247461903,
+      "two_noise_gain": 4.6055512754639905
+    },
+    {
+      "name": "near_parallel_1e-2",
+      "B": [
+        [
+          1.0,
+          -1.0
+        ],
+        [
+          1.0,
+          -0.99
+        ]
+      ],
+      "one_recoverable": true,
+      "two_recoverable": true,
+      "one_noise_gain": 2.000000000000057,
+      "two_noise_gain": 845.7056146365776
+    },
+    {
+      "name": "near_parallel_1e-4",
+      "B": [
+        [
+          1.0,
+          -1.0
+        ],
+        [
+          1.0,
+          -0.9999
+        ]
+      ],
+      "one_recoverable": true,
+      "two_recoverable": true,
+      "one_noise_gain": 2.000000000007276,
+      "two_noise_gain": 84849.9853743978
+    }
+  ],
+  "subspace_mismatch": [
+    {
+      "degrees": 0,
+      "worst_offset_error": 0.0,
+      "zero_offset_bias": 0.0,
+      "worst_total_error": 0.0,
+      "angle_bound": 0.0
+    },
+    {
+      "degrees": 1,
+      "worst_offset_error": 0.03489949670250097,
+      "zero_offset_bias": -0.0006091729809043489,
+      "worst_total_error": 0.03550866968340532,
+      "angle_bound": 0.03490481287456702
+    },
+    {
+      "degrees": 5,
+      "worst_offset_error": 0.17364817766693033,
+      "zero_offset_bias": -0.015192246987791869,
+      "worst_total_error": 0.1888404246547222,
+      "angle_bound": 0.17431148549531633
+    },
+    {
+      "degrees": 15,
+      "worst_offset_error": 0.49999999999999994,
+      "zero_offset_bias": -0.1339745962155614,
+      "worst_total_error": 0.6339745962155614,
+      "angle_bound": 0.5176380902050415
+    },
+    {
+      "degrees": 30,
+      "worst_offset_error": 0.8660254037844386,
+      "zero_offset_bias": -0.5,
+      "worst_total_error": 1.3660254037844386,
+      "angle_bound": 0.9999999999999999
+    },
+    {
+      "degrees": 45,
+      "worst_offset_error": 1.0,
+      "zero_offset_bias": -0.9999999999999998,
+      "worst_total_error": 1.9999999999999998,
+      "angle_bound": 1.414213562373095
+    },
+    {
+      "degrees": 60,
+      "worst_offset_error": 0.8660254037844388,
+      "zero_offset_bias": -1.4999999999999998,
+      "worst_total_error": 2.3660254037844384,
+      "angle_bound": 1.7320508075688772
+    },
+    {
+      "degrees": 90,
+      "worst_offset_error": 1.2246467991473532e-16,
+      "zero_offset_bias": -2.0,
+      "worst_total_error": 2.0,
+      "angle_bound": 2.0
+    }
+  ],
+  "identity_checks": {
+    "seed": 270,
+    "cases": 512,
+    "max_invariance_error": 7.105427357601002e-15,
+    "max_radius_error": 1.2434497875801753e-14
+  }
+}
