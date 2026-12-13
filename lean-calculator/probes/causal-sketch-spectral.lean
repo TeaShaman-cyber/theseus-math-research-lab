@@ -270,7 +270,7 @@ theorem hard_jump (t e : ℝ) (ht : 0 < t) (he : 0 < e) :
   rw [ite_eq_right h, ite_eq_left (le_refl t)]
   have heq : ((0:ℝ)+1*(t+e))/((1+1)*(t+e)) = 1/2 := by
     field_simp [hp]
-    <;> ring
+    ring
   rw [heq]
   norm_num [clip]
 
@@ -282,7 +282,7 @@ theorem guarded_agrees (c v t rho : ℝ) (hv : t < v) (ht : 0 < t)
   rw [ite_eq_right (not_le.mpr hv), max_eq_left hv.le]
   congr 1
   field_simp [ne_of_gt hp, ne_of_gt hq]
-  <;> ring
+  ring
 
 theorem guarded_zero (t rho : ℝ) (ht : 0 < t) :
     guarded 0 0 t rho = 1 := by
