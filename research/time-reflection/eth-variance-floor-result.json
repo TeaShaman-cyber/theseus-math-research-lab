@@ -1,0 +1,1544 @@
+{
+  "frozen": {
+    "fit": "frozen",
+    "rho": 1.0,
+    "train_rows": 3360,
+    "variance_quantiles": [
+      3.3220736373585366e-10,
+      1.8302881352571973e-09,
+      8.53596950622377e-07,
+      0.00044577644608357714,
+      0.0020782803817294745
+    ],
+    "validation_median_variance_quantiles": [
+      3.409584840678965e-09,
+      7.122702628348566e-07,
+      0.000412708982917957
+    ],
+    "old_fallback_count": 0,
+    "grid": [
+      {
+        "factor": 0.0,
+        "fraction_test_below_floor": 0.0,
+        "validation_OFF": {
+          "rms_mOD": 10.83301735784168,
+          "roi_rms_mOD": 3.962028806129706,
+          "mean_bias_rms_mOD": 1.9329131305470313,
+          "within_chunk_std_mOD": 10.659179701321204,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.936412614786907,
+          "roi_rms_mOD": 4.541045351186749,
+          "mean_bias_rms_mOD": 1.9155118147926475,
+          "within_chunk_std_mOD": 10.767355077653006,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.758648892722293,
+          "pooled_ratio": 0.6470270073757819,
+          "roi_ratio": 0.31840790764832705,
+          "energy_mean_std_ratio": 0.6227588833853447,
+          "rms_energy_mean_std_ratio": 0.6470714939413158,
+          "improved_chunks": 12,
+          "improved_pixels": 392,
+          "mean_map_rms_mOD": 4.739135371658478,
+          "mean_map_change_mOD": 2.150795458818447,
+          "relative_map_change": 0.43933637205945203
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.5186935550082101,
+          "roi_coverage": 0.5389880952380952,
+          "witness_failure_fraction": 0.00028735632183908046,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            162.3761484550881,
+            226.7560755075802,
+            354.86407015706214,
+            528.8075223310067,
+            2325.8511417070113
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 0.9999178981937603,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              31.139509066482077,
+              44.19125181727317,
+              69.00830278343237,
+              104.84400979566682,
+              396.97206092981367
+            ]
+          },
+          "50": {
+            "coverage": 0.5446291735084838,
+            "roi_coverage": 0.5862103174603175,
+            "witness_failure_fraction": 0.0010570607553366173,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              156.1104850020331,
+              221.61859253846615,
+              346.43409227100864,
+              527.5775264395389,
+              2012.906797816735
+            ]
+          },
+          "100": {
+            "coverage": 0.00616447728516694,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9091611932129173,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              313.23658842657744,
+              444.97185626044865,
+              696.28581151759,
+              1065.0308828156003,
+              4097.924042419068
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 0.9998768472906404,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              31.055705199269916,
+              44.068283440575236,
+              69.06374818503556,
+              103.23362342101798,
+              360.2126864187415
+            ]
+          },
+          "50": {
+            "coverage": 0.5469451286261631,
+            "roi_coverage": 0.5991071428571428,
+            "witness_failure_fraction": 0.001070744389709907,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              155.68342508379965,
+              220.9890248847931,
+              346.736789550337,
+              519.390021304549,
+              1821.8457996272923
+            ]
+          },
+          "100": {
+            "coverage": 0.005996852764094143,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9089627805145046,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              312.3475953943908,
+              443.6585894763351,
+              697.0715076515232,
+              1045.853165831831,
+              3696.9884089318834
+            ]
+          }
+        }
+      },
+      {
+        "factor": 0.01,
+        "fraction_test_below_floor": 0.0,
+        "validation_OFF": {
+          "rms_mOD": 10.83301735784168,
+          "roi_rms_mOD": 3.962028806129706,
+          "mean_bias_rms_mOD": 1.9329131305470313,
+          "within_chunk_std_mOD": 10.659179701321204,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.936412614786907,
+          "roi_rms_mOD": 4.541045351186749,
+          "mean_bias_rms_mOD": 1.9155118147926475,
+          "within_chunk_std_mOD": 10.767355077653006,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.758648892722293,
+          "pooled_ratio": 0.6470270073757819,
+          "roi_ratio": 0.31840790764832705,
+          "energy_mean_std_ratio": 0.6227588833853447,
+          "rms_energy_mean_std_ratio": 0.6470714939413158,
+          "improved_chunks": 12,
+          "improved_pixels": 392,
+          "mean_map_rms_mOD": 4.739135371658478,
+          "mean_map_change_mOD": 2.150795458818447,
+          "relative_map_change": 0.43933637205945203
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.5186935550082101,
+          "roi_coverage": 0.5389880952380952,
+          "witness_failure_fraction": 0.00028735632183908046,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            162.3761484550881,
+            226.7560755075802,
+            354.86407015706214,
+            528.8075223310067,
+            2325.8511417070113
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 0.9999178981937603,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              31.139509066482077,
+              44.19125181727317,
+              69.00830278343237,
+              104.84400979566682,
+              396.97206092981367
+            ]
+          },
+          "50": {
+            "coverage": 0.5446291735084838,
+            "roi_coverage": 0.5862103174603175,
+            "witness_failure_fraction": 0.0010570607553366173,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              156.1104850020331,
+              221.61859253846615,
+              346.43409227100864,
+              527.5775264395389,
+              2012.906797816735
+            ]
+          },
+          "100": {
+            "coverage": 0.00616447728516694,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9091611932129173,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              313.23658842657744,
+              444.97185626044865,
+              696.28581151759,
+              1065.0308828156003,
+              4097.924042419068
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 0.9998768472906404,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              31.055705199269916,
+              44.068283440575236,
+              69.06374818503556,
+              103.23362342101798,
+              360.2126864187415
+            ]
+          },
+          "50": {
+            "coverage": 0.5469451286261631,
+            "roi_coverage": 0.5991071428571428,
+            "witness_failure_fraction": 0.001070744389709907,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              155.68342508379965,
+              220.9890248847931,
+              346.736789550337,
+              519.390021304549,
+              1821.8457996272923
+            ]
+          },
+          "100": {
+            "coverage": 0.005996852764094143,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9089627805145046,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              312.3475953943908,
+              443.6585894763351,
+              697.0715076515232,
+              1045.853165831831,
+              3696.9884089318834
+            ]
+          }
+        }
+      },
+      {
+        "factor": 0.1,
+        "fraction_test_below_floor": 0.0032977558839627804,
+        "validation_OFF": {
+          "rms_mOD": 10.83302246547454,
+          "roi_rms_mOD": 3.962028806129706,
+          "mean_bias_rms_mOD": 1.9329070798337349,
+          "within_chunk_std_mOD": 10.659185989474278,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.936541620185888,
+          "roi_rms_mOD": 4.541045351186749,
+          "mean_bias_rms_mOD": 1.9155477332581639,
+          "within_chunk_std_mOD": 10.76747971865597,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.758745147246477,
+          "pooled_ratio": 0.6470327961395337,
+          "roi_ratio": 0.31840790764832705,
+          "energy_mean_std_ratio": 0.6227705507357032,
+          "rms_energy_mean_std_ratio": 0.6470773032198387,
+          "improved_chunks": 12,
+          "improved_pixels": 392,
+          "mean_map_rms_mOD": 4.73915092896292,
+          "mean_map_change_mOD": 2.150861080263385,
+          "relative_map_change": 0.4393497763501438
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.5188628899835797,
+          "roi_coverage": 0.5389880952380952,
+          "witness_failure_fraction": 0.00028735632183908046,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            162.368866418025,
+            226.7183558175768,
+            354.7453957723307,
+            528.5545942735712,
+            2325.8511417070113
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 0.9999315818281336,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              31.1382483783162,
+              44.179037812477176,
+              68.95574409760843,
+              104.63844271461606,
+              396.97206092981367
+            ]
+          },
+          "50": {
+            "coverage": 0.544981527093596,
+            "roi_coverage": 0.5862103174603175,
+            "witness_failure_fraction": 0.0010296934865900384,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              156.10598707603125,
+              221.54335112010057,
+              346.161273587406,
+              526.4184011239616,
+              2012.906797816735
+            ]
+          },
+          "100": {
+            "coverage": 0.006130268199233717,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9096059113300493,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              313.22112821297804,
+              444.80728643316576,
+              695.585654500422,
+              1061.5040825766182,
+              4097.924042419068
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 0.999893951833607,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              31.0533564569538,
+              44.056165096583875,
+              69.02701564093258,
+              103.10247646991326,
+              360.2126864187415
+            ]
+          },
+          "50": {
+            "coverage": 0.5473214285714286,
+            "roi_coverage": 0.5991071428571428,
+            "witness_failure_fraction": 0.0010399562123700056,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              155.67648738967114,
+              220.92732453844124,
+              346.49503529064737,
+              518.3818508549007,
+              1821.8457996272923
+            ]
+          },
+          "100": {
+            "coverage": 0.005969485495347564,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9093972359058566,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              312.32793903030387,
+              443.5348186901756,
+              696.5518253247408,
+              1043.4902631794948,
+              3696.9884089318834
+            ]
+          }
+        }
+      },
+      {
+        "factor": 1.0,
+        "fraction_test_below_floor": 0.5370552818828681,
+        "validation_OFF": {
+          "rms_mOD": 10.81959598846785,
+          "roi_rms_mOD": 3.961159233879248,
+          "mean_bias_rms_mOD": 1.9280475480048205,
+          "within_chunk_std_mOD": 10.64642146480695,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.957549357578651,
+          "roi_rms_mOD": 4.553213885863413,
+          "mean_bias_rms_mOD": 1.9193645445743583,
+          "within_chunk_std_mOD": 10.788138285580287,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.775997676688455,
+          "pooled_ratio": 0.6480703662476219,
+          "roi_ratio": 0.3189790966452556,
+          "energy_mean_std_ratio": 0.6250988223406524,
+          "rms_energy_mean_std_ratio": 0.6480764572106551,
+          "improved_chunks": 12,
+          "improved_pixels": 386,
+          "mean_map_rms_mOD": 4.735970049129464,
+          "mean_map_change_mOD": 2.156241915407433,
+          "relative_map_change": 0.4404489029924023
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.6282635467980295,
+          "roi_coverage": 0.6171130952380952,
+          "witness_failure_fraction": 0.0,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            159.03483143849442,
+            208.66640654264904,
+            315.72415050276174,
+            442.7165345753386,
+            859.3550203368927
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.59861218587025,
+              39.67387012599948,
+              59.25228832034657,
+              83.77822003542244,
+              208.58963201698234
+            ]
+          },
+          "50": {
+            "coverage": 0.6871202791461413,
+            "roi_coverage": 0.6311507936507936,
+            "witness_failure_fraction": 0.0003249863163656267,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              153.23558111360123,
+              198.68138710948426,
+              296.7460934431249,
+              419.5828818946785,
+              1050.9754442572073
+            ]
+          },
+          "100": {
+            "coverage": 0.0024562123700054735,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9671387520525452,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              307.03300381193253,
+              398.1609532707961,
+              594.7846530067434,
+              841.1325948611919,
+              2122.297364724049
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.559100388070227,
+              39.57670809656271,
+              59.286192454068804,
+              83.89409525850182,
+              202.18475750400864
+            ]
+          },
+          "50": {
+            "coverage": 0.6867781882868089,
+            "roi_coverage": 0.6354166666666666,
+            "witness_failure_fraction": 0.0003249863163656267,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              153.0244893506331,
+              198.20874138766297,
+              296.93500267267467,
+              420.27699711845105,
+              1018.8328455902663
+            ]
+          },
+          "100": {
+            "coverage": 0.0024562123700054735,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9671353311439518,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              306.62300056772534,
+              397.2275644455893,
+              595.1959635463045,
+              842.3462675282748,
+              2057.7092003497896
+            ]
+          }
+        }
+      },
+      {
+        "factor": 10.0,
+        "fraction_test_below_floor": 0.9975437876299945,
+        "validation_OFF": {
+          "rms_mOD": 10.850881666568576,
+          "roi_rms_mOD": 4.05751130228126,
+          "mean_bias_rms_mOD": 1.9257255802061197,
+          "within_chunk_std_mOD": 10.678633523612177,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 11.277540515355883,
+          "roi_rms_mOD": 4.908906316922359,
+          "mean_bias_rms_mOD": 1.9425566634104068,
+          "within_chunk_std_mOD": 11.10897806663301,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 11.088080811085817,
+          "pooled_ratio": 0.6668390999905897,
+          "roi_ratio": 0.34669754816752046,
+          "energy_mean_std_ratio": 0.6484267916180761,
+          "rms_energy_mean_std_ratio": 0.6661738866448601,
+          "improved_chunks": 12,
+          "improved_pixels": 375,
+          "mean_map_rms_mOD": 4.718602254581049,
+          "mean_map_change_mOD": 2.190380019462015,
+          "relative_map_change": 0.4474221884914183
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.9952791461412152,
+          "roi_coverage": 0.9950892857142857,
+          "witness_failure_fraction": 0.0,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            150.2476409559671,
+            155.9883664742981,
+            175.39066102605315,
+            210.69263089554107,
+            376.4136434007211
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              29.932815233766682,
+              30.854182512561927,
+              34.82593313443158,
+              43.72475817403534,
+              97.25663552730016
+            ]
+          },
+          "50": {
+            "coverage": 0.9938731527093596,
+            "roi_coverage": 0.9975198412698413,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              149.68596440675483,
+              154.30358039821382,
+              174.16850988159877,
+              218.7114012868454,
+              486.75463740599736
+            ]
+          },
+          "100": {
+            "coverage": 0.00013341543513957306,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9983750684181719,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              299.4286762393912,
+              308.686504329478,
+              348.4462053227795,
+              437.6194420481549,
+              974.6909643718697
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              29.93246403071259,
+              30.867574545391292,
+              34.8472799762575,
+              43.91877933510295,
+              99.11103464623959
+            ]
+          },
+          "50": {
+            "coverage": 0.9935481663929939,
+            "roi_coverage": 0.9981150793650794,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              149.68362203452773,
+              154.36972970110537,
+              174.28323237702608,
+              219.6458059871752,
+              495.63898815768584
+            ]
+          },
+          "100": {
+            "coverage": 9.236453201970444e-05,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9983819102353585,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              299.4227571350608,
+              308.8173920943999,
+              348.6887940320829,
+              439.41565237381076,
+              991.4875443256183
+            ]
+          }
+        }
+      },
+      {
+        "factor": 100.0,
+        "fraction_test_below_floor": 1.0,
+        "validation_OFF": {
+          "rms_mOD": 10.873195456890473,
+          "roi_rms_mOD": 4.087343176461332,
+          "mean_bias_rms_mOD": 1.9269536204135744,
+          "within_chunk_std_mOD": 10.701085421045784,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 11.407679810171047,
+          "roi_rms_mOD": 4.986032306525498,
+          "mean_bias_rms_mOD": 1.9510855091335864,
+          "within_chunk_std_mOD": 11.239591806975602,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 11.22017672449089,
+          "pooled_ratio": 0.674783371096497,
+          "roi_ratio": 0.3533303833093433,
+          "energy_mean_std_ratio": 0.6567361670608702,
+          "rms_energy_mean_std_ratio": 0.6735794375109417,
+          "improved_chunks": 12,
+          "improved_pixels": 371,
+          "mean_map_rms_mOD": 4.714425220013956,
+          "mean_map_change_mOD": 2.200267955331826,
+          "relative_map_change": 0.4494419667341089
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.99998973727422,
+          "roi_coverage": 1.0,
+          "witness_failure_fraction": 0.0,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            145.11990736613225,
+            150.0186836579038,
+            159.18872098245737,
+            171.73455114459802,
+            231.40544832882446
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              28.975635192652422,
+              29.975766273891296,
+              31.733663178920434,
+              34.981251621109784,
+              53.879593433859995
+            ]
+          },
+          "50": {
+            "coverage": 0.9999555281882868,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 1.3683634373289546e-05,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              144.8822716377027,
+              149.88177614547615,
+              158.67213559135104,
+              174.91173635184532,
+              269.40638620662924
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 0.9999931581828133,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              289.77108916415693,
+              299.7714248781293,
+              317.3557700593493,
+              349.83049315099015,
+              538.8338230195423
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              29.004582173228158,
+              29.986703021537103,
+              31.72109843504436,
+              34.968268911791085,
+              55.06808069986079
+            ]
+          },
+          "50": {
+            "coverage": 0.9999692118226601,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 1.3683634373289546e-05,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              145.02511029478757,
+              149.93640353653112,
+              158.60951874042715,
+              174.84452040581303,
+              275.3484648919804
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              290.0577926071982,
+              299.8807098686111,
+              317.22813720238236,
+              349.6973188889964,
+              550.7170862328627
+            ]
+          }
+        }
+      }
+    ],
+    "selected_factor": 100.0
+  },
+  "even_all": {
+    "fit": "even_all",
+    "rho": 10.0,
+    "train_rows": 2400,
+    "variance_quantiles": [
+      3.019513667732537e-10,
+      1.6080448255664961e-09,
+      7.858901458517292e-07,
+      0.00040601725748669445,
+      0.001467820355013534
+    ],
+    "validation_median_variance_quantiles": [
+      3.203053164243289e-09,
+      7.92380695642157e-07,
+      0.0003725154070865407
+    ],
+    "old_fallback_count": 0,
+    "grid": [
+      {
+        "factor": 0.0,
+        "fraction_test_below_floor": 0.0,
+        "validation_OFF": {
+          "rms_mOD": 10.849353831309694,
+          "roi_rms_mOD": 4.021333647314055,
+          "mean_bias_rms_mOD": 1.9334342776632858,
+          "within_chunk_std_mOD": 10.675687820974861,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.661194419137024,
+          "roi_rms_mOD": 4.395583180307225,
+          "mean_bias_rms_mOD": 1.8820028104082067,
+          "within_chunk_std_mOD": 10.49376633360273,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.45053858107951,
+          "pooled_ratio": 0.6284971998812084,
+          "roi_ratio": 0.31032900717553114,
+          "energy_mean_std_ratio": 0.5987805925699974,
+          "rms_energy_mean_std_ratio": 0.6291872393038137,
+          "improved_chunks": 12,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 4.73919308996888,
+          "mean_map_change_mOD": 2.0913505237037806,
+          "relative_map_change": 0.42719373802909466
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.9916307471264367,
+          "roi_coverage": 0.996875,
+          "witness_failure_fraction": 0.0,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            151.95110663467474,
+            163.074302520986,
+            191.15636121524926,
+            227.46245908513214,
+            418.9273287861529
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.35103584296579,
+              32.55653820322442,
+              37.991342577246265,
+              45.341547839906,
+              83.26783713148592
+            ]
+          },
+          "50": {
+            "coverage": 0.9916256157635468,
+            "roi_coverage": 0.9986111111111111,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              151.8214378344064,
+              162.912997105222,
+              190.2193744433178,
+              227.22575306500906,
+              418.7374886008525
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              303.8108878570652,
+              326.1520527127774,
+              381.10351357994966,
+              455.7668238770739,
+              843.5892120428198
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.34541790897755,
+              32.51262328679751,
+              38.00261503642664,
+              45.213176476971164,
+              88.11758961909963
+            ]
+          },
+          "50": {
+            "coverage": 0.9921387520525452,
+            "roi_coverage": 0.999702380952381,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              151.79497116544266,
+              162.69393939694487,
+              190.28118520667417,
+              226.62742396266694,
+              443.1882399263724
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              303.7502997236915,
+              325.70402107242353,
+              381.2143887084765,
+              454.4065111291563,
+              893.0061605018022
+            ]
+          }
+        }
+      },
+      {
+        "factor": 0.01,
+        "fraction_test_below_floor": 0.0,
+        "validation_OFF": {
+          "rms_mOD": 10.849353831309694,
+          "roi_rms_mOD": 4.021333647314055,
+          "mean_bias_rms_mOD": 1.9334342776632858,
+          "within_chunk_std_mOD": 10.675687820974861,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.661194419137024,
+          "roi_rms_mOD": 4.395583180307225,
+          "mean_bias_rms_mOD": 1.8820028104082067,
+          "within_chunk_std_mOD": 10.49376633360273,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.45053858107951,
+          "pooled_ratio": 0.6284971998812084,
+          "roi_ratio": 0.31032900717553114,
+          "energy_mean_std_ratio": 0.5987805925699974,
+          "rms_energy_mean_std_ratio": 0.6291872393038137,
+          "improved_chunks": 12,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 4.73919308996888,
+          "mean_map_change_mOD": 2.0913505237037806,
+          "relative_map_change": 0.42719373802909466
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.9916307471264367,
+          "roi_coverage": 0.996875,
+          "witness_failure_fraction": 0.0,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            151.95110663467474,
+            163.074302520986,
+            191.15636121524926,
+            227.46245908513214,
+            418.9273287861529
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.35103584296579,
+              32.55653820322442,
+              37.991342577246265,
+              45.341547839906,
+              83.26783713148592
+            ]
+          },
+          "50": {
+            "coverage": 0.9916256157635468,
+            "roi_coverage": 0.9986111111111111,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              151.8214378344064,
+              162.912997105222,
+              190.2193744433178,
+              227.22575306500906,
+              418.7374886008525
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              303.8108878570652,
+              326.1520527127774,
+              381.10351357994966,
+              455.7668238770739,
+              843.5892120428198
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.34541790897755,
+              32.51262328679751,
+              38.00261503642664,
+              45.213176476971164,
+              88.11758961909963
+            ]
+          },
+          "50": {
+            "coverage": 0.9921387520525452,
+            "roi_coverage": 0.999702380952381,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              151.79497116544266,
+              162.69393939694487,
+              190.28118520667417,
+              226.62742396266694,
+              443.1882399263724
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              303.7502997236915,
+              325.70402107242353,
+              381.2143887084765,
+              454.4065111291563,
+              893.0061605018022
+            ]
+          }
+        }
+      },
+      {
+        "factor": 0.1,
+        "fraction_test_below_floor": 0.006003694581280788,
+        "validation_OFF": {
+          "rms_mOD": 10.849352949800886,
+          "roi_rms_mOD": 4.021333647314055,
+          "mean_bias_rms_mOD": 1.9334282159618656,
+          "within_chunk_std_mOD": 10.675688022936775,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.661209802317844,
+          "roi_rms_mOD": 4.395583180307225,
+          "mean_bias_rms_mOD": 1.881994210200368,
+          "within_chunk_std_mOD": 10.493783504618834,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.4505568058011,
+          "pooled_ratio": 0.6284982959191205,
+          "roi_ratio": 0.31032900717553114,
+          "energy_mean_std_ratio": 0.598783179389371,
+          "rms_energy_mean_std_ratio": 0.6291883835942195,
+          "improved_chunks": 12,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 4.739176785982968,
+          "mean_map_change_mOD": 2.0913469648640985,
+          "relative_map_change": 0.42719301107586055
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.9916564039408867,
+          "roi_coverage": 0.996875,
+          "witness_failure_fraction": 0.0,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            151.95013480902722,
+            163.06768738214672,
+            191.1402508200843,
+            227.39789713525332,
+            418.9273287861529
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.35035016716016,
+              32.55171845563037,
+              37.97723567680577,
+              45.303278423131886,
+              83.26783713148592
+            ]
+          },
+          "50": {
+            "coverage": 0.9917282430213464,
+            "roi_coverage": 0.9986111111111111,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              151.81696514981013,
+              162.8850101787069,
+              190.1446066806561,
+              227.0049540478865,
+              418.7374886008525
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              303.7997136091131,
+              326.08931522255943,
+              380.93858705422224,
+              455.28845380859656,
+              843.5892120428198
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.344712495333336,
+              32.50744710174588,
+              37.985337162955,
+              45.18022407904384,
+              88.11758961909963
+            ]
+          },
+          "50": {
+            "coverage": 0.9922208538587849,
+            "roi_coverage": 0.999702380952381,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              151.791359076496,
+              162.66424424049256,
+              190.19180132724767,
+              226.4442413650295,
+              443.1882399263724
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              303.74130364722134,
+              325.64878469649506,
+              381.03051684560876,
+              454.00796713515336,
+              893.0061605018022
+            ]
+          }
+        }
+      },
+      {
+        "factor": 1.0,
+        "fraction_test_below_floor": 0.5964764641488779,
+        "validation_OFF": {
+          "rms_mOD": 10.85160691295038,
+          "roi_rms_mOD": 4.0236270716992335,
+          "mean_bias_rms_mOD": 1.9334053970574567,
+          "within_chunk_std_mOD": 10.677982775965766,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.663057945554316,
+          "roi_rms_mOD": 4.397557314321594,
+          "mean_bias_rms_mOD": 1.8819508779622942,
+          "within_chunk_std_mOD": 10.495668899273927,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.4520818601174,
+          "pooled_ratio": 0.6285900129497812,
+          "roi_ratio": 0.310427879845602,
+          "energy_mean_std_ratio": 0.5990021139781998,
+          "rms_energy_mean_std_ratio": 0.6292813789763084,
+          "improved_chunks": 12,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 4.7388314256499955,
+          "mean_map_change_mOD": 2.0920207727499287,
+          "relative_map_change": 0.42733064773991986
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 0.9971007799671593,
+          "roi_coverage": 0.997470238095238,
+          "witness_failure_fraction": 0.0,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            151.24702246146308,
+            159.70851281433278,
+            183.00633004879046,
+            215.4254796107233,
+            279.42249893325277
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.185683891811586,
+              31.59396213011963,
+              35.7562845082022,
+              42.11635884767208,
+              64.97586248663544
+            ]
+          },
+          "50": {
+            "coverage": 0.9980535030103995,
+            "roi_coverage": 0.9991071428571429,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              150.96615566808464,
+              158.02582903189364,
+              178.86809841011913,
+              210.686256006839,
+              325.4280149200319
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              302.0265769996124,
+              316.1954083102414,
+              357.94308635173485,
+              421.6386536754526,
+              652.2300376393619
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              30.184390346515237,
+              31.573606505367728,
+              35.80882061310691,
+              42.087083809305106,
+              80.84535178396547
+            ]
+          },
+          "50": {
+            "coverage": 0.9980637657361795,
+            "roi_coverage": 0.999702380952381,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              150.95994656244153,
+              157.92373010574892,
+              179.1340654790777,
+              210.5328114644139,
+              406.11940486193674
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              302.0110921967708,
+              315.9903330970986,
+              358.4944809058503,
+              421.3306862175573,
+              817.0453836077681
+            ]
+          }
+        }
+      },
+      {
+        "factor": 10.0,
+        "fraction_test_below_floor": 0.9982553366174056,
+        "validation_OFF": {
+          "rms_mOD": 10.86289618338125,
+          "roi_rms_mOD": 4.03661987837552,
+          "mean_bias_rms_mOD": 1.9341622854979705,
+          "within_chunk_std_mOD": 10.68931848829832,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.675876446588008,
+          "roi_rms_mOD": 4.421945715435621,
+          "mean_bias_rms_mOD": 1.882782660571931,
+          "within_chunk_std_mOD": 10.508542589525073,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.464350943128537,
+          "pooled_ratio": 0.6293278777265853,
+          "roi_ratio": 0.31263971324955164,
+          "energy_mean_std_ratio": 0.6000969335744443,
+          "rms_energy_mean_std_ratio": 0.630004747445019,
+          "improved_chunks": 12,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 4.738101526988383,
+          "mean_map_change_mOD": 2.0935467881145233,
+          "relative_map_change": 0.4276423622040913
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 1.0,
+          "roi_coverage": 1.0,
+          "witness_failure_fraction": 0.0,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            146.3067119810505,
+            150.17025574531897,
+            160.3823685922758,
+            175.09735497780267,
+            225.42668765531485
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              29.25254945822935,
+              30.013000422561014,
+              31.902812099391472,
+              35.289713793771,
+              48.412856076847916
+            ]
+          },
+          "50": {
+            "coverage": 0.9999281609195402,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              146.26756049367702,
+              150.07149703448903,
+              159.51971936888296,
+              176.45409777479048,
+              242.0763267048678
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              292.5490014644507,
+              300.15812821435287,
+              319.0570736105751,
+              352.9240392732397,
+              484.1827747082311
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              29.28136739749083,
+              30.026871672249857,
+              31.895226504580716,
+              35.260566050636534,
+              47.332258322719525
+            ]
+          },
+          "50": {
+            "coverage": 0.9999623700054735,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              146.41175639768414,
+              150.14067131258733,
+              159.4830607099102,
+              176.31240713068604,
+              236.72590001426312
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              292.83565514753366,
+              300.2979054965104,
+              318.9832337762581,
+              352.6498765880853,
+              473.613664211322
+            ]
+          }
+        }
+      },
+      {
+        "factor": 100.0,
+        "fraction_test_below_floor": 1.0,
+        "validation_OFF": {
+          "rms_mOD": 10.864905599576744,
+          "roi_rms_mOD": 4.038610414644993,
+          "mean_bias_rms_mOD": 1.9345169189464284,
+          "within_chunk_std_mOD": 10.691296365643604,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.678399138338701,
+          "roi_rms_mOD": 4.425570950217244,
+          "mean_bias_rms_mOD": 1.8829535297393538,
+          "within_chunk_std_mOD": 10.511074833836682,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.466986284211679,
+          "pooled_ratio": 0.629486367595661,
+          "roi_ratio": 0.3130355530624422,
+          "energy_mean_std_ratio": 0.600329780984654,
+          "rms_energy_mean_std_ratio": 0.6301589626845086,
+          "improved_chunks": 12,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 4.737914139316293,
+          "mean_map_change_mOD": 2.0938024978720855,
+          "relative_map_change": 0.42769459524964987
+        },
+        "validation_coverage_50ppm": {
+          "coverage": 1.0,
+          "roi_coverage": 1.0,
+          "witness_failure_fraction": 0.0,
+          "roi_witness_failure_fraction": 0.0,
+          "relative_ppm_quantiles": [
+            144.06172290960302,
+            149.99854219451316,
+            157.70358858022445,
+            168.80723474533227,
+            204.17893477405346
+          ]
+        },
+        "test_OFF_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              28.830639901657673,
+              29.976472088165977,
+              31.4181832802969,
+              33.98830527248219,
+              42.89744235958612
+            ]
+          },
+          "50": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              144.1536901856803,
+              149.8828010326486,
+              157.09162037785907,
+              169.94210217113795,
+              214.48841076002805
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              288.30856232723806,
+              299.76710618290537,
+              314.1854829114683,
+              339.88564462718136,
+              428.97981947240703
+            ]
+          }
+        },
+        "test_ON_envelopes": {
+          "10": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              28.853570166438317,
+              29.991789364654462,
+              31.409892973848997,
+              33.9333872922434,
+              41.897830935081835
+            ]
+          },
+          "50": {
+            "coverage": 1.0,
+            "roi_coverage": 1.0,
+            "witness_failure_fraction": 0.0,
+            "roi_witness_failure_fraction": 0.0,
+            "relative_ppm_quantiles": [
+              144.26848176235717,
+              149.95946893217697,
+              157.0499621411441,
+              169.66765796350074,
+              209.49020701289908
+            ]
+          },
+          "100": {
+            "coverage": 0.0,
+            "roi_coverage": 0.0,
+            "witness_failure_fraction": 1.0,
+            "roi_witness_failure_fraction": 1.0,
+            "relative_ppm_quantiles": [
+              288.5385686602457,
+              299.92022063576263,
+              314.1008489521122,
+              339.33712046494634,
+              418.9830453888764
+            ]
+          }
+        }
+      }
+    ],
+    "selected_factor": 10.0
+  }
+}
