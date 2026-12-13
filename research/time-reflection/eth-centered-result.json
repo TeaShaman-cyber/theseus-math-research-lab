@@ -1,0 +1,516 @@
+{
+  "frozen": {
+    "fit": "frozen",
+    "rho": 1.0,
+    "k": 8,
+    "lambda": 1.0,
+    "residual_training_rows": 1680,
+    "models": {
+      "linear": {
+        "validation_OFF": {
+          "rms_mOD": 10.83301735784168,
+          "roi_rms_mOD": 3.962028806129706,
+          "mean_bias_rms_mOD": 1.9329131305470313,
+          "within_chunk_std_mOD": 10.659179701321204,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.936412614786907,
+          "roi_rms_mOD": 4.541045351186749,
+          "mean_bias_rms_mOD": 1.9155118147926475,
+          "within_chunk_std_mOD": 10.767355077653006,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.758648892722293,
+          "pooled_ratio": 0.6470270073757819,
+          "roi_ratio": 0.31840790764832705,
+          "energy_mean_std_ratio": 0.6227588833853447,
+          "rms_energy_mean_std_ratio": 0.6470714939413158,
+          "improved_chunks": 12,
+          "improved_pixels": 392,
+          "mean_map_rms_mOD": 4.739135371658478,
+          "mean_map_change_mOD": 2.150795458818447,
+          "relative_map_change": 0.43933637205945203
+        },
+        "scenarios": {
+          "offset_common": {
+            "rms_mOD": 1.0903716287498744e-13,
+            "roi_rms_mOD": 9.958604909901492e-14,
+            "max_abs_mOD": 1.2536257065192749e-12,
+            "roi_max_abs_mOD": 3.85730986621315e-13,
+            "fraction_within_0p1": 1.0,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "offset_ON": {
+            "rms_mOD": 0.5611282091362201,
+            "roi_rms_mOD": 0.3043614110944596,
+            "max_abs_mOD": 3.0571829021221575,
+            "roi_max_abs_mOD": 0.7838602897621471,
+            "fraction_within_0p1": 0.2198652162014231,
+            "roi_fraction_within_0p1": 0.13700396825396827
+          },
+          "gain_common": {
+            "rms_mOD": 0.00916956457266055,
+            "roi_rms_mOD": 0.010146176075104468,
+            "max_abs_mOD": 0.13521203775066853,
+            "roi_max_abs_mOD": 0.041816680790224436,
+            "fraction_within_0p1": 0.99997947454844,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "gain_ON": {
+            "rms_mOD": 0.7150768911343239,
+            "roi_rms_mOD": 0.8966950715995502,
+            "max_abs_mOD": 2.9017405347608425,
+            "roi_max_abs_mOD": 2.3950577114088767,
+            "fraction_within_0p1": 0.08991858237547892,
+            "roi_fraction_within_0p1": 0.12688492063492063
+          }
+        }
+      },
+      "global_quadratic": {
+        "validation_OFF": {
+          "rms_mOD": 10.804241410121913,
+          "roi_rms_mOD": 3.846169748188261,
+          "mean_bias_rms_mOD": 1.9318744403568278,
+          "within_chunk_std_mOD": 10.63012199341518,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.827771340228047,
+          "roi_rms_mOD": 4.2876738151864355,
+          "mean_bias_rms_mOD": 1.9140923106540382,
+          "within_chunk_std_mOD": 10.65724555514036,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.640831096573917,
+          "pooled_ratio": 0.6399414247140909,
+          "roi_ratio": 0.30142139175686383,
+          "energy_mean_std_ratio": 0.6107841827731462,
+          "rms_energy_mean_std_ratio": 0.6402206967337958,
+          "improved_chunks": 12,
+          "improved_pixels": 396,
+          "mean_map_rms_mOD": 4.7320799428843445,
+          "mean_map_change_mOD": 2.1251770469921403,
+          "relative_map_change": 0.43410337788348446
+        },
+        "scenarios": {
+          "offset_common": {
+            "rms_mOD": 0.16583637623149797,
+            "roi_rms_mOD": 0.07789982893819111,
+            "max_abs_mOD": 3.708168805502348,
+            "roi_max_abs_mOD": 0.39295494026248623,
+            "fraction_within_0p1": 0.6206007115489874,
+            "roi_fraction_within_0p1": 0.8201388888888889
+          },
+          "offset_ON": {
+            "rms_mOD": 0.7842466931229701,
+            "roi_rms_mOD": 0.3482287792875838,
+            "max_abs_mOD": 5.459736884718633,
+            "roi_max_abs_mOD": 1.3540957590846774,
+            "fraction_within_0p1": 0.1552579365079365,
+            "roi_fraction_within_0p1": 0.3068452380952381
+          },
+          "gain_common": {
+            "rms_mOD": 0.17744769196124566,
+            "roi_rms_mOD": 0.08301016960987663,
+            "max_abs_mOD": 3.9850250518951755,
+            "roi_max_abs_mOD": 0.4457166415002637,
+            "fraction_within_0p1": 0.5894978106185003,
+            "roi_fraction_within_0p1": 0.7965277777777777
+          },
+          "gain_ON": {
+            "rms_mOD": 0.8775423622166483,
+            "roi_rms_mOD": 0.9436081535274405,
+            "max_abs_mOD": 6.5799332314899965,
+            "roi_max_abs_mOD": 2.8284638264004496,
+            "fraction_within_0p1": 0.10396825396825397,
+            "roi_fraction_within_0p1": 0.16765873015873015
+          }
+        }
+      },
+      "local_linear": {
+        "validation_OFF": {
+          "rms_mOD": 10.832496953739968,
+          "roi_rms_mOD": 3.9392836003218843,
+          "mean_bias_rms_mOD": 1.9316443536748906,
+          "within_chunk_std_mOD": 10.65888082040988,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.932431517381346,
+          "roi_rms_mOD": 4.505535713292685,
+          "mean_bias_rms_mOD": 1.9154357352785565,
+          "within_chunk_std_mOD": 10.763324989344646,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.753072252128888,
+          "pooled_ratio": 0.6466916272448434,
+          "roi_ratio": 0.3160316745289189,
+          "energy_mean_std_ratio": 0.6222529831808028,
+          "rms_energy_mean_std_ratio": 0.6467223070598811,
+          "improved_chunks": 12,
+          "improved_pixels": 390,
+          "mean_map_rms_mOD": 4.736210535649844,
+          "mean_map_change_mOD": 2.1489390700629243,
+          "relative_map_change": 0.43895717323901595
+        },
+        "scenarios": {
+          "offset_common": {
+            "rms_mOD": 1.0939597627509472e-13,
+            "roi_rms_mOD": 9.978617808405898e-14,
+            "max_abs_mOD": 1.3500584531746e-12,
+            "roi_max_abs_mOD": 3.85730986621315e-13,
+            "fraction_within_0p1": 1.0,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "offset_ON": {
+            "rms_mOD": 0.5886779996277604,
+            "roi_rms_mOD": 0.3437840261486246,
+            "max_abs_mOD": 3.185180253072315,
+            "roi_max_abs_mOD": 0.877415895114284,
+            "fraction_within_0p1": 0.1772783251231527,
+            "roi_fraction_within_0p1": 0.14503968253968255
+          },
+          "gain_common": {
+            "rms_mOD": 0.009210293330027066,
+            "roi_rms_mOD": 0.010107050066080116,
+            "max_abs_mOD": 0.14091985098551696,
+            "roi_max_abs_mOD": 0.041973721972237095,
+            "fraction_within_0p1": 0.99997947454844,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "gain_ON": {
+            "rms_mOD": 0.7274916366130282,
+            "roi_rms_mOD": 0.9397336908017693,
+            "max_abs_mOD": 3.146642520521029,
+            "roi_max_abs_mOD": 2.5049293587249606,
+            "fraction_within_0p1": 0.11480227148330596,
+            "roi_fraction_within_0p1": 0.10486111111111111
+          }
+        }
+      },
+      "local_quadratic": {
+        "validation_OFF": {
+          "rms_mOD": 10.841703977708784,
+          "roi_rms_mOD": 3.962944603371361,
+          "mean_bias_rms_mOD": 1.9352302526518748,
+          "within_chunk_std_mOD": 10.667587778382115,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.932720535651544,
+          "roi_rms_mOD": 4.523301154477346,
+          "mean_bias_rms_mOD": 1.9210672218373466,
+          "within_chunk_std_mOD": 10.762614879286497,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.75104070403077,
+          "pooled_ratio": 0.6465694495904397,
+          "roi_ratio": 0.31679409311278606,
+          "energy_mean_std_ratio": 0.6210686118045399,
+          "rms_energy_mean_std_ratio": 0.6466987483358038,
+          "improved_chunks": 12,
+          "improved_pixels": 393,
+          "mean_map_rms_mOD": 4.740788191208736,
+          "mean_map_change_mOD": 2.145368567012712,
+          "relative_map_change": 0.438227837564591
+        },
+        "scenarios": {
+          "offset_common": {
+            "rms_mOD": 1.1013634697574772e-13,
+            "roi_rms_mOD": 1.0032786561686464e-13,
+            "max_abs_mOD": 1.350058453174604e-12,
+            "roi_max_abs_mOD": 4.339473599489794e-13,
+            "fraction_within_0p1": 1.0,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "offset_ON": {
+            "rms_mOD": 0.6879176576092951,
+            "roi_rms_mOD": 0.34946954588325696,
+            "max_abs_mOD": 6.906327181528449,
+            "roi_max_abs_mOD": 1.3509652100561533,
+            "fraction_within_0p1": 0.1747434318555008,
+            "roi_fraction_within_0p1": 0.15099206349206348
+          },
+          "gain_common": {
+            "rms_mOD": 0.009251683837648132,
+            "roi_rms_mOD": 0.010007424463125076,
+            "max_abs_mOD": 0.13500045401171287,
+            "roi_max_abs_mOD": 0.03863018240598993,
+            "fraction_within_0p1": 0.9999863163656267,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "gain_ON": {
+            "rms_mOD": 0.8255488627682085,
+            "roi_rms_mOD": 0.9310493726287762,
+            "max_abs_mOD": 7.534535957167849,
+            "roi_max_abs_mOD": 2.7552145162654416,
+            "fraction_within_0p1": 0.09869663382594417,
+            "roi_fraction_within_0p1": 0.09037698412698413
+          }
+        }
+      }
+    }
+  },
+  "even_all": {
+    "fit": "even_all",
+    "rho": 10.0,
+    "k": 8,
+    "lambda": 1.0,
+    "residual_training_rows": 1680,
+    "models": {
+      "linear": {
+        "validation_OFF": {
+          "rms_mOD": 10.849353831309694,
+          "roi_rms_mOD": 4.021333647314055,
+          "mean_bias_rms_mOD": 1.9334342776632858,
+          "within_chunk_std_mOD": 10.675687820974861,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.661194419137024,
+          "roi_rms_mOD": 4.395583180307225,
+          "mean_bias_rms_mOD": 1.8820028104082067,
+          "within_chunk_std_mOD": 10.49376633360273,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.45053858107951,
+          "pooled_ratio": 0.6284971998812084,
+          "roi_ratio": 0.31032900717553114,
+          "energy_mean_std_ratio": 0.5987805925699974,
+          "rms_energy_mean_std_ratio": 0.6291872393038137,
+          "improved_chunks": 12,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 4.73919308996888,
+          "mean_map_change_mOD": 2.0913505237037806,
+          "relative_map_change": 0.42719373802909466
+        },
+        "scenarios": {
+          "offset_common": {
+            "rms_mOD": 1.0848709656619494e-13,
+            "roi_rms_mOD": 9.657852925788246e-14,
+            "max_abs_mOD": 1.446491199829933e-12,
+            "roi_max_abs_mOD": 4.339473599489794e-13,
+            "fraction_within_0p1": 1.0,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "offset_ON": {
+            "rms_mOD": 0.8763231127364425,
+            "roi_rms_mOD": 0.4229096845144139,
+            "max_abs_mOD": 3.677511059107305,
+            "roi_max_abs_mOD": 0.7939616910120489,
+            "fraction_within_0p1": 0.08775314723590585,
+            "roi_fraction_within_0p1": 0.21428571428571427
+          },
+          "gain_common": {
+            "rms_mOD": 0.015468733580082073,
+            "roi_rms_mOD": 0.01747390022053742,
+            "max_abs_mOD": 0.1498439715539945,
+            "roi_max_abs_mOD": 0.07270856860237684,
+            "fraction_within_0p1": 0.9997434318555009,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "gain_ON": {
+            "rms_mOD": 0.9738069306186214,
+            "roi_rms_mOD": 0.6882219842854574,
+            "max_abs_mOD": 4.002816130461939,
+            "roi_max_abs_mOD": 1.631107356756906,
+            "fraction_within_0p1": 0.09118773946360154,
+            "roi_fraction_within_0p1": 0.135515873015873
+          }
+        }
+      },
+      "global_quadratic": {
+        "validation_OFF": {
+          "rms_mOD": 10.82097130767662,
+          "roi_rms_mOD": 3.9692799800337193,
+          "mean_bias_rms_mOD": 1.938024534342314,
+          "within_chunk_std_mOD": 10.646007746843317,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.591444344317967,
+          "roi_rms_mOD": 4.311503753158295,
+          "mean_bias_rms_mOD": 1.8747910812368405,
+          "within_chunk_std_mOD": 10.42419549416164,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.380991732236723,
+          "pooled_ratio": 0.624314640349072,
+          "roi_ratio": 0.3029372925194838,
+          "energy_mean_std_ratio": 0.5919959148337682,
+          "rms_energy_mean_std_ratio": 0.6250338292441567,
+          "improved_chunks": 12,
+          "improved_pixels": 398,
+          "mean_map_rms_mOD": 4.739716935307256,
+          "mean_map_change_mOD": 2.077760850724915,
+          "relative_map_change": 0.4244178173344838
+        },
+        "scenarios": {
+          "offset_common": {
+            "rms_mOD": 0.16999339416804202,
+            "roi_rms_mOD": 0.09039035567201334,
+            "max_abs_mOD": 1.8857338727100195,
+            "roi_max_abs_mOD": 0.676850896921917,
+            "fraction_within_0p1": 0.601443623426382,
+            "roi_fraction_within_0p1": 0.7691468253968254
+          },
+          "offset_ON": {
+            "rms_mOD": 0.910348113347442,
+            "roi_rms_mOD": 0.3388393991791926,
+            "max_abs_mOD": 4.935293702351539,
+            "roi_max_abs_mOD": 1.0788443643888816,
+            "fraction_within_0p1": 0.10637999452654626,
+            "roi_fraction_within_0p1": 0.18908730158730158
+          },
+          "gain_common": {
+            "rms_mOD": 0.1807065390356027,
+            "roi_rms_mOD": 0.0952643673775145,
+            "max_abs_mOD": 1.8285990233637535,
+            "roi_max_abs_mOD": 0.6941455562310676,
+            "fraction_within_0p1": 0.5521243842364532,
+            "roi_fraction_within_0p1": 0.7506944444444444
+          },
+          "gain_ON": {
+            "rms_mOD": 1.0288843240377734,
+            "roi_rms_mOD": 0.8248227800112753,
+            "max_abs_mOD": 5.476051855134968,
+            "roi_max_abs_mOD": 2.4714304154684017,
+            "fraction_within_0p1": 0.10023262178434592,
+            "roi_fraction_within_0p1": 0.14305555555555555
+          }
+        }
+      },
+      "local_linear": {
+        "validation_OFF": {
+          "rms_mOD": 10.836175000650849,
+          "roi_rms_mOD": 4.0136910634530185,
+          "mean_bias_rms_mOD": 1.9346466678329668,
+          "within_chunk_std_mOD": 10.662074418956813,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.695583545327532,
+          "roi_rms_mOD": 4.448950421782188,
+          "mean_bias_rms_mOD": 1.8861782009786172,
+          "within_chunk_std_mOD": 10.527955127622558,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.489853359741998,
+          "pooled_ratio": 0.6308615974777169,
+          "roi_ratio": 0.31399808034329335,
+          "energy_mean_std_ratio": 0.602324659491512,
+          "rms_energy_mean_std_ratio": 0.6315207362397158,
+          "improved_chunks": 12,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 4.735452983235137,
+          "mean_map_change_mOD": 2.0965948770223326,
+          "relative_map_change": 0.4282649859487068
+        },
+        "scenarios": {
+          "offset_common": {
+            "rms_mOD": 1.0887300091971988e-13,
+            "roi_rms_mOD": 9.685753103476365e-14,
+            "max_abs_mOD": 1.446491199829933e-12,
+            "roi_max_abs_mOD": 4.339473599489794e-13,
+            "fraction_within_0p1": 1.0,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "offset_ON": {
+            "rms_mOD": 0.9098600445442746,
+            "roi_rms_mOD": 0.4399156345658701,
+            "max_abs_mOD": 4.130034854801575,
+            "roi_max_abs_mOD": 0.850723561884821,
+            "fraction_within_0p1": 0.08551587301587302,
+            "roi_fraction_within_0p1": 0.21428571428571427
+          },
+          "gain_common": {
+            "rms_mOD": 0.015560116672276905,
+            "roi_rms_mOD": 0.017571228558370303,
+            "max_abs_mOD": 0.1508938261170373,
+            "roi_max_abs_mOD": 0.07292883465816523,
+            "fraction_within_0p1": 0.9997229064039409,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "gain_ON": {
+            "rms_mOD": 1.0344342692798614,
+            "roi_rms_mOD": 0.7718439706383884,
+            "max_abs_mOD": 5.092446695207573,
+            "roi_max_abs_mOD": 1.7743095434620573,
+            "fraction_within_0p1": 0.08180760810071155,
+            "roi_fraction_within_0p1": 0.06736111111111111
+          }
+        }
+      },
+      "local_quadratic": {
+        "validation_OFF": {
+          "rms_mOD": 10.865357656782153,
+          "roi_rms_mOD": 4.012750973407325,
+          "mean_bias_rms_mOD": 1.9376481672110093,
+          "within_chunk_std_mOD": 10.691188736052618,
+          "nonpositive": 0
+        },
+        "test_OFF": {
+          "rms_mOD": 10.734408918255209,
+          "roi_rms_mOD": 4.405668461815598,
+          "mean_bias_rms_mOD": 1.8869637125007743,
+          "within_chunk_std_mOD": 10.567256160991947,
+          "nonpositive": 0
+        },
+        "test_ON": {
+          "pooled_std_mOD": 10.504539154214783,
+          "pooled_ratio": 0.6317448037003021,
+          "roi_ratio": 0.31018253626253545,
+          "energy_mean_std_ratio": 0.6021174622144729,
+          "rms_energy_mean_std_ratio": 0.6323620220501874,
+          "improved_chunks": 12,
+          "improved_pixels": 397,
+          "mean_map_rms_mOD": 4.750797255814356,
+          "mean_map_change_mOD": 2.0900361139599513,
+          "relative_map_change": 0.42692524759413214
+        },
+        "scenarios": {
+          "offset_common": {
+            "rms_mOD": 1.0921473260706728e-13,
+            "roi_rms_mOD": 9.700980787994656e-14,
+            "max_abs_mOD": 1.446491199829933e-12,
+            "roi_max_abs_mOD": 4.339473599489794e-13,
+            "fraction_within_0p1": 1.0,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "offset_ON": {
+            "rms_mOD": 0.9901406361889066,
+            "roi_rms_mOD": 0.47189582114922035,
+            "max_abs_mOD": 8.58070905347309,
+            "roi_max_abs_mOD": 2.318946694964922,
+            "fraction_within_0p1": 0.09445812807881773,
+            "roi_fraction_within_0p1": 0.12569444444444444
+          },
+          "gain_common": {
+            "rms_mOD": 0.015702499340942946,
+            "roi_rms_mOD": 0.017498749751718803,
+            "max_abs_mOD": 0.21421007132982853,
+            "roi_max_abs_mOD": 0.07756948586551964,
+            "fraction_within_0p1": 0.9996476464148878,
+            "roi_fraction_within_0p1": 1.0
+          },
+          "gain_ON": {
+            "rms_mOD": 1.07295176490519,
+            "roi_rms_mOD": 0.7721336315328571,
+            "max_abs_mOD": 8.275467794142797,
+            "roi_max_abs_mOD": 2.5536703014290865,
+            "fraction_within_0p1": 0.09045224411603722,
+            "roi_fraction_within_0p1": 0.13700396825396827
+          }
+        }
+      }
+    }
+  }
+}
