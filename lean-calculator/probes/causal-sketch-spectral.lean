@@ -138,10 +138,9 @@ theorem affine_bound (y Y p P m M a A bybar bq ba gain slope span : ℝ)
     |affine Y P M A - affine y p m a| ≤
       bybar + gain*(bq+ba) + slope*span := by
   have hdiff : |(P-p)-(M-m)| ≤ bq+ba := by
-    calc
-      |(P-p)-(M-m)| ≤ |P-p|+|M-m| := by
-        simpa [sub_eq_add_neg, abs_neg] using abs_add_le (P-p) (-(M-m))
-      _ ≤ bq+ba := add_le_add hq hm
+    have h := abs_add_le (P-p) (-(M-m))
+    rw [abs_neg, ← sub_eq_add_neg] at h
+    exact h.trans (add_le_add hq hm)
   have hg0 : 0 ≤ gain := (abs_nonneg _).trans hg
   have hs0 : 0 ≤ slope := (abs_nonneg _).trans hs
   have h1 : |a*((P-p)-(M-m))| ≤ gain*(bq+ba) := by
@@ -156,7 +155,7 @@ theorem affine_bound (y Y p P m M a A bybar bq ba gain slope span : ℝ)
         |(Y-y)+a*((P-p)-(M-m))|+|(A-a)*(P-M)| := abs_add_le _ _
     _ ≤ (|Y-y|+|a*((P-p)-(M-m))|)+|(A-a)*(P-M)| :=
       add_le_add_right (abs_add_le _ _) _
-    _ ≤ bybar+gain*(bq+ba)+slope*span := by linarith
+    _ ≤ bybar+gain*(bq+ba)+slope*span := add_le_add (add_le_add hy h1) h2
 
 def budget (b0 bybar bq ba gain slope span bfp : ℝ) : ℝ :=
   b0 + bybar + gain*(bq+ba) + slope*span + bfp
@@ -175,9 +174,17 @@ theorem reference_bound (R H y Y p P m M a A b0 bybar bq ba gain slope span bfp 
         congr 1 <;> ring
       _ ≤ |(H-affine Y P M A)+(affine Y P M A-affine y p m a)| +
           |affine y p m a-R| := abs_add_le _ _
-      _ ≤ _ := add_le_add_right (abs_add_le _ _) _
+      _ ≤ |H-affine Y P M A| + |affine Y P M A-affine y p m a| +
+          |affine y p m a-R| := add_le_add_right
+            (abs_add_le (H-affine Y P M A) (affine Y P M A-affine y p m a))
+            |affine y p m a-R|
   unfold budget
-  linarith
+  calc
+    |H-R| ≤ |H-affine Y P M A| + |affine Y P M A-affine y p m a| +
+        |affine y p m a-R| := htriangle
+    _ ≤ bfp + (bybar + gain*(bq+ba) + slope*span) + b0 :=
+      add_le_add (add_le_add hf hc) h0
+    _ = b0 + bybar + gain*(bq+ba) + slope*span + bfp := by ring
 
 theorem positive_log_bound (R H D floor : ℝ)
     (hf : 0 < floor) (hR : floor ≤ R) (hD : 0 ≤ D)
