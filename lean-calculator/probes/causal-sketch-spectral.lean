@@ -406,7 +406,7 @@ theorem two_type_lower (n m : ℝ) (hn : 0 < n) (hm : 0 < m)
   have hnm : 0 < n*m := mul_pos hn hm
   have hid : (4/n+1/m)*(n+m) = 9+(n-2*m)^2/(n*m) := by
     field_simp [ne_of_gt hn, ne_of_gt hm]
-    <;> ring
+    ring
   have hv : 0 ≤ 4/n+1/m := by positivity
   have h1 : 9 ≤ (4/n+1/m)*(n+m) := by
     rw [hid]
