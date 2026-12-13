@@ -370,3 +370,66 @@ theorem guarded_bound (c C v V t rho dc dv B : ℝ)
 #print axioms quotient_bound
 #print axioms guarded_bound
 end CalibrationSlope
+
+namespace MeasurementDesign
+open scoped BigOperators
+set_option warningAsError true
+
+-- A shot-level certificate: d i is the sensitivity of shot i in a
+-- candidate dual direction; sigma i is its positive noise SD.
+-- Independence and zero-mean noise justify the variance expression
+-- outside this exact-real inequality. No assumption of equal weights.
+theorem design_dual_bound {ι : Type*} (s : Finset ι)
+    (w sigma d cost : ι → ℝ) (target C : ℝ)
+    (hs : ∀ i ∈ s, 0 < sigma i)
+    (hd : ∀ i ∈ s, (d i / sigma i)^2 ≤ cost i)
+    (hc : (∑ i ∈ s, cost i) ≤ C)
+    (hw : (∑ i ∈ s, w i * d i) = target) :
+    target^2 ≤ (∑ i ∈ s, (w i * sigma i)^2) * C := by
+  have h := Finset.sum_mul_sq_le_sq_mul_sq s
+    (fun i => w i * sigma i) (fun i => d i / sigma i)
+  have he : (∑ i ∈ s, (w i * sigma i) * (d i / sigma i)) = target := by
+    rw [← hw]
+    apply Finset.sum_congr rfl
+    intro i hi
+    field_simp [ne_of_gt (hs i hi)]
+  rw [he] at h
+  have hcost : (∑ i ∈ s, (d i / sigma i)^2) ≤ C :=
+    (Finset.sum_le_sum hd).trans hc
+  exact h.trans (mul_le_mul_of_nonneg_left hcost
+    (Finset.sum_nonneg fun _ _ => sq_nonneg _))
+
+-- Independent ON/OFF means, per-shot variance 4 and 1, total count
+-- at most 12. Positive real counts are a relaxation of integer counts.
+theorem two_type_lower (n m : ℝ) (hn : 0 < n) (hm : 0 < m)
+    (hbudget : n + m ≤ 12) : (3/4 : ℝ) ≤ 4/n + 1/m := by
+  have hnm : 0 < n*m := mul_pos hn hm
+  have hid : (4/n+1/m)*(n+m) = 9+(n-2*m)^2/(n*m) := by
+    field_simp [ne_of_gt hn, ne_of_gt hm]
+    <;> ring
+  have hv : 0 ≤ 4/n+1/m := by positivity
+  have h1 : 9 ≤ (4/n+1/m)*(n+m) := by
+    rw [hid]
+    have hq := div_nonneg (sq_nonneg (n-2*m)) hnm.le
+    linarith
+  have h2 := mul_le_mul_of_nonneg_left hbudget hv
+  linarith
+
+theorem two_type_attains :
+    (4/(8:ℝ)+1/4) = 3/4 := by norm_num
+
+theorem balanced_penalty :
+    (4/(8:ℝ)+1/4) = (9/10)*(4/6+1/6) := by norm_num
+
+-- Numerical certification of the dual direction (3,-1) for
+-- ON, OFF and an optional noisier ON channel, all unit cost.
+theorem example_dual_feasible :
+    ((2:ℝ)/2)^2 ≤ 1 ∧ ((-1:ℝ)/1)^2 ≤ 1 ∧ ((2:ℝ)/3)^2 ≤ 1 := by
+  norm_num
+
+#print axioms design_dual_bound
+#print axioms two_type_lower
+#print axioms two_type_attains
+#print axioms balanced_penalty
+#print axioms example_dual_feasible
+end MeasurementDesign
