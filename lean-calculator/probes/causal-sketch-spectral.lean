@@ -132,6 +132,7 @@ theorem affine_delta (y Y p P m M a A : ℝ) :
   unfold affine
   ring
 
+set_option maxHeartbeats 2000000 in
 theorem affine_bound (y Y p P m M a A bybar bq ba gain slope span : ℝ)
     (hy : |Y-y| ≤ bybar) (hq : |P-p| ≤ bq) (hm : |M-m| ≤ ba)
     (hg : |a| ≤ gain) (hs : |A-a| ≤ slope) (ht : |P-M| ≤ span) :
@@ -154,12 +155,13 @@ theorem affine_bound (y Y p P m M a A bybar bq ba gain slope span : ℝ)
     |(Y-y)+a*((P-p)-(M-m))+(A-a)*(P-M)| ≤
         |(Y-y)+a*((P-p)-(M-m))|+|(A-a)*(P-M)| := abs_add_le _ _
     _ ≤ (|Y-y|+|a*((P-p)-(M-m))|)+|(A-a)*(P-M)| :=
-      add_le_add_right (abs_add_le _ _) _
+      add_le_add (abs_add_le _ _) le_rfl
     _ ≤ bybar+gain*(bq+ba)+slope*span := add_le_add (add_le_add hy h1) h2
 
 def budget (b0 bybar bq ba gain slope span bfp : ℝ) : ℝ :=
   b0 + bybar + gain*(bq+ba) + slope*span + bfp
 
+set_option maxHeartbeats 2000000 in
 theorem reference_bound (R H y Y p P m M a A b0 bybar bq ba gain slope span bfp : ℝ)
     (h0 : |affine y p m a - R| ≤ b0)
     (hy : |Y-y| ≤ bybar) (hq : |P-p| ≤ bq) (hm : |M-m| ≤ ba)
@@ -175,9 +177,8 @@ theorem reference_bound (R H y Y p P m M a A b0 bybar bq ba gain slope span bfp 
       _ ≤ |(H-affine Y P M A)+(affine Y P M A-affine y p m a)| +
           |affine y p m a-R| := abs_add_le _ _
       _ ≤ |H-affine Y P M A| + |affine Y P M A-affine y p m a| +
-          |affine y p m a-R| := add_le_add_right
-            (abs_add_le (H-affine Y P M A) (affine Y P M A-affine y p m a))
-            |affine y p m a-R|
+          |affine y p m a-R| := add_le_add
+            (abs_add_le (H-affine Y P M A) (affine Y P M A-affine y p m a)) le_rfl
   unfold budget
   calc
     |H-R| ≤ |H-affine Y P M A| + |affine Y P M A-affine y p m a| +
@@ -246,3 +247,125 @@ theorem slope_omission_counterexample :
 #print axioms compose_log_contract
 #print axioms slope_omission_counterexample
 end MeasurementContract
+
+/-! Calibration threshold: exact real model, not the floating-point branch. -/
+namespace CalibrationSlope
+set_option warningAsError true
+
+def clip (x : ℝ) : ℝ := min 2 (max 0 x)
+
+def hard (c v t rho : ℝ) : ℝ :=
+  if v ≤ t then 1 else clip ((c + rho*v)/((1+rho)*v))
+
+-- Same slope above the threshold, continuous regularization below it.
+def guarded (c v t rho : ℝ) : ℝ :=
+  clip (1+(c-v)/((1+rho)*max v t))
+
+theorem hard_jump (t e : ℝ) (ht : 0 < t) (he : 0 < e) :
+    |hard 0 (t+e) t 1-hard 0 t t 1| = (1/2 : ℝ) := by
+  have h : ¬ t+e ≤ t := by linarith
+  have hp : t+e ≠ 0 := by linarith
+  unfold hard
+  rw [if_neg h, if_pos (le_refl t)]
+  have heq : ((0:ℝ)+1*(t+e))/((1+1)*(t+e)) = 1/2 := by
+    field_simp [hp]
+    <;> ring
+  rw [heq]
+  norm_num [clip]
+
+theorem guarded_agrees (c v t rho : ℝ) (hv : t < v) (ht : 0 < t)
+    (hr : 0 ≤ rho) : guarded c v t rho = hard c v t rho := by
+  have hp : 0 < v := ht.trans hv
+  have hq : 0 < 1+rho := by linarith
+  unfold guarded hard
+  rw [if_neg (not_le.mpr hv), max_eq_left hv.le]
+  congr 1
+  field_simp [ne_of_gt hp, ne_of_gt hq]
+  <;> ring
+
+theorem guarded_zero (t rho : ℝ) (ht : 0 < t) :
+    guarded 0 0 t rho = 1 := by
+  norm_num [guarded, clip, max_eq_right ht.le]
+
+-- Clipping is nonexpansive. Explicit case analysis avoids dependency on
+-- Mathlib naming changes for min/max Lipschitz lemmas.
+theorem clip_bound (x y : ℝ) : |clip x-clip y| ≤ |x-y| := by
+  have h1 := le_abs_self (x-y)
+  have h2 := neg_le_abs (x-y)
+  have h3 := abs_nonneg (x-y)
+  apply abs_le.mpr
+  unfold clip
+  simp only [min_def, max_def]
+  constructor <;> split_ifs <;> linarith
+
+-- Quotient stability with a positive denominator floor. Both d and D can
+-- arise from different anchor windows; no independence assumption.
+theorem quotient_bound (n N d D t dn dd B : ℝ)
+    (ht : 0 < t) (hd : t ≤ d) (hD : t ≤ D)
+    (hn : |N-n| ≤ dn) (he : |D-d| ≤ dd) (hB : |n| ≤ B) :
+    |N/D-n/d| ≤ dn/t+B*dd/(t*t) := by
+  have hdpos : 0 < d := ht.trans_le hd
+  have hDpos : 0 < D := ht.trans_le hD
+  have hB0 : 0 ≤ B := (abs_nonneg n).trans hB
+  have hdn0 : 0 ≤ dn := (abs_nonneg _).trans hn
+  have hdd0 : 0 ≤ dd := (abs_nonneg _).trans he
+  have hid : N/D-n/d = (N-n)/D+n*(d-D)/(D*d) := by
+    field_simp [ne_of_gt hdpos, ne_of_gt hDpos]
+    <;> ring
+  have hprod : t*t ≤ D*d := mul_le_mul hD hd ht.le hDpos.le
+  have hnum : |n*(d-D)| ≤ B*dd := by
+    rw [abs_mul, abs_sub_comm d D]
+    exact mul_le_mul hB he (abs_nonneg _) hB0
+  have hleft : |(N-n)/D| ≤ dn/t := by
+    rw [abs_div, abs_of_pos hDpos]
+    exact (div_le_div_of_nonneg_right hn hDpos.le).trans
+      (div_le_div_of_nonneg_left hdn0 ht hD)
+  have hright : |n*(d-D)/(D*d)| ≤ B*dd/(t*t) := by
+    rw [abs_div, abs_of_pos (mul_pos hDpos hdpos)]
+    exact (div_le_div_of_nonneg_right hnum (mul_nonneg hDpos.le hdpos.le)).trans
+      (div_le_div_of_nonneg_left (mul_nonneg hB0 hdd0) (mul_pos ht ht) hprod)
+  rw [hid]
+  exact (abs_add_le _ _).trans (add_le_add hleft hright)
+
+theorem guarded_bound (c C v V t rho dc dv B : ℝ)
+    (ht : 0 < t) (hr : 0 ≤ rho)
+    (hc : |C-c| ≤ dc) (hv : |V-v| ≤ dv) (hb : |c-v| ≤ B) :
+    |guarded C V t rho-guarded c v t rho| ≤
+      (dc+dv)/((1+rho)*t) +
+      B*((1+rho)*dv)/(((1+rho)*t)*((1+rho)*t)) := by
+  have hq : 0 < 1+rho := by linarith
+  have hn : |(C-V)-(c-v)| ≤ dc+dv := by
+    have h := abs_add_le (C-c) (-(V-v))
+    rw [abs_neg] at h
+    have heq : (C-V)-(c-v) = (C-c)+(-(V-v)) := by ring
+    rw [heq]
+    exact h.trans (add_le_add hc hv)
+  have hm0 : |max V t-max v t| ≤ |V-v| := by
+    have h1 := le_abs_self (V-v)
+    have h2 := neg_le_abs (V-v)
+    have h3 := abs_nonneg (V-v)
+    apply abs_le.mpr
+    simp only [max_def]
+    constructor <;> split_ifs <;> linarith
+  have hm : |max V t-max v t| ≤ dv := hm0.trans hv
+  have hden : |(1+rho)*max V t-(1+rho)*max v t| ≤ (1+rho)*dv := by
+    rw [← mul_sub, abs_mul, abs_of_pos hq]
+    exact mul_le_mul_of_nonneg_left hm hq.le
+  have h := quotient_bound (c-v) (C-V) ((1+rho)*max v t)
+    ((1+rho)*max V t) ((1+rho)*t) (dc+dv) ((1+rho)*dv) B
+    (mul_pos hq ht) (mul_le_mul_of_nonneg_left (le_max_right v t) hq.le)
+    (mul_le_mul_of_nonneg_left (le_max_right V t) hq.le) hn hden hb
+  unfold guarded
+  refine (clip_bound _ _).trans ?_
+  have heq : (1+(C-V)/((1+rho)*max V t))-(1+(c-v)/((1+rho)*max v t)) =
+      (C-V)/((1+rho)*max V t)-(c-v)/((1+rho)*max v t) := by ring
+  rw [heq]
+  exact h
+
+#print axioms hard_jump
+#print axioms guarded_agrees
+#print axioms guarded_zero
+#print axioms clip_bound
+#print axioms quotient_bound
+#print axioms guarded_bound
+end CalibrationSlope
