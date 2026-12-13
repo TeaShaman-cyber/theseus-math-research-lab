@@ -173,7 +173,8 @@ theorem reference_bound (R H y Y p P m M a A b0 bybar bq ba gain slope span bfp 
       |affine Y P M A-affine y p m a| + |affine y p m a-R| := by
     calc
       |H-R| = |(H-affine Y P M A)+(affine Y P M A-affine y p m a)+(affine y p m a-R)| := by
-        congr 1 <;> ring
+        congr 1
+        ring
       _ ≤ |(H-affine Y P M A)+(affine Y P M A-affine y p m a)| +
           |affine y p m a-R| := abs_add_le _ _
       _ ≤ |H-affine Y P M A| + |affine Y P M A-affine y p m a| +
@@ -254,11 +255,11 @@ set_option warningAsError true
 
 def clip (x : ℝ) : ℝ := min 2 (max 0 x)
 
-def hard (c v t rho : ℝ) : ℝ :=
+noncomputable def hard (c v t rho : ℝ) : ℝ :=
   if v ≤ t then 1 else clip ((c + rho*v)/((1+rho)*v))
 
 -- Same slope above the threshold, continuous regularization below it.
-def guarded (c v t rho : ℝ) : ℝ :=
+noncomputable def guarded (c v t rho : ℝ) : ℝ :=
   clip (1+(c-v)/((1+rho)*max v t))
 
 theorem hard_jump (t e : ℝ) (ht : 0 < t) (he : 0 < e) :
@@ -266,7 +267,7 @@ theorem hard_jump (t e : ℝ) (ht : 0 < t) (he : 0 < e) :
   have h : ¬ t+e ≤ t := by linarith
   have hp : t+e ≠ 0 := by linarith
   unfold hard
-  rw [if_neg h, if_pos (le_refl t)]
+  rw [ite_eq_right h, ite_eq_left (le_refl t)]
   have heq : ((0:ℝ)+1*(t+e))/((1+1)*(t+e)) = 1/2 := by
     field_simp [hp]
     <;> ring
@@ -278,7 +279,7 @@ theorem guarded_agrees (c v t rho : ℝ) (hv : t < v) (ht : 0 < t)
   have hp : 0 < v := ht.trans hv
   have hq : 0 < 1+rho := by linarith
   unfold guarded hard
-  rw [if_neg (not_le.mpr hv), max_eq_left hv.le]
+  rw [ite_eq_right (not_le.mpr hv), max_eq_left hv.le]
   congr 1
   field_simp [ne_of_gt hp, ne_of_gt hq]
   <;> ring
@@ -311,7 +312,7 @@ theorem quotient_bound (n N d D t dn dd B : ℝ)
   have hdd0 : 0 ≤ dd := (abs_nonneg _).trans he
   have hid : N/D-n/d = (N-n)/D+n*(d-D)/(D*d) := by
     field_simp [ne_of_gt hdpos, ne_of_gt hDpos]
-    <;> ring
+    ring
   have hprod : t*t ≤ D*d := mul_le_mul hD hd ht.le hDpos.le
   have hnum : |n*(d-D)| ≤ B*dd := by
     rw [abs_mul, abs_sub_comm d D]
