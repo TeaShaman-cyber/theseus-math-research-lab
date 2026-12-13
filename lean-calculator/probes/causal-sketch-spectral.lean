@@ -1,4 +1,5 @@
 import Mathlib.Analysis.Matrix.PosDef
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic
 
 /-! Spectral loss and its discounted propagation for complex Gram matrices.
@@ -116,3 +117,125 @@ theorem qform_bound (E : Matrix n n ℂ) (rho : ℝ) (h : bounded E rho) (q : n 
 #print axioms matrix_history_bound
 #print axioms qform_bound
 end CausalSketchSpectral
+
+/-! #270: OptiLean-inspired assume/guarantee contract for a scalar spectral bin.
+All physical and implementation error envelopes are assumptions, not measured facts.
+The previous spectral declarations above remain unchanged. -/
+namespace MeasurementContract
+set_option warningAsError true
+
+def affine (y p m a : ℝ) : ℝ := y + a * (p - m)
+
+theorem affine_delta (y Y p P m M a A : ℝ) :
+    affine Y P M A - affine y p m a =
+      (Y-y) + a*((P-p)-(M-m)) + (A-a)*(P-M) := by
+  unfold affine
+  ring
+
+theorem affine_bound (y Y p P m M a A bybar bq ba gain slope span : ℝ)
+    (hy : |Y-y| ≤ bybar) (hq : |P-p| ≤ bq) (hm : |M-m| ≤ ba)
+    (hg : |a| ≤ gain) (hs : |A-a| ≤ slope) (ht : |P-M| ≤ span) :
+    |affine Y P M A - affine y p m a| ≤
+      bybar + gain*(bq+ba) + slope*span := by
+  have hdiff : |(P-p)-(M-m)| ≤ bq+ba := by
+    calc
+      |(P-p)-(M-m)| ≤ |P-p|+|M-m| := by
+        simpa [sub_eq_add_neg, abs_neg] using abs_add_le (P-p) (-(M-m))
+      _ ≤ bq+ba := add_le_add hq hm
+  have hg0 : 0 ≤ gain := (abs_nonneg _).trans hg
+  have hs0 : 0 ≤ slope := (abs_nonneg _).trans hs
+  have h1 : |a*((P-p)-(M-m))| ≤ gain*(bq+ba) := by
+    rw [abs_mul]
+    exact mul_le_mul hg hdiff (abs_nonneg _) hg0
+  have h2 : |(A-a)*(P-M)| ≤ slope*span := by
+    rw [abs_mul]
+    exact mul_le_mul hs ht (abs_nonneg _) hs0
+  rw [affine_delta]
+  calc
+    |(Y-y)+a*((P-p)-(M-m))+(A-a)*(P-M)| ≤
+        |(Y-y)+a*((P-p)-(M-m))|+|(A-a)*(P-M)| := abs_add_le _ _
+    _ ≤ (|Y-y|+|a*((P-p)-(M-m))|)+|(A-a)*(P-M)| :=
+      add_le_add_right (abs_add_le _ _) _
+    _ ≤ bybar+gain*(bq+ba)+slope*span := by linarith
+
+def budget (b0 bybar bq ba gain slope span bfp : ℝ) : ℝ :=
+  b0 + bybar + gain*(bq+ba) + slope*span + bfp
+
+theorem reference_bound (R H y Y p P m M a A b0 bybar bq ba gain slope span bfp : ℝ)
+    (h0 : |affine y p m a - R| ≤ b0)
+    (hy : |Y-y| ≤ bybar) (hq : |P-p| ≤ bq) (hm : |M-m| ≤ ba)
+    (hg : |a| ≤ gain) (hs : |A-a| ≤ slope) (ht : |P-M| ≤ span)
+    (hf : |H-affine Y P M A| ≤ bfp) :
+    |H-R| ≤ budget b0 bybar bq ba gain slope span bfp := by
+  have hc := affine_bound y Y p P m M a A bybar bq ba gain slope span hy hq hm hg hs ht
+  have htriangle : |H-R| ≤ |H-affine Y P M A| +
+      |affine Y P M A-affine y p m a| + |affine y p m a-R| := by
+    calc
+      |H-R| = |(H-affine Y P M A)+(affine Y P M A-affine y p m a)+(affine y p m a-R)| := by
+        congr 1 <;> ring
+      _ ≤ |(H-affine Y P M A)+(affine Y P M A-affine y p m a)| +
+          |affine y p m a-R| := abs_add_le _ _
+      _ ≤ _ := add_le_add_right (abs_add_le _ _) _
+  unfold budget
+  linarith
+
+theorem positive_log_bound (R H D floor : ℝ)
+    (hf : 0 < floor) (hR : floor ≤ R) (hD : 0 ≤ D)
+    (hd : D < floor) (herr : |H-R| ≤ D) :
+    0 < H ∧ |Real.log (H/R)| ≤ -Real.log (1-D/floor) := by
+  have hRp : 0 < R := hf.trans_le hR
+  have hH : 0 < H := by linarith [(abs_le.mp herr).1]
+  have hratio : 0 < H/R := div_pos hH hRp
+  have he : 0 < 1-D/floor := by
+    have := (div_lt_one hf).2 hd
+    linarith
+  have hrel : D/R ≤ D/floor := div_le_div_of_nonneg_left hD hf hR
+  have hloR : 1-D/R ≤ H/R := by
+    rw [le_div_iff₀ hRp]
+    have hne : R ≠ 0 := ne_of_gt hRp
+    field_simp [hne]
+    nlinarith [(abs_le.mp herr).1]
+  have hhiR : H/R ≤ 1+D/R := by
+    rw [div_le_iff₀ hRp]
+    have hne : R ≠ 0 := ne_of_gt hRp
+    field_simp [hne]
+    nlinarith [(abs_le.mp herr).2]
+  have hlo : 1-D/floor ≤ H/R := by linarith
+  have hhi : H/R ≤ 1+D/floor := by linarith
+  have hu : H/R ≤ 1/(1-D/floor) := by
+    apply (le_div_iff₀ he).2
+    calc
+      H/R*(1-D/floor) ≤ (1+D/floor)*(1-D/floor) :=
+        mul_le_mul_of_nonneg_right hhi he.le
+      _ ≤ 1 := by nlinarith [sq_nonneg (D/floor)]
+  have llo := Real.log_le_log he hlo
+  have lhi := Real.log_le_log hratio hu
+  rw [Real.log_div one_ne_zero (ne_of_gt he), Real.log_one, zero_sub] at lhi
+  exact ⟨hH, abs_le.mpr ⟨by linarith, lhi⟩⟩
+
+theorem compose_log_contract
+    (R H y Y p P m M a A b0 bybar bq ba gain slope span bfp floor : ℝ)
+    (h0 : |affine y p m a - R| ≤ b0)
+    (hy : |Y-y| ≤ bybar) (hq : |P-p| ≤ bq) (hm : |M-m| ≤ ba)
+    (hg : |a| ≤ gain) (hs : |A-a| ≤ slope) (ht : |P-M| ≤ span)
+    (hf : |H-affine Y P M A| ≤ bfp)
+    (hfloor : 0 < floor) (hR : floor ≤ R)
+    (hd : budget b0 bybar bq ba gain slope span bfp < floor) :
+    0 < H ∧ |Real.log (H/R)| ≤
+      -Real.log (1-budget b0 bybar bq ba gain slope span bfp/floor) := by
+  have h := reference_bound R H y Y p P m M a A b0 bybar bq ba gain slope span bfp
+    h0 hy hq hm hg hs ht hf
+  exact positive_log_bound R H _ floor hfloor hR ((abs_nonneg _).trans h) hd h
+
+-- A small negative control: omitting slope variation would certify zero error.
+theorem slope_omission_counterexample :
+    |affine 1 2 0 2 - affine 1 2 0 1| = (2 : ℝ) := by
+  norm_num [affine]
+
+#print axioms affine_delta
+#print axioms affine_bound
+#print axioms reference_bound
+#print axioms positive_log_bound
+#print axioms compose_log_contract
+#print axioms slope_omission_counterexample
+end MeasurementContract
