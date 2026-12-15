@@ -1,0 +1,78 @@
+name: PKC public graph and axiom audit
+on:
+  push:
+    branches: [research/270-pkc-public-build]
+    paths: ['.github/workflows/pkc-graph-build.yml']
+permissions:
+  contents: read
+jobs:
+  public-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      PKC_REV: f291501c875f98d828dfc59a8efbc7e8e9522c92
+      GIT_TERMINAL_PROMPT: '0'
+    steps:
+      - name: Fetch exact public source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pkc-evidence"
+          git init "$RUNNER_TEMP/pkc"
+          cd "$RUNNER_TEMP/pkc"
+          git remote add origin https://github.com/nasa-jpl/PropertyKindCalculus.git
+          git fetch --depth=1 origin "$PKC_REV"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$PKC_REV"
+          git rev-parse HEAD > "$RUNNER_TEMP/pkc-evidence/revision.txt"
+          sha256sum lakefile.lean lake-manifest.json lean-toolchain > "$RUNNER_TEMP/pkc-evidence/source.sha256"
+          jq -e 'all(.packages[]; .name != "prov" and (.url | contains("prov.lean") | not))' lake-manifest.json
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
+      - name: Install pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          d="$(mktemp -d)"
+          curl --fail --silent --show-error --location --retry 2 https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz -o "$d/elan.tar.gz"
+          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $d/elan.tar.gz" | sha256sum -c -
+          tar xzf "$d/elan.tar.gz" -C "$d"
+          "$d/elan-init" -y --default-toolchain none
+          rm -rf "$d"
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          cd "$RUNNER_TEMP/pkc"
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version | tee "$RUNNER_TEMP/pkc-evidence/lean-version.txt"
+      - name: Core public package
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/pkc"
+          lake build PropertyKindCalculus 2>&1 | tee "$RUNNER_TEMP/pkc-evidence/core.log"
+          git diff --exit-code -- lakefile.lean lake-manifest.json lean-toolchain
+          echo PASS > "$RUNNER_TEMP/pkc-evidence/core.status"
+          df -h .
+      - name: Graph library and theorem axiom audit
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/pkc"
+          lake exe cache get 2>&1 | tee "$RUNNER_TEMP/pkc-evidence/cache.log"
+          lake build Graph 2>&1 | tee "$RUNNER_TEMP/pkc-evidence/graph.log"
+          cat > "$RUNNER_TEMP/pkc-evidence/GraphAudit.lean" <<'LEAN'
+          import PropertyKindCalculus.Graph
+          #print axioms PropertyKindCalculus.Paradigm.Match.isBisimulation_contracted
+          #print axioms PropertyKindCalculus.Paradigm.Match.isSWBisimulation_contraction
+          #print axioms PropertyKindCalculus.Paradigm.Match.isWeakBisimulation_weak
+          #print axioms PropertyKindCalculus.Paradigm.Match.reachable_of_tape_path_comps
+          #print axioms PropertyKindCalculus.Paradigm.Match.Acc.interior_reaches_root
+          #print axioms PropertyKindCalculus.Provenance.mem_influencedFrom_iff
+          #print axioms PropertyKindCalculus.Provenance.mem_ancestorsOf_iff
+          #print axioms PropertyKindCalculus.Provenance.seal_of_agrees
+          LEAN
+          lake env lean "$RUNNER_TEMP/pkc-evidence/GraphAudit.lean" 2>&1 | tee "$RUNNER_TEMP/pkc-evidence/axioms.log"
+          git diff --exit-code -- lakefile.lean lake-manifest.json lean-toolchain
+          echo PASS > "$RUNNER_TEMP/pkc-evidence/graph.status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pkc-graph-build-evidence
+          path: ${{ runner.temp }}/pkc-evidence/
+          retention-days: 7
+          if-no-files-found: error
