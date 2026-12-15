@@ -1,0 +1,10 @@
+'PropertyKindCalculus.Paradigm.Match.isBisimulation_contracted' depends on axioms: [propext, Quot.sound]
+'PropertyKindCalculus.Paradigm.Match.isSWBisimulation_contraction' depends on axioms: [propext, Quot.sound]
+'PropertyKindCalculus.Paradigm.Match.isWeakBisimulation_weak' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PropertyKindCalculus.Paradigm.Match.reachable_of_tape_path_comps' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PropertyKindCalculus.Paradigm.Match.Acc.interior_reaches_root' depends on axioms: [propext, Quot.sound]
+'PropertyKindCalculus.Provenance.mem_influencedFrom_iff' depends on axioms: [propext, Quot.sound]
+'PropertyKindCalculus.Provenance.mem_ancestorsOf_iff' depends on axioms: [propext, Quot.sound]
+'PropertyKindCalculus.Provenance.seal_of_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]

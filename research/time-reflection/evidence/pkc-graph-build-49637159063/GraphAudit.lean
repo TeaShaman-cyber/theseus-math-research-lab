@@ -1,0 +1,9 @@
+import PropertyKindCalculus.Graph
+#print axioms PropertyKindCalculus.Paradigm.Match.isBisimulation_contracted
+#print axioms PropertyKindCalculus.Paradigm.Match.isSWBisimulation_contraction
+#print axioms PropertyKindCalculus.Paradigm.Match.isWeakBisimulation_weak
+#print axioms PropertyKindCalculus.Paradigm.Match.reachable_of_tape_path_comps
+#print axioms PropertyKindCalculus.Paradigm.Match.Acc.interior_reaches_root
+#print axioms PropertyKindCalculus.Provenance.mem_influencedFrom_iff
+#print axioms PropertyKindCalculus.Provenance.mem_ancestorsOf_iff
+#print axioms PropertyKindCalculus.Provenance.seal_of_agrees
