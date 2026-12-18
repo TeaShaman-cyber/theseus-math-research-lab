@@ -52,3 +52,12 @@ by `nikos-proof-space-source` (Lean `v4.37.0-rc1`, mathlib revision
 
 ```sh
 lake env lean /home/exedev/work/cv-qiaa-bridge-lab/research/cv-qiaa-bridge/core.lean
+python3 /home/exedev/work/cv-qiaa-bridge-lab/research/cv-qiaa-bridge/experiment.py
+python3 /home/exedev/work/cv-qiaa-bridge-lab/research/cv-qiaa-bridge/rbm_probe.py
+```
+
+The finite RBM amplitude check and its interpretation are documented in
+rbm_probe.md. It is intentionally a separate witness from the two-state
+detailed-balance proof: one checks hidden-variable marginalization, the other
+checks the stochastic-to-symmetric operator bridge.
+The files are on an unpushed research branch research/cv-qiaa-bridge.
