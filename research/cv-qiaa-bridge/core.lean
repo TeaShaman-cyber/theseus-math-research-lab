@@ -46,3 +46,10 @@ theorem ground_state (a b : Int) : H a b (psi a b) = fun _ => 0 := by
   rw [psi, intertwining, generator_annihilates_one]
   funext s
   cases s <;> simp [D]
+
+def dot (f g : State → Int) : Int :=
+  f .zero * g .zero + f .one * g .one
+
+theorem H_symmetric (a b : Int) (f g : State → Int) :
+    dot f (H a b g) = dot (H a b f) g := by
+  simp [dot, H]; ring
