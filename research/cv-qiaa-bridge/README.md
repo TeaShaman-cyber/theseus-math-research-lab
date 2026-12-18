@@ -54,6 +54,7 @@ by `nikos-proof-space-source` (Lean `v4.37.0-rc1`, mathlib revision
 lake env lean /home/exedev/work/cv-qiaa-bridge-lab/research/cv-qiaa-bridge/core.lean
 python3 /home/exedev/work/cv-qiaa-bridge-lab/research/cv-qiaa-bridge/experiment.py
 python3 /home/exedev/work/cv-qiaa-bridge-lab/research/cv-qiaa-bridge/rbm_probe.py
+python3 /home/exedev/work/cv-qiaa-bridge-lab/research/cv-qiaa-bridge/cv_qiaa_claims.py
 ```
 
 The finite RBM amplitude check and its interpretation are documented in
