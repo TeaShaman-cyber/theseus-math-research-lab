@@ -1,0 +1,15 @@
+{
+  "python_version": "Python 3.12.3",
+  "runs": {
+    "cv-qiaa-claims-probe.py": {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "{\"coherent_overlap_theta_0\": 1.0, \"coherent_overlap_theta_pi\": 1.1253517471925912e-07, \"constant_to_free_ratio\": 99999.00000500005, \"fixed_unitary_gauge_max_error\": 2.2591401799415137e-16, \"free_at_99999_tau_1\": 1.0000100000499994e-05, \"global_phase_intensity_difference\": 0.0}"
+    },
+    "cv-qiaa-rbm-probe.py": {
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "{\"partition_function\": \"565/2\", \"rows\": {\"00\": {\"marginal\": \"2/113\", \"naive_amplitude_sq\": \"18/565\", \"naive_minus_marginal\": \"8/565\", \"signed_phase_amplitude_sq\": \"2/565\", \"signed_phase_minus_marginal\": \"-8/565\"}, \"01\": {\"marginal\": \"1/565\", \"naive_amplitude_sq\": \"2/565\", \"naive_minus_marginal\": \"1/565\", \"signed_phase_amplitude_sq\": \"0\", \"signed_phase_minus_marginal\": \"-1/565\"}, \"10\": {\"marginal\": \"104/113\", \"naive_amplitude_sq\": \"648/565\", \"naive_minus_marginal\": \"128/565\", \"signed_phase_amplitude_sq\": \"392/565\", \"signed_phase_minus_marginal\": \"-128/565\"}, \"11\": {\"marginal\": \"34/565\", \"naive_amplitude_sq\": \"10/113\", \"naive_minus_marginal\": \"16/565\", \"signed_phase_amplitude_sq\": \"18/565\", \"signed_phase_minus_marginal\": \"-16/565\"}}, \"wavefunction_norm_squared\": \"1\"}"
+    }
+  }
+}
